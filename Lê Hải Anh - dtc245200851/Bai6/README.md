@@ -339,17 +339,106 @@ FINAL: Ready=0, Unacked=0; test workers stopped; API remains textbook one-way Pr
 
 ## Git và minh chứng còn bổ sung
 
-Code, tài liệu và requests.http được lưu trên nhánh riêng nop-bai6, chỉ trong Lê Hải Anh - dtc245200851/Bai6. Không theo dõi bin và obj. Ảnh chụp của người học cần bổ sung sau khi chạy các lệnh trên, tài liệu hiện ghi nhật ký chạy thật thay cho ảnh chưa có.
-
+Code, tài liệu và requests.http được lưu trên nhánh riêng nop-bai6, chỉ trong Lê Hải Anh - dtc245200851/Bai6. Không theo dõi bin và obj. Ảnh minh chứng đã được bổ sung ở cuối tài liệu, cùng nhật ký chạy thật.
 
 ## Ảnh minh chứng đã bổ sung
 
+Các ảnh dưới đây gồm ảnh người học cung cấp và ảnh tự chụp từ cửa sổ PowerShell trong lần chạy lại thực tế. Bộ chạy minh chứng thực thi dotnet, HTTP và docker, hiển thị lệnh và phản hồi thật. Những khung ghi “matching” hiển thị các dòng log phù hợp lấy từ tiến trình worker thật. Lệnh chạy thủ công tương đương đã có trong phần hướng dẫn phía trên.
+
+API dùng cổng 5016 vì cổng 5000 đang được ClinicQueue sử dụng. Mỗi tình huống mở API riêng nên bộ đếm id có thể bắt đầu lại từ 1001. Ảnh BT3 dùng delay 300 giây để có đủ thời gian chụp trạng thái trước ACK.
+
+### Build TaskQueueDemo
+
+Ba project build thành công, 0 warning và 0 lỗi.
+
+![Build TaskQueueDemo](anh/task1-build.png)
+
 ### Build EduSubmit
 
-![Build EduSubmit thành công, 0 lỗi](anh/edusubmit-build.jpg)
+Bốn project, gồm Notification.Worker của BT4, build thành công.
 
-### Gửi 5 việc khi chưa có worker
+![Build EduSubmit](anh/edusubmit-build.png)
 
-![TaskQueueDemo có Ready 5 và Unacked 0](anh/task1-ready5.jpg)
+### Gửi 5 việc
 
-Các ảnh chạy worker, ACK/NACK và BT1–BT4 sẽ bổ sung vào cùng PR. Nhật ký kiểm tra thực tế của các phần đó đã có ở trên.
+Ảnh người học đã cung cấp khi demo.task.queue có Ready 5, Unacked 0.
+
+![Gửi 5 việc](anh/task1-ready5.jpg)
+
+### Hai TaskProcessor chia việc
+
+W1 và W2 nhận và ACK các việc khác nhau, hàng đợi về 0.
+
+![Hai TaskProcessor chia việc](anh/task1-workers.png)
+
+### ACK và NACK
+
+Lỗi tạm được NACK requeue=true, nhận GIAO LAI rồi ACK. JSON hỏng bị NACK requeue=false.
+
+![ACK và NACK](anh/task1-requeue.png)
+
+### Priority trong TaskQueueDemo
+
+Việc ưu tiên 3 được worker xử lý 1 giây theo bài luyện tập.
+
+![Priority trong TaskQueueDemo](anh/task1-priority.png)
+
+### EduSubmit trả 202 khi worker chưa chạy
+
+Ba POST trả 202 kèm Location, queue có Ready 3 và Unacked 0.
+
+![EduSubmit trả 202 khi worker chưa chạy](anh/edusubmit-202-ready3.png)
+
+### Worker chấm bài tồn
+
+Grading.Worker chấm và ACK đủ ba bài đã nằm chờ.
+
+![Worker chấm bài tồn](anh/edusubmit-worker.png)
+
+### Các yêu cầu HTTP
+
+GET gốc 200, POST 202, GET trạng thái 200 Processing và id không tồn tại 404.
+
+![Các yêu cầu HTTP](anh/edusubmit-http.png)
+
+### BT1 và dữ liệu sai
+
+Priority 3 được chấm, priority 9 trả 400. Thiếu answerText và JSON hỏng cũng trả 400.
+
+![BT1 và dữ liệu sai](anh/edusubmit-priority.png)
+
+### BT2 — Ba worker, mười bài
+
+Lần chụp này W1 nhận 1001,1004,1007,1010; W2 nhận 1002,1005,1008; W3 nhận 1003,1006,1009. Tổng 10 id khác nhau. API đã được khởi động lại nên id bắt đầu lại từ 1001.
+
+![BT2 — Ba worker, mười bài](anh/bt2-ba-worker.png)
+
+### BT3 — Trước khi dừng worker
+
+Worker đang chấm với delay 300 giây để chụp, queue có Unacked 1. Đây là truy vấn thực hiện trước khi bộ chạy dừng worker.
+
+![BT3 — Trước khi dừng worker](anh/bt3-unacked.png)
+
+### BT3 — Sau khi dừng trước ACK
+
+Cùng message quay lại Ready 1, Unacked 0.
+
+![BT3 — Sau khi dừng trước ACK](anh/bt3-ready.png)
+
+### BT3 — Worker khác nhận lại
+
+Worker Recovered nhận GIAO LAI, chấm xong rồi ACK.
+
+![BT3 — Worker khác nhận lại](anh/bt3-giao-lai.png)
+
+### BT4 — Notification nghe chung queue
+
+Log thật cho thấy Grading và Notification nhận những id khác nhau từ cùng queue.
+
+![BT4 — Notification nghe chung queue](anh/bt4-chung-queue.png)
+
+### Broker tắt
+
+Dừng riêng edusubmit-rabbitmq, HTTP trả 503. Broker được khởi động lại sau thí nghiệm.
+
+![Broker tắt](anh/edusubmit-broker-tat.png)
