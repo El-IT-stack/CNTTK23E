@@ -93,8 +93,11 @@ Giao diện quản trị RabbitMQ: `http://localhost:15672` (tài khoản `guest
 
 **PT3 – Dừng và bật lại `Grading.Worker`:**
 
-![Minh chứng PT3](../anh/PT3.png)
+![Minh chứng PT3a](../anh/PT3a.png)
+![Minh chứng PT3b](../anh/PT3b.png)
 
-**PT4 – Tắt dịch vụ RabbitMQ rồi gửi POST (trả `500 Internal Server Error`):**
 
-![Minh chứng PT4](../anh/PT4.png)
+**PT4 – Tắt và bật dịch vụ RabbitMQ rồi gửi POST (trả `500 Internal Server Error`):**
+
+![Minh chứng PT4a](../anh/PT4a.png)
+![Minh chứng PT4b](../anh/PT4b.png)
