@@ -1,7 +1,18 @@
+using RabbitMQ.Client;
 using TaskProcessor;
 
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddHostedService<Worker>();
+var rabbitHost = builder.Configuration["RabbitMQ:HostName"] ?? "localhost";
+var connectionFactory = new ConnectionFactory
+{
+    HostName = rabbitHost,
+    AutomaticRecoveryEnabled = true,
+    NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
+};
+
+var connection = await connectionFactory.CreateConnectionAsync();
+builder.Services.AddSingleton<IConnection>(connection);
+builder.Services.AddHostedService<QueueWorker>();
 
 var host = builder.Build();
-host.Run();
+await host.RunAsync();
