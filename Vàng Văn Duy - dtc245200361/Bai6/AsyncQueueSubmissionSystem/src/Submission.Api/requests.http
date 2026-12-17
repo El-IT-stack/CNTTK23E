@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:5000
+
+### API health
+GET {{baseUrl}}/
+
+### Valid submission (202; copy submissionId from response for status lookup)
+# @name submit
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ luu cong viec trong queue de worker xu ly bat dong bo.",
+  "priority": 2
+}
+
+### Look up the status using the returned id
+GET {{baseUrl}}/api/submissions/{{submit.response.body.$.submissionId}}
+
+### Unknown submission (404)
+GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000000
+
+### Missing answerText (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "priority": 1
+}
+
+### Invalid priority (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "priority must be from 1 to 3",
+  "priority": 4
+}
+
+### Malformed JSON (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":
+
+### RabbitMQ unavailable (503): stop RabbitMQ and send a valid submission
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "This request should return 503 when RabbitMQ is stopped.",
+  "priority": 1
+}
