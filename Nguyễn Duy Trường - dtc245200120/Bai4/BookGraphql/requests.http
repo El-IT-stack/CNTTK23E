@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5200
+
+GET {{baseUrl}}/
+
+###
+
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { id title } }"
+}
+
+###
+
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { id title author year genre } }"
+}
+
+###
+
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { price } }"
+}
+
+###
+
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": ""
+}
+
+###
+
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { Title } }"
+}
+
+###
+
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "query { book(id: 3) { title } }"
+}
+
+###
+
+GET {{baseUrl}}/graphql
+
+###
+
+POST {{baseUrl}}/graphql
+
+{
+    "query": "query { books { title } }"
+}
