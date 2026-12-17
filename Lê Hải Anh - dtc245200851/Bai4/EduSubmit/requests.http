@@ -1,0 +1,81 @@
+@base = http://localhost:5300
+
+### Trang chủ — dự đoán HTTP 200
+GET {{base}}/
+
+### Danh sách — dự đoán HTTP 200
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title isOpen } }"}
+
+### Chi tiết — dự đoán HTTP 200
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title dueDate submissionCount } }"}
+
+### Trường lạ — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { score } }"}
+
+### Rỗng — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### Sai hoa thường — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### Tham số — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { title } }"}
+
+### Thiếu Content-Type — dự đoán HTTP 415
+POST {{base}}/graphql
+
+{"query":"{ assignments { id } }"}
+
+### Sai phương thức — dự đoán HTTP 405
+GET {{base}}/graphql?query=id
+
+### Trường lồng — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { status } } }"}
+
+### Trường trùng — dự đoán HTTP 200
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### Gốc lạ — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } assignments { id } }"}
+
+### Sai khóa JSON — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id } }"}
+
+### Điểm tối đa — dự đoán HTTP 200
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title maxPoints } }"}
+
+### Đối chiếu REST — dự đoán HTTP 200
+GET {{base}}/api/assignments
