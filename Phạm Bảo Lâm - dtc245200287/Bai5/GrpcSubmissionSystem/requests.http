@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra trang chu API (200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - cau tra loi dai (>= 80 ky tu -> 10 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung giao thuc HTTP/2 va dinh dang nhi phan Protocol Buffers dua tren hop dong .proto de sinh client stub va server stub tu dong."
+}
+
+### 3. Nop bai hop le - cau tra loi trung binh (40..79 ky tu -> 8 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "gRPC giup cac dich vu noi bo goi nhau nhanh va chat che."
+}
+
+### 4. Nop bai hop le - cau tra loi ngan (< 12 ky tu -> 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV003",
+  "answerText": "ok"
+}
+
+### 5. Thieu answerText / answerText null -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. JSON hong -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1, "studentId": "SV001", "answerText":
+}
+
+### 7. Thieu Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/api/submissions
+
+{"assignmentId": 1, "studentId": "SV001", "answerText": "test"}
+
+### Ghi chu ca tat dich vu cham (Grading.GrpcService dung o cong 5101):
+### Khi tat Grading.GrpcService, POST /api/submissions tra ve 503 Service Unavailable (gRPC Unavailable).

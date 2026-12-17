@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5000
+
+### Service information (200)
+GET {{baseUrl}}/
+
+### Full REST assignment list for comparison (200)
+GET {{baseUrl}}/api/assignments
+
+### Compact student list (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Instructor dashboard (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### BT1 maxPoints field (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Unsupported field score (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Empty query (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Incorrect field casing (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Missing Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
