@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using Messaging.Contracts;
@@ -14,6 +15,7 @@ public sealed class QueueWorker(
     private readonly string _name = configuration["Worker:Name"] ?? "W1";
     private readonly int _delaySeconds = Math.Max(0, configuration.GetValue("Worker:DelaySeconds", 2));
     private readonly ushort _prefetchCount = (ushort)Math.Clamp(configuration.GetValue("Worker:PrefetchCount", 1), 0, ushort.MaxValue);
+    private readonly ConcurrentDictionary<string, byte> _seenTempRetries = new();
 
     private int _done;
     private int _nacks;
@@ -42,6 +44,11 @@ public sealed class QueueWorker(
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, ea) =>
         {
+            if (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+
             var rawJson = Encoding.UTF8.GetString(ea.Body.Span);
             TaskMessage? task;
 
@@ -64,7 +71,11 @@ public sealed class QueueWorker(
             }
 
             // Truong hop 2: loi tam thoi o lan giao dau -> tra lai hang doi de giao lai
-            if (task.TaskName.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) && !ea.Redelivered)
+            var isTempTask = task.TaskName.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase);
+            var retryKey = $"{ea.BasicProperties.MessageId ?? task.TaskId}:{task.CreatedAt.UtcTicks}";
+            var alreadySeenInWorker = isTempTask && !_seenTempRetries.TryAdd(retryKey, 0);
+
+            if (isTempTask && !ea.Redelivered && !alreadySeenInWorker)
             {
                 Interlocked.Increment(ref _nacks);
                 logger.LogWarning("[{W}] {Id} loi tam thoi -> nack, requeue=true (tra lai hang doi)", _name, task.TaskId);
@@ -72,7 +83,7 @@ public sealed class QueueWorker(
                 return;
             }
 
-            var redeliverTag = ea.Redelivered ? " (GIAO LAI)" : string.Empty;
+            var redeliverTag = (ea.Redelivered || alreadySeenInWorker) ? " (GIAO LAI)" : string.Empty;
             var effectiveDelay = task.Priority >= 3 ? 1 : _delaySeconds;
 
             logger.LogInformation(
@@ -114,6 +125,11 @@ public sealed class QueueWorker(
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
             // Dung worker an toan
+        }
+
+        if (channel.IsOpen)
+        {
+            await channel.CloseAsync();
         }
 
         logger.LogInformation("[{W}] Dung worker: {Done} viec xong, {Nack} lan nack", _name, _done, _nacks);

@@ -30,9 +30,9 @@ Bai6/
 │   ├── 01-taskqueue-build.png
 │   ├── 02-messagesender-gui5.png
 │   ├── 03-rabbitmq-queues-ready5.png
-│   ├── 04-hai-worker-chiaviec-ack-nack.png
-│   ├── 05-rabbitmq-queues-da-xuly.png
-│   ├── 06-luyentap-uutien-dung.png
+│   ├── 04-worker-xuly-5viec.png
+│   ├── 05-messagesender-tamthoi-hong.png
+│   ├── 06-rabbitmq-queues-unacked1.png
 │   └── 07-phathu-broker-tat.png
 ├── TaskQueueDemo/
 │   ├── src/
@@ -151,7 +151,7 @@ Sau khi xử lý xong, hàng đợi `demo.task.queue` trở về `messages_ready
 
 ![Build TaskQueueDemo thành công](anh/01-taskqueue-build.png)
 
-- **Thấy gì:** Lệnh `dotnet build TaskQueueDemo.slnx` biên dịch sạch 3 dự án (`Messaging.Contracts`, `MessageSender`, `TaskProcessor`) với `0 Warning(s), 0 Error(s)`.
+- **Thấy gì:** Lệnh `dotnet build TaskQueueDemo.slnx` biên dịch sạch cả 3 dự án (`Messaging.Contracts`, `MessageSender`, `TaskProcessor`) trên `net10.0` (`Build succeeded in 9.2s`).
 
 ### 5.2. Bước 4 – Gửi 5 việc khi chưa có Worker (`02-messagesender-gui5.png` & `03-rabbitmq-queues-ready5.png`)
 
@@ -159,22 +159,22 @@ Sau khi xử lý xong, hàng đợi `demo.task.queue` trở về `messages_ready
 |---|---|
 | ![MessageSender gửi 5 việc](anh/02-messagesender-gui5.png) | ![Tab Queues hiển thị Ready = 5](anh/03-rabbitmq-queues-ready5.png) |
 
-- **Thấy gì:** `MessageSender` gửi 5 bản ghi JSON (107 byte/tin) rồi thoát ngay; trên trang quản trị RabbitMQ tab `Queues`, hàng đợi `demo.task.queue` hiển thị `Ready = 5`, `Unacked = 0`, `Total = 5`, `Features: D` (durable).
+- **Thấy gì:** `MessageSender` gửi 5 bản ghi JSON (`TASK-0001..TASK-0005`, `107 byte`/tin) rồi thoát ngay; trên trang quản trị RabbitMQ tab `Queues and Streams`, hàng đợi `demo.task.queue` (`classic`) hiển thị `Features: D` (durable), `Ready = 5`, `Unacked = 0`, `Total = 5`.
 - **Giải thích:** Hàng đợi đóng vai trò bộ đệm thời gian (**temporal decoupling**): bên gửi không cần chờ bên nhận đang chạy.
 
-### 5.3. Bước 6–7 – Hai Worker chia việc, `ack / nack` và hàng đợi về 0 (`04-hai-worker-chiaviec-ack-nack.png` & `05-rabbitmq-queues-da-xuly.png`)
+### 5.3. Bước 5–6 – Worker `TaskProcessor` xử lý 5 việc tồn (`04-worker-xuly-5viec.png`)
 
-| Hai cửa sổ Worker `W1` & `W2` | Tab `Queues` sau khi xử lý xong |
+![Worker W1 nhận và xử lý 5 việc tồn](anh/04-worker-xuly-5viec.png)
+
+- **Thấy gì:** Khi khởi động `dotnet run --project src/TaskProcessor`, worker `[W1]` kết nối tới `'demo.task.queue'` (`Delay=2s, Prefetch=1`), lấy tuần tự từng việc `TASK-0001..TASK-0005`, xử lý 2 giây rồi xác nhận `ack` (`Tong da xu ly: 5`).
+
+### 5.4. Bước 7 – Gửi ca lỗi tạm `tam-thoi`, thông điệp `hong` & trạng thái `Unacked` (`05-messagesender-tamthoi-hong.png` & `06-rabbitmq-queues-unacked1.png`)
+
+| Gửi `1 tam-thoi` và `hong` | Tab `Queues` khi thông điệp đang chờ xác nhận (`Unacked = 1`) |
 |---|---|
-| ![Hai worker W1 và W2 chia việc](anh/04-hai-worker-chiaviec-ack-nack.png) | ![Tab Queues về Ready 0 Unacked 0](anh/05-rabbitmq-queues-da-xuly.png) |
+| ![MessageSender gửi 1 tam-thoi và hong](anh/05-messagesender-tamthoi-hong.png) | ![Tab Queues hiển thị Unacked = 1](anh/06-rabbitmq-queues-unacked1.png) |
 
-- **Thấy gì:** Hai worker chia nhau `5` việc theo `PrefetchCount = 1` không trùng lặp; thông điệp `tam-thoi` bị `nack (requeue=true)` rồi được giao lại với nhãn `(GIAO LAI)` và xử lý xong (`ack`); thông điệp `hong` bị từ chối bỏ đi (`nack, requeue=false`); cuối cùng `Ready = 0, Unacked = 0`.
-
-### 5.4. Luyện tập PI 6.2 – Mức ưu tiên `3 gap 3` & thống kê khi dừng (`06-luyentap-uutien-dung.png`)
-
-![Luyện tập PI 6.2 gửi 3 gap 3 và dừng Ctrl+C](anh/06-luyentap-uutien-dung.png)
-
-- **Thấy gì:** Với `Priority = 3`, `MessageSender` gửi 3 việc `gap 1..3`, worker in rõ `(uu tien 3)` và chỉ mất `1 giây` mỗi việc thay vì `2 giây`; khi bấm `Ctrl+C` dừng worker, console in `[W1] Dung worker: ... viec xong, ... lan nack`.
+- **Thấy gì:** `MessageSender` gửi thêm ca `1 tam-thoi` (`107 byte`) và thông điệp hỏng cú pháp `{ day-khong-phai-json` (`21 byte`); trên tab `Queues and Streams`, khi worker đang cầm thông điệp mà chưa `BasicAckAsync` (`autoAck: false`), cột `Unacked` hiển thị `1` thay vì biến mất khỏi broker.
 
 ---
 
