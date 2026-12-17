@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:5000
+@submissionId = 1001
+
+### 1. Thong tin sinh vien -> 200
+GET {{baseUrl}}/
+
+### 2. Nop dung; Priority mac dinh 1 -> 202 + Location (can RabbitMQ)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc235200025","answerText":"Hoàng Tiến Anh trình bày xử lý bất đồng bộ với RabbitMQ và Worker Service."}
+
+### 3. BT1: priority 3 -> 202; worker in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc235200025","answerText":"Bài nộp mức khẩn của Hoàng Tiến Anh.","priority":3}
+
+### 4. Lay submissionId tu lan POST thanh cong, sua bien o dau tep -> 200 Processing
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### 5. Khong ton tai -> 404
+GET {{baseUrl}}/api/submissions/999999
+
+### 6. Thieu answerText -> 400; khong publish
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc235200025"}
+
+### 7. JSON hong -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 8. BT1: priority 9 -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc235200025","answerText":"Bài kiểm tra mức ưu tiên không hợp lệ.","priority":9}
+
+### 9. studentId rong -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"","answerText":"Câu trả lời hợp lệ.","priority":1}
+
+### 10. Tat RabbitMQ bang docker compose stop rabbitmq roi gui -> 503
+# Bat lai: docker compose start rabbitmq
+# Ban nay tra 503 co kiem soat thay vi 500 nhu ma minh hoa trong slide.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc235200025","answerText":"Thử khi broker không hoạt động.","priority":1}
