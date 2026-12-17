@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.vs/
+.docker/
+__pycache__/
+de-bai.txt
+*.pdf
