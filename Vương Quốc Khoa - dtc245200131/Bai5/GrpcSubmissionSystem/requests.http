@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiểm tra dịch vụ gốc (GET /) -> 200 OK
+GET {{baseUrl}}/
+
+### Ca 2: Nộp bài đúng (60 ký tự -> gRPC chấm 8 điểm, grader = Grading.GrpcService) -> 200 OK
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### Ca 3: Câu trả lời ngắn ("ok", dưới 12 ký tự -> 3 điểm) -> 200 OK
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### Ca 4: Câu trả lời dài (>= 80 ký tự -> 10 điểm) -> 200 OK
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung giao thuc HTTP/2 va dinh dang nhi phan Protocol Buffers voi hop dong .proto chat che."
+}
+
+### Ca 5: Thiếu answerText (đã khắc phục lỗi 500 ArgumentNullException của giáo trình -> 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### Ca 6: JSON hỏng cú pháp -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId": 1, broken
+
+### Ca 7: Thiếu/sai header Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/api/submissions
+Content-Type: text/plain
+
+{"assignmentId": 1, "studentId": "SV001", "answerText": "ok"}
+
+### Ca 8: Sai phương thức HTTP (GET /api/submissions) -> 405 Method Not Allowed
+GET {{baseUrl}}/api/submissions
+
+### Ca 9: BT1 - Xem lịch sử chấm bài qua REST -> gRPC GetSubmissionHistory -> 200 OK
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### Ca 10: Phá thử tắt dịch vụ chấm (503 Service Unavailable)
+# HƯỚNG DẪN CHẠY CA NÀY:
+#   1. Tắt tiến trình Grading.GrpcService ở cổng 5101 (nhấn Ctrl+C tại cửa sổ 1).
+#   2. Giữ Submission.GrpcApi ở cổng 5000 đang chạy và bấm Send Request bên dưới.
+#   3. Kỳ vọng: HTTP 503 Service Unavailable với ProblemDetails ("Dich vu cham bai khong phan hoi").
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem thu truong hop dich vu cham bai noi bo dang tat."
+}

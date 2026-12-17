@@ -1,0 +1,20 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=YOUR_DATABASE;Username=YOUR_USERNAME;Password=YOUR_PASSWORD"
+  },
+  "PasswordRecovery": {
+    "Smtp": {
+      "Host": "smtp.gmail.com",
+      "Port": 587,
+      "EnableSsl": true,
+      "Username": "YOUR_GMAIL_ADDRESS",
+      "Password": "YOUR_GMAIL_APP_PASSWORD",
+      "From": "YOUR_GMAIL_ADDRESS"
+    },
+    "Twilio": {
+      "AccountSid": "",
+      "AuthToken": "",
+      "From": ""
+    }
+  }
+}

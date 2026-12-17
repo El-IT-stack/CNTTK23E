@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra dich vu
+GET {{baseUrl}}/
+
+### 2. Truy van gon cho sinh vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 3. Bang dieu khien giang vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 4. Truong khong ho tro (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 5. Truy van rong (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Sai chu hoa/chu thuong (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### 7. BT1: truong maxPoints
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 8. Truong lap (chi tra id mot lan)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
+### 9. Truy van long chua ho tro (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { studentCode status } } }"
+}
+
+### 10. Thieu Content-Type (mong doi 415)
+POST {{baseUrl}}/graphql
+
+{"query":"query { assignments { id } }"}
+
+### 11. REST: du lieu day du de so sanh kich thuoc
+GET {{baseUrl}}/api/assignments

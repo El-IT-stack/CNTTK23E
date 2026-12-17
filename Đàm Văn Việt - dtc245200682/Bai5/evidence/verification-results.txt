@@ -1,0 +1,53 @@
+Started: 2026-12-09T09:45:06.146345+07:00
+Finished: 2026-12-09T09:45:40.797653+07:00
+PASS build-calc: exit 0
+PASS build-edu: exit 0
+PASS client-calc: exit 0
+PASS client-edu: exit 0
+PASS R01 API health
+PASS R02 normal answer
+PASS R02 score=8 from actual grading service
+PASS R03 short answer
+PASS R03 score=3, unique increasing ID
+PASS R04 missing answerText
+PASS R04 business validation code
+PASS R05 malformed JSON
+PASS R07 missing media type
+PASS R08 wrong method
+PASS R08 Allow POST
+PASS R09 null answer
+PASS R10 whitespace answer
+PASS R11 missing student
+PASS R12 invalid assignment
+PASS R13 REST history
+PASS R13 history only SV001 and includes submitted IDs
+PASS R14 empty history
+PASS R14 records=[]
+PASS R15/R16 length 12
+PASS Length 12 score 6
+PASS R15/R16 length 80
+PASS Length 80 score 10
+PASS JSON null body
+PASS Wrong JSON type
+PASS Unknown route
+PASS HTTP1 to gRPC 5101
+PASS HTTP2 only diagnostic
+PASS 12 concurrent REST calls return 200 and score=6
+PASS Concurrent IDs are unique
+PASS Concurrent history retains all 12 records
+PASS R06 grading service stopped
+PASS Offline reports transport failure or deadline
+PASS History with grading offline
+PASS client-edu-offline: exit 0
+PASS client-calc-offline: exit 0
+PASS Wrong GradingUrl
+PASS Wrong URL reports transport failure or deadline
+PASS 4-second grading exceeds 3-second deadline
+PASS DeadlineExceeded and response under 5 seconds
+PASS History after cancelled grading
+PASS Cancelled grading not stored
+PASS Missing HTTP2
+PASS HTTP1 backend reports gRPC Internal
+PASS client-edu-http1: exit 0
+
+Overall: True; total checks: 92

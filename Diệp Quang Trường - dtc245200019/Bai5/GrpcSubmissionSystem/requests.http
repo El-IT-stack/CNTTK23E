@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5000
+
+### 1. [200 OK] Kiểm tra Submission.GrpcApi đang chạy
+GET {{baseUrl}}/
+
+### 2. [200 OK] Nộp bài hợp lệ (60 ký tự -> score = 8, grader = Grading.GrpcService)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. [200 OK] Nộp bài câu trả lời ngắn (< 12 ký tự -> score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 4. [200 OK] Nộp bài câu trả lời chi tiết (>= 80 ký tự -> score = 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers de hai dich vu noi bo goi thu tuc nhanh gon va kiem tra kieu luc bien dich."
+}
+
+### 5. [200 OK] Lấy lịch sử bài đã chấm qua REST -> gRPC BT1 GetSubmissionHistory
+GET {{baseUrl}}/api/submissions/SV001/history
+
+### 6. [400 Bad Request] Thiếu answerText (đã xử lý lỗi ArgumentNullException trong giáo trình)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 7. [400 Bad Request] JSON hỏng cú pháp
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": 
+
+### 8. [503 Service Unavailable - Ghi chú kiểm thử] Tắt Grading.GrpcService (:5101) rồi gửi lại ca #2 -> API trả 503 gRPC Unavailable
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Thu nghiem khi dich vu cham bai gRPC bi tat."
+}

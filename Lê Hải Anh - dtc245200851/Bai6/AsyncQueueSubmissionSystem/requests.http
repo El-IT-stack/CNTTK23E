@@ -1,0 +1,56 @@
+# Cổng 5000 theo PDF. Đổi thành 5016 nếu ClinicQueue đang dùng 5000.
+@host = http://localhost:5000
+
+### 1. Trang chu -> 200
+GET {{host}}/
+
+### 2. Nop bai -> 202, Location, Processing, priority mac dinh 1
+# @name submit
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"RabbitMQ giu viec cho worker xu ly sau, API tra 202 ngay."}
+
+### 3. Doc trang thai -> 200 Processing (luong mot chieu Bai 6)
+GET {{host}}{{submit.response.body.$.statusUrl}}
+
+### 4. Id khong ton tai -> 404
+GET {{host}}/api/submissions/999999
+
+### 5. Thieu answerText -> 400, khong publish
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 6. JSON hong -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1 priority 3 -> 202, worker in priority=3
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop khan can cham.","priority":3}
+
+### 8. BT1 priority 9 -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop.","priority":9}
+
+### 9. Priority 0 -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop.","priority":0}
+
+### 10. Dung rieng edusubmit-rabbitmq truoc khi gui -> 503
+# docker stop edusubmit-rabbitmq
+# Chay lai sau thi nghiem: docker start edusubmit-rabbitmq
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Thu broker tat."}

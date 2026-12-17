@@ -1,0 +1,62 @@
+
+@api = http://localhost:5000
+
+### TEST 1: Kiem tra API
+GET {{api}}/
+
+### TEST 2: Nop bai hop le
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong proto de tao client stub va server stub."
+}
+
+### TEST 3: Nop bai co cau tra loi ngan
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "Xin chao"
+}
+
+### TEST 4: Nop bai co cau tra loi dai
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "SV003",
+  "answerText": "gRPC la mot framework giao tiep tu xa su dung Protocol Buffers lam dinh dang du lieu va HTTP/2 lam giao thuc truyen tai."
+}
+
+### TEST 5: Thieu answerText
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 4,
+  "studentId": "SV004"
+}
+
+### TEST 6: Thieu studentId
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 5,
+  "answerText": "Bai nop khong co ma sinh vien."
+}
+
+### TEST 7: Sai phuong thuc HTTP
+GET {{api}}/api/submissions
+
+### TEST 8: Sai Content-Type
+POST {{api}}/api/submissions
+Content-Type: text/plain
+
+Day khong phai JSON.

@@ -1,0 +1,52 @@
+
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API - HTTP 200
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - HTTP 200, score 8
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001",
+    "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan - HTTP 200, score 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV002",
+    "answerText": "ok"
+}
+
+### 4. Thieu answerText - HTTP 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001"
+}
+
+### 5. JSON sai cu phap - HTTP 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+}
+
+### 6. Tat Grading.GrpcService truoc khi gui - HTTP 503
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001",
+    "answerText": "Kiem tra khi dich vu cham bai bi tat."
+}

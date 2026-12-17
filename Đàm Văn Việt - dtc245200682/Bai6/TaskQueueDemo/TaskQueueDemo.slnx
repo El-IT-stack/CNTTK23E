@@ -1,0 +1,1 @@
+<Solution><Project Path="src/Messaging.Contracts/Messaging.Contracts.csproj" /><Project Path="src/MessageSender/MessageSender.csproj" /><Project Path="src/TaskProcessor/TaskProcessor.csproj" /></Solution>

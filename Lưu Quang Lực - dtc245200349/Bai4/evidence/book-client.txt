@@ -1,0 +1,73 @@
+
+=== Truy van rut gon ===
+HTTP 200
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "C# in Depth"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications"
+    },
+    {
+      "id": 3,
+      "title": "Learning Web Design"
+    },
+    {
+      "id": 4,
+      "title": "Clean Code"
+    },
+    {
+      "id": 5,
+      "title": "You Don\u0027t Know JS Yet"
+    }
+  ]
+}
+
+=== Truy van day du ===
+HTTP 200
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "C# in Depth",
+      "author": "Jon Skeet",
+      "year": 2019,
+      "genre": "Programming"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "year": 2017,
+      "genre": "Architecture"
+    },
+    {
+      "id": 3,
+      "title": "Learning Web Design",
+      "author": "Jennifer Niederst Robbins",
+      "year": 2018,
+      "genre": "Web"
+    },
+    {
+      "id": 4,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "year": 2008,
+      "genre": "Programming"
+    },
+    {
+      "id": 5,
+      "title": "You Don\u0027t Know JS Yet",
+      "author": "Kyle Simpson",
+      "year": 2020,
+      "genre": "Web"
+    }
+  ]
+}
+
+=== Truy van loi ===
+HTTP 400
+errors: Truong khong ho tro: price.

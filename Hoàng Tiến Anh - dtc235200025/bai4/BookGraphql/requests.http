@@ -1,0 +1,42 @@
+### 1. Kiem tra thong tin dich vu
+GET http://localhost:5200/
+
+### 2. Truy van hop le (2 truong)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title } }"
+}
+
+### 3. Truy van hop le (1 truong)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { title } }"
+}
+
+### 4. Loi truong khong ho tro (price)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id price } }"
+}
+
+### 5. Loi truy van rong
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Loi sai hoa thuong (Title)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}

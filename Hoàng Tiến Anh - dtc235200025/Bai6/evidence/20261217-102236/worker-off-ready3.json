@@ -1,0 +1,99 @@
+{
+  "consumer_details": [],
+  "arguments": {},
+  "auto_delete": false,
+  "consumer_capacity": 0,
+  "consumer_utilisation": 0,
+  "consumers": 0,
+  "deliveries": [],
+  "durable": true,
+  "effective_policy_definition": {},
+  "exclusive": false,
+  "exclusive_consumer_tag": null,
+  "garbage_collection": {
+    "fullsweep_after": 65535,
+    "max_heap_size": 0,
+    "min_bin_vheap_size": 46422,
+    "min_heap_size": 233,
+    "minor_gcs": 30
+  },
+  "head_message_timestamp": null,
+  "incoming": [],
+  "memory": 34896,
+  "message_bytes": 633,
+  "message_bytes_paged_out": 0,
+  "message_bytes_persistent": 633,
+  "message_bytes_ram": 211,
+  "message_bytes_ready": 633,
+  "message_bytes_unacknowledged": 0,
+  "message_stats": {
+    "ack": 34,
+    "ack_details": {
+      "rate": 0.0
+    },
+    "deliver": 38,
+    "deliver_details": {
+      "rate": 0.0
+    },
+    "deliver_get": 38,
+    "deliver_get_details": {
+      "rate": 0.0
+    },
+    "deliver_no_ack": 0,
+    "deliver_no_ack_details": {
+      "rate": 0.0
+    },
+    "get": 0,
+    "get_details": {
+      "rate": 0.0
+    },
+    "get_empty": 0,
+    "get_empty_details": {
+      "rate": 0.0
+    },
+    "get_no_ack": 0,
+    "get_no_ack_details": {
+      "rate": 0.0
+    },
+    "publish": 27,
+    "publish_details": {
+      "rate": 0.6
+    },
+    "redeliver": 4,
+    "redeliver_details": {
+      "rate": 0.0
+    }
+  },
+  "messages": 3,
+  "messages_details": {
+    "rate": 0.6
+  },
+  "messages_paged_out": 0,
+  "messages_persistent": 3,
+  "messages_ram": 1,
+  "messages_ready": 3,
+  "messages_ready_details": {
+    "rate": 0.6
+  },
+  "messages_ready_ram": 1,
+  "messages_unacknowledged": 0,
+  "messages_unacknowledged_details": {
+    "rate": 0.0
+  },
+  "messages_unacknowledged_ram": 0,
+  "name": "edusubmit.grading.jobs",
+  "node": "rabbit@406462575bf7",
+  "operator_policy": null,
+  "policy": null,
+  "recoverable_slaves": null,
+  "reductions": 152690,
+  "reductions_details": {
+    "rate": 1017.4
+  },
+  "single_active_consumer_tag": null,
+  "state": "running",
+  "storage_version": 1,
+  "type": "classic",
+  "vhost": "/",
+  "capturedAt": "2026-12-17T10:23:19.948318"
+}

@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5200
+
+### Truy van gon
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Truy van day du
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Truong khong duoc ho tro
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title price } }"
+}
+
+### Break-It — query rong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Break-It — thieu dau dong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title }"
+}
+
+### PI 4.2 A — loc danh sach
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books(genre: \"Programming\", minYear: 2015) { id title year } }"
+}
+
+### PI 4.2 B — tra cuu theo id
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 2) { title author year genre } }"
+}
+
+### PI 4.2 C — alias va loc theo tac gia
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { recentBooks: books(author: \"Martin Fowler\", minYear: 2010) { name: title published: year category: genre } }"
+}

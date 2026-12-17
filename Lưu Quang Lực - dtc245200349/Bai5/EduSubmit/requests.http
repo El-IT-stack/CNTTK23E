@@ -1,0 +1,42 @@
+@base = http://localhost:5000
+
+### Service - 200
+GET {{base}}/
+
+### Normal answer - 200, score 8
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### Short answer - 200, score 3
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### Missing answerText - 400, fixed null bug
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### Malformed JSON - 400
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{broken
+
+### Missing Content-Type - 415
+POST {{base}}/api/submissions
+
+{}
+
+### Wrong verb - 405
+GET {{base}}/api/submissions
+
+### Stop ONLY Grading server first; API remains running - 503
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}

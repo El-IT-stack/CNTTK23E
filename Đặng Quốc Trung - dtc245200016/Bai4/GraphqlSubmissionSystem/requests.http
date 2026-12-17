@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:5000
+
+### 1. Thong tin dich vu - 200
+GET {{baseUrl}}/
+
+### 2. Man hinh sinh vien - 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 3. Dashboard giang vien - 200, submissionCount 2/1/0
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 4. Truong score khong ho tro - 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 5. Query rong - 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Title sai hoa thuong - 400 (pha thu ca 1)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### 7. Truy van long chua ho tro - 400 (pha thu ca 2)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### 8. Root assignment va argument chua ho tro - 400 (pha thu ca 3)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+### 9. Truong trung lap - 200, id chi xuat hien mot lan (pha thu ca 4)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
+### 10. Root banana bi Regex toi gian bo qua - 200 (pha thu ca 5)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### 11. Thieu Content-Type - 415 (pha thu ca 6)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id } }"
+}
+
+### 12. GET GraphQL - 405 (pha thu ca 7)
+GET {{baseUrl}}/graphql?query=query%20%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### 13. Sai ten khoa q - 400 (pha thu ca 8)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}
+
+### 14. REST tra toan bo du lieu - 200
+GET {{baseUrl}}/api/assignments
+
+### 15. BT1 maxPoints - 200, ket qua 10/10/20
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}

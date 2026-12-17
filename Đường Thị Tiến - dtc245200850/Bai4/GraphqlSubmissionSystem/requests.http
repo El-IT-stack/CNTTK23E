@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET / - Kiem tra thong tin dich vu
+GET {{baseUrl}}/
+
+### 2. GET /api/assignments - REST tra day du tat ca truong (de so sanh byte)
+GET {{baseUrl}}/api/assignments
+
+### 3. Truy van danh sach sinh vien (id, title, isOpen)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 4. Truy van bang dieu khien giang vien (id, title, dueDate, submissionCount)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 5. Truy van BT1 co truong maxPoints (id, title, maxPoints)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 6. Truong khong ho tro (score) -> HTTP 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 7. Truy van rong -> HTTP 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. Sai chu hoa/chu thuong (Title thay vi title) -> HTTP 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### 9. Thieu Content-Type -> HTTP 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### 10. Truy van long chua ho tro (submissions { status }) -> HTTP 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### 11. Dung argument chua ho tro (assignment(id: 1)) -> HTTP 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+### 12. GET /graphql?query=... -> HTTP 405 Method Not Allowed
+GET {{baseUrl}}/graphql?query={assignments{id}}

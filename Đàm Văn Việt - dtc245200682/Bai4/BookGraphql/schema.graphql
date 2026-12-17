@@ -1,0 +1,11 @@
+# Lược đồ mô tả bản cơ bản; API chỉ thực thi Query.books, chọn trường phẳng.
+type Book {
+  id: ID!
+  title: String!
+  author: String!
+  year: Int
+  genre: String
+}
+type Query {
+  books: [Book!]!
+}

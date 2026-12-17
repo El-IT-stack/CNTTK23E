@@ -1,0 +1,16 @@
+# BT4: ĐỀ XUẤT THIẾT KẾ, không phải lược đồ đang chạy của API.
+type Assignment {
+  id: ID!
+  title: String!
+  dueDate: String!
+  submissionCount: Int!
+  gradedRate: Float!         # số lượt graded / tổng lượt; 0 khi chưa có lượt
+  lateStudents: [Student!]! # SV trong danh sách lớp chưa nộp đúng hạn
+}
+type Student {
+  code: String!
+  fullName: String!
+}
+type Query {
+  dashboard(courseId: ID!): [Assignment!]!
+}

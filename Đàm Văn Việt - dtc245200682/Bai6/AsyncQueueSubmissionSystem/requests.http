@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5000
+@submissionId = 1001
+
+### 1. Trang goc: 200, service EduSubmit Async Queue
+GET {{baseUrl}}/
+
+### 2. Nop dung: 202, Location va statusUrl; mac dinh priority=1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200682","answerText":"Hang doi tach roi producer va consumer ve thoi gian."}
+
+### 3. Hoi trang thai: 200 Processing (bai 6 mot chieu)
+# Thay submissionId bang ma vua nhan o ca 2
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### 4. Khong ton tai: 404
+GET {{baseUrl}}/api/submissions/999999999
+
+### 5. Thieu answerText: 400, khong publish
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200682"}
+
+### 6. JSON hong: 400, khong publish
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. Priority 3: 202; worker in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV003","answerText":"Day la bai nop khan cap.","priority":3}
+
+### 8. Priority 9: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV009","answerText":"Noi dung hop le nhung sai muc uu tien.","priority":9}
+
+### 9. StudentId rong: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":" ","answerText":"Noi dung bai nop."}
+
+### 10. AssignmentId sai: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":0,"studentId":"SV001","answerText":"Noi dung bai nop."}
+
+### 11. Broker tat: dung RIENG broker bai6-rabbitmq truoc khi gui
+# docker stop bai6-rabbitmq
+# Mong doi: 503 trong khoang 5 giay, khong tra 202.
+# Ket thuc: docker start bai6-rabbitmq
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Kiem thu khi broker khong hoat dong."}

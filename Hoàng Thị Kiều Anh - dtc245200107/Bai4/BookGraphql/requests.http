@@ -1,0 +1,60 @@
+﻿@baseUrl = http://localhost:5200
+
+### 1. Thông tin dịch vụ (200)
+GET {{baseUrl}}/
+
+### 2. Truy vấn rút gọn (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title } }"}
+
+### 3. Truy vấn đầy đủ (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title author year genre } }"}
+
+### 4. Trường không hỗ trợ (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id price } }"}
+
+### 5. Truy vấn rỗng (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 6. Sai chữ hoa thường (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { Title } }"}
+
+### 7. Có argument (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ book(id: 3) { title } }"}
+
+### 8. Sai phương thức (405)
+GET {{baseUrl}}/graphql
+
+### 9. Thiếu Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{"query":"{ books { title } }"}
+
+### 10. Chọn một trường (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { title } }"}
+
+### 11. Trường trùng (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id id title } }"}

@@ -1,0 +1,132 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5200
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\HocTap\detai11\Bai5\CalcGrpc\src\CalcGrpcService
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Add - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Add'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Add'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Add - 200 - application/grpc 61.7209ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Subtract - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Subtract'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Subtract'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Subtract - 200 - application/grpc 1.9208ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Multiply - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Multiply'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Multiply'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Multiply - 200 - application/grpc 0.4112ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Divide - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Divide'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Divide'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Divide - 200 - application/grpc 0.5851ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Divide - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Divide'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Khong the chia cho 0.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Divide'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Divide - 200 0 application/grpc 16.0748ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Sqrt - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Sqrt'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Sqrt'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Sqrt - 200 - application/grpc 1.1461ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Sqrt - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Sqrt'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'So am khong co can bac hai.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Sqrt'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Sqrt - 200 0 application/grpc 0.3528ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/MultiplicationTable - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/MultiplicationTable'
+[Server] da gui dong 1
+[Server] da gui dong 2
+[Server] da gui dong 3
+[Server] da gui dong 4
+[Server] da gui dong 5
+[Server] da gui dong 6
+[Server] da gui dong 7
+[Server] da gui dong 8
+[Server] da gui dong 9
+[Server] da gui dong 10
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/MultiplicationTable'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/MultiplicationTable - 200 - application/grpc 571.9502ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/MultiplicationTable - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/MultiplicationTable'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'So phai tu 1 den 9; delay 0..2000.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/MultiplicationTable'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/MultiplicationTable - 200 0 application/grpc 0.6217ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/MultiplicationTable - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/MultiplicationTable'
+[Server] da gui dong 1
+[Server] da gui dong 2
+[Server] da gui dong 3
+[Server] da gui dong 4
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5200/calc.Calculator/Countdown - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /calc.Calculator/Countdown'
+info: Grpc.AspNetCore.Server.ServerCallHandler[28]
+      Service method 'MultiplicationTable' canceled.
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at CalculatorService.MultiplicationTable(TableRequest r, IServerStreamWriter`1 stream, ServerCallContext c) in D:\HocTap\detai11\Bai5\CalcGrpc\src\CalcGrpcService\CalculatorService.cs:line 11
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerStreamingServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/MultiplicationTable'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/MultiplicationTable - 200 - application/grpc 769.2874ms
+info: Grpc.AspNetCore.Server.ServerCallHandler[28]
+      Service method 'Countdown' canceled.
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at CalculatorService.Countdown(CountdownRequest r, IServerStreamWriter`1 stream, ServerCallContext c) in D:\HocTap\detai11\Bai5\CalcGrpc\src\CalcGrpcService\CalculatorService.cs:line 15
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerStreamingServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /calc.Calculator/Countdown'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5200/calc.Calculator/Countdown - 200 - application/grpc 2523.7673ms

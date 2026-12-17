@@ -1,0 +1,8 @@
+HTTP checks without RabbitMQ
+GET /: expected=200, actual=200, PASS
+GET /api/submissions/999999: expected=404, actual=404, PASS
+POST /api/submissions: expected=400, actual=400, PASS
+POST /api/submissions: expected=400, actual=400, PASS
+POST /api/submissions: expected=400, actual=400, PASS
+POST /api/submissions: expected=400, actual=400, PASS
+POST /api/submissions: expected=503, actual=503, PASS

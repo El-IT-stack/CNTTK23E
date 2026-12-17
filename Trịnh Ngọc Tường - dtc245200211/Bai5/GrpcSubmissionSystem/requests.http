@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5000
+
+### 1. API dang chay, du kien 200
+GET {{baseUrl}}/
+
+### 2. Bai mau, du kien 200 va score 8
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 3. Cau tra loi ngan, du kien score 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 4. Thieu answerText, du kien 200 va score 3 do duoc doi thanh chuoi rong
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 5. JSON hong, du kien 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"
+
+### 6. Dung Grading.GrpcService (5101) truoc khi gui, giu API chay
+# Du kien 503 voi gRPC Unavailable. Khoi dong lai dich vu cham sau ca nay.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 7. Sai Content-Type, du kien 415
+POST {{baseUrl}}/api/submissions
+Content-Type: text/plain
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 8. Sai HTTP method, du kien 405
+GET {{baseUrl}}/api/submissions
+
+### 9. Dung 80 ky tu, du kien score 10
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+### 10. Sinh vien khac, dung de kiem tra loc lich su BT1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"ok"}
+
+### 11. Thieu studentId, du kien 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"answerText":"ok"}

@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay (GET /)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (mac dinh priority = 1) -> ky vong 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ tach roi thoi gian giua Submission.Api va Grading.Worker bang hang doi ben vung."
+}
+
+### 3. Nop bai voi priority = 3 (khan, BT1) -> ky vong 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop muc uu tien khan (priority=3) de kiem tra BT1 va log worker.",
+  "priority": 3
+}
+
+### 4. Nop bai voi priority = 9 (ngoai khoang 1..3, BT1) -> ky vong 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Kiem tra validation priority=9 phai bi tu choi o cua vao API.",
+  "priority": 9
+}
+
+### 5. Hoi trang thai bai nop (doi 1001 theo submissionId vua nhan) -> ky vong 200 OK
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. Hoi trang thai ma khong ton tai -> ky vong 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. Thieu answerText (bat buoc, BT1 + Pha thu) -> ky vong 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": ""
+}
+
+### 8. JSON hong cu phap -> ky vong 400 Bad Request (khong vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Ca tat RabbitMQ (ghi chu):
+# Tat container RabbitMQ: docker stop edusubmit-rabbitmq
+# Sau do gui lai request #2 -> API tra 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
+# Bat lai RabbitMQ: docker run -d --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management

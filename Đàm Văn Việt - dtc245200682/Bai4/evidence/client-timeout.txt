@@ -1,0 +1,6 @@
+$ dotnet D:\ptudpt\bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.dll http://127.0.0.1:56577
+exit=1
+
+Truy van rut gon - chi can id va title
+--------------------------------------------------
+Loi timeout: may chu khong phan hoi trong 5 giay.

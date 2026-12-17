@@ -1,0 +1,28 @@
+@grpc = http://localhost:5200
+
+### Phan 1: Pha thu goi HTTP/1.1 vao cong gRPC HTTP/2 only (ky vong 400 Bad Request)
+GET {{grpc}}/
+
+### Phan 2: Kiem tra tuyen gRPC Unary Add qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Add
+Content-Type: application/grpc
+
+### Phan 3: Kiem tra tuyen gRPC Unary Subtract qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Subtract
+Content-Type: application/grpc
+
+### Phan 4: Kiem tra tuyen gRPC Unary Multiply qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Multiply
+Content-Type: application/grpc
+
+### Phan 5: Kiem tra tuyen gRPC Unary Divide qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Divide
+Content-Type: application/grpc
+
+### Phan 6: Kiem tra tuyen gRPC Server Streaming MultiplicationTable qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/MultiplicationTable
+Content-Type: application/grpc
+
+### Phan 7: Kiem tra tuyen luyen tap Sqrt / Countdown qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Sqrt
+Content-Type: application/grpc

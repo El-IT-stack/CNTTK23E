@@ -1,0 +1,22 @@
+@api = http://localhost:5000
+@studentId = SV001
+
+### Submit an answer; the API calls Grading.GrpcService over gRPC.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "{{studentId}}",
+  "answerText": "gRPC uses a shared .proto contract to generate client and server code."
+}
+
+### Submit a short answer (score 3 in the sample grading rule).
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "{{studentId}}",
+  "answerText": "ok"
+}

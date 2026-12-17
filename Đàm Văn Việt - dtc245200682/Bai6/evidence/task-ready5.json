@@ -1,0 +1,67 @@
+{
+  "consumer_details": [],
+  "arguments": {},
+  "auto_delete": false,
+  "consumer_capacity": 0,
+  "consumer_utilisation": 0,
+  "consumers": 0,
+  "deliveries": [],
+  "durable": true,
+  "effective_policy_definition": {},
+  "exclusive": false,
+  "exclusive_consumer_tag": null,
+  "garbage_collection": {
+    "fullsweep_after": 65535,
+    "max_heap_size": 0,
+    "min_bin_vheap_size": 46422,
+    "min_heap_size": 233,
+    "minor_gcs": 3
+  },
+  "head_message_timestamp": null,
+  "idle_since": "2026-12-17T02:12:05.423+00:00",
+  "incoming": [],
+  "memory": 12592,
+  "message_bytes": 699,
+  "message_bytes_paged_out": 0,
+  "message_bytes_persistent": 699,
+  "message_bytes_ram": 140,
+  "message_bytes_ready": 699,
+  "message_bytes_unacknowledged": 0,
+  "message_stats": {
+    "publish": 5,
+    "publish_details": {
+      "rate": 0.0
+    }
+  },
+  "messages": 5,
+  "messages_details": {
+    "rate": 1.0
+  },
+  "messages_paged_out": 0,
+  "messages_persistent": 5,
+  "messages_ram": 1,
+  "messages_ready": 5,
+  "messages_ready_details": {
+    "rate": 1.0
+  },
+  "messages_ready_ram": 1,
+  "messages_unacknowledged": 0,
+  "messages_unacknowledged_details": {
+    "rate": 0.0
+  },
+  "messages_unacknowledged_ram": 0,
+  "name": "demo.task.queue",
+  "node": "rabbit@5ebc0a065c8d",
+  "operator_policy": null,
+  "policy": null,
+  "recoverable_slaves": null,
+  "reductions": 21002,
+  "reductions_details": {
+    "rate": 2072.0
+  },
+  "single_active_consumer_tag": null,
+  "state": "running",
+  "storage_version": 1,
+  "type": "classic",
+  "vhost": "/"
+}

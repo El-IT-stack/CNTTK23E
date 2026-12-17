@@ -1,0 +1,14 @@
+BAI4 - BUILD - Luu Quang Luc - dtc245200349
+02/12/2026 - Trich output that; log day du build-book.txt va build-edu.txt
+
+dotnet build BookGraphql/BookGraphql.slnx -m:1 --tl:off
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:00:05.90
+
+dotnet build EduSubmit/GraphqlSubmissionSystem/GraphqlSubmissionSystem.slnx -m:1 --tl:off
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:00:05.18

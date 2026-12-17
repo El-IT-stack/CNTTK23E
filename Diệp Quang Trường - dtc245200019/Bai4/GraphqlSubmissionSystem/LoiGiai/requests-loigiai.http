@@ -1,0 +1,72 @@
+@baseUrl = http://localhost:5000
+
+### 1. [200 OK] Xem lược đồ SDL của EduSubmit (LoiGiai)
+GET {{baseUrl}}/graphql/schema
+
+### 2. [200 OK] BT2 - Truy vấn lồng assignments + submissions
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments(isOpen: true) { id title maxPoints submissions { studentCode status } } }"
+}
+
+### 3. [200 OK] Variable - Lấy chi tiết 1 bài tập theo $id
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query ChiTiet($id: ID!) { assignment(id: $id) { title dueDate submissions { studentCode status } } }",
+  "variables": { "id": 2 },
+  "operationName": "ChiTiet"
+}
+
+### 4. [200 OK] Lấy bài tập không tồn tại (id = 99) -> 200 với data.assignment = null
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 99) { title } }"
+}
+
+### 5. [200 OK] Alias - Hai danh sách dangMo và daDong trong cùng 1 data
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { dangMo: assignments(isOpen: true) { id title } daDong: assignments(isOpen: false) { id title } }"
+}
+
+### 6. [200 OK] Mutation - Nộp bài tập 2 cho SV003
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Nop($a: ID!, $c: String!) { submitAssignment(assignmentId: $a, studentCode: $c) { studentCode status } }",
+  "variables": { "a": 2, "c": "SV003" }
+}
+
+### 7. [400 Bad Request] Mutation - Nộp vào bài tập 3 đã đóng -> lỗi nghiệp vụ
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Nop($a: ID!, $c: String!) { submitAssignment(assignmentId: $a, studentCode: $c) { studentCode status } }",
+  "variables": { "a": 3, "c": "SV004" }
+}
+
+### 8. [400 Bad Request] Lỗi kiểm tra lược đồ con: trường score không có trong Submission
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { score } } }"
+}
+
+### 9. [400 Bad Request] Lỗi cú pháp: thiếu dấu ngoặc đóng }
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id }"
+}

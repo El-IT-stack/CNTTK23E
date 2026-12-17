@@ -1,0 +1,6 @@
+$ dotnet "D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\EduSubmit\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.dll" http://localhost:15300
+exit=1
+
+Truy van gon cho danh sach bai tap
+--------------------------------------------------
+Loi ket noi/HTTP: No connection could be made because the target machine actively refused it. (localhost:15300)

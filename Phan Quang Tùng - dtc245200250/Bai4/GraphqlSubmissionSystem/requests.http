@@ -1,0 +1,90 @@
+@host = http://localhost:5000
+
+### 1. GET / -> 200 OK (Thong tin dich vu)
+GET {{host}}/
+
+### 2. GET /api/assignments -> 200 OK (REST tra day du moi truong de so sanh over-fetching)
+GET {{host}}/api/assignments
+
+### 3. Truy van hop le 1: Man hinh danh sach sinh vien (id, title, isOpen) -> 200 OK
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 4. Truy van hop le 2: Bang dieu khien giang vien (id, title, dueDate, submissionCount) -> 200 OK
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 5. BT1: Truy van truong maxPoints moi them -> 200 OK
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 6. Truong la khong ho tro (score) -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 7. Truy van rong -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. Sai hoa thuong (Title viet hoa) -> 400 Bad Request (Ordinal)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### 9. Thieu header Content-Type: application/json -> 415 Unsupported Media Type
+POST {{host}}/graphql
+Content-Type: text/plain
+
+{
+  "query": "query { assignments { id } }"
+}
+
+### 10. Pha thu: GET /graphql -> 405 Method Not Allowed
+GET {{host}}/graphql?query={assignments{id}}
+
+### 11. Pha thu: Truy van long (chua ho tro trong SimpleGraphqlExecutor) -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### 12. Pha thu: Trung lap truong (Distinct bo truong trung) -> 200 OK
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### 13. Pha thu: Sai ten khoa JSON {"q": "..."} -> Query = null -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}

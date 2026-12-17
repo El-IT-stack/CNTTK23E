@@ -1,0 +1,44 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: tracking
+      RABBITMQ_DEFAULT_PASS: tracking-local
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  tracking-api:
+    build:
+      context: .
+      dockerfile: src/Tracking.Api/Dockerfile
+    environment:
+      ConnectionStrings__Tracking: "Data Source=/app/data/tracking.db"
+      RabbitMQ__Uri: "amqp://tracking:tracking-local@rabbitmq:5672/"
+    ports:
+      - "5080:8080"
+    volumes:
+      - tracking_data:/app/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: src/Notification.Service/Dockerfile
+    environment:
+      RabbitMQ__Uri: "amqp://tracking:tracking-local@rabbitmq:5672/"
+    ports:
+      - "5081:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  tracking_data:

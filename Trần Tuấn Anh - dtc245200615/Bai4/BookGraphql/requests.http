@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:5200
+
+### 1. Kiem tra dich vu
+GET {{baseUrl}}/
+
+### 2. Truy van rut gon
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### 3. Truy van day du
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### 4. Field khong ho tro: price (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### 5. Sai hoa thuong: Title (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### 6. Argument chua ho tro (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### 7. Query rong (mong doi 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. GET /graphql (mong doi 405)
+GET {{baseUrl}}/graphql?query=books
+
+### 9. Thieu Content-Type (mong doi 415)
+POST {{baseUrl}}/graphql
+
+{"query":"query { books { id } }"}

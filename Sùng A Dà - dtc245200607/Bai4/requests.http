@@ -1,0 +1,128 @@
+@bookUrl = http://localhost:5200
+@submissionUrl = http://localhost:5000
+
+### BookGraphql: thông tin dịch vụ
+GET {{bookUrl}}/
+
+### BookGraphql: truy vấn gọn
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title } }" }
+
+### BookGraphql: truy vấn đủ trường
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title author year genre } }" }
+
+### BookGraphql: argument lọc thể loại
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books(genre: \"Software Engineering\") { id title genre } }" }
+
+### BookGraphql: argument ID qua variable
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query ChiTiet($id: ID!) { book(id: $id) { id title author year } }",
+  "variables": { "id": 3 }
+}
+
+### BookGraphql: mutation thêm sách
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation ThemSach($title: String!, $author: String!, $year: Int!, $genre: String!) { addBook(title: $title, author: $author, year: $year, genre: $genre) { id title } }",
+  "variables": { "title": "Clean Architecture", "author": "Robert C. Martin", "year": 2017, "genre": "Architecture" }
+}
+
+### BookGraphql: field không tồn tại, dự kiến 400
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title price } }" }
+
+### BookGraphql: query rỗng, dự kiến 400
+POST {{bookUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### EduSubmit: thông tin dịch vụ và SDL
+GET {{submissionUrl}}/
+
+### EduSubmit: SDL
+GET {{submissionUrl}}/graphql/schema
+
+### EduSubmit REST: DTO đầy đủ để so sánh
+GET {{submissionUrl}}/api/assignments
+
+### EduSubmit GraphQL: màn hình sinh viên
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title isOpen } }" }
+
+### EduSubmit GraphQL: màn hình giảng viên + BT1 maxPoints
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title dueDate submissionCount maxPoints } }" }
+
+### EduSubmit GraphQL: truy vấn lồng BT2
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id submissions { studentCode status } } }" }
+
+### EduSubmit GraphQL: alias nhiều trường gốc
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { dangMo: assignments(isOpen: true) { id title } daDong: assignments(isOpen: false) { id title } }" }
+
+### EduSubmit GraphQL: argument + variable
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query ChiTiet($id: ID!) { assignment(id: $id) { id title submissionCount } }",
+  "variables": { "id": 2 }
+}
+
+### EduSubmit GraphQL: mutation nộp bài
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation NopBai($id: ID!, $student: String!) { submitAssignment(assignmentId: $id, studentCode: $student) { id studentCode status } }",
+  "variables": { "id": 1, "student": "SV003" }
+}
+
+### EduSubmit GraphQL: trường lạ, dự kiến 400
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id score } }" }
+
+### EduSubmit GraphQL: sai hoa thường, dự kiến 400
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { Title } }" }
+
+### EduSubmit GraphQL: query rỗng, dự kiến 400
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### EduSubmit GraphQL: bài đã đóng không nhận submission, dự kiến 400
+POST {{submissionUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "mutation { submitAssignment(assignmentId: 3, studentCode: \"SV004\") { id } }" }

@@ -1,0 +1,16 @@
+PASS length 0: score 3; Grading.GrpcService
+Request JSON 106 bytes; Protobuf+5 49 bytes
+Reply JSON 125 bytes; Protobuf+5 82 bytes
+PASS length 12: score 6; Grading.GrpcService
+Request JSON 118 bytes; Protobuf+5 63 bytes
+Reply JSON 125 bytes; Protobuf+5 82 bytes
+PASS length 40: score 8; Grading.GrpcService
+Request JSON 146 bytes; Protobuf+5 91 bytes
+Reply JSON 127 bytes; Protobuf+5 84 bytes
+PASS length 80: score 10; Grading.GrpcService
+Request JSON 186 bytes; Protobuf+5 131 bytes
+Reply JSON 128 bytes; Protobuf+5 84 bytes
+PASS GetSubmissionHistory: 4 records, correct student, timestamps
+PASS history isolation
+PASS empty student: InvalidArgument
+ALL EDU CHECKS PASSED

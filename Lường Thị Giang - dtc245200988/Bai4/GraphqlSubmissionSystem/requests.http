@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiểm tra dịch vụ gốc (GET /)
+GET {{baseUrl}}/
+
+### Ca 2: Truy vấn rỗng -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "   "
+}
+
+### Ca 3: Màn hình danh sách sinh viên (chỉ 3 trường) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: Bảng điều khiển giảng viên (có trường tính ra submissionCount) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Ca 5: Hỏi trường lạ không có trong lược đồ (score) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Ca 6: Sai chữ hoa/thường tên trường (Title thay vì title) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Ca 7: Truy vấn lồng cấp (submissions { status }) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Ca 8: Truyền tham số argument (id: 1) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Ca 9: Lặp tên trường (id id title) -> 200 OK (tự lọc trùng)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Ca 10: Sai tên khóa JSON ("q" thay vì "query") -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id } }"
+}

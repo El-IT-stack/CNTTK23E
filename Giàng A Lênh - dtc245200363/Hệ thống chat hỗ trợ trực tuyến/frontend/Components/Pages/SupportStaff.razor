@@ -1,0 +1,347 @@
+@page "/nhan-vien"
+@rendermode InteractiveServer
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@inject IHttpClientFactory HttpClientFactory
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@implements IAsyncDisposable
+<PageTitle>Nhân viên hỗ trợ | Chat hỗ trợ</PageTitle>
+
+@if (!authenticated)
+{
+    <main class="staff-login-page">
+        <EditForm Model="login" OnValidSubmit="LoginAsync" class="staff-login-card">
+            <div class="brand-mark">C</div>
+            <h1>Đăng nhập nhân viên</h1>
+            <p>Tài khoản do Admin tạo và cấp mật khẩu. Nhân viên không tự đăng ký.</p>
+            <label>Email<InputText @bind-Value="login.Email" type="email" autocomplete="username" /></label>
+            <label>Mật khẩu<InputText @bind-Value="login.Password" type="password" autocomplete="current-password" /></label>
+            <button class="primary-button" type="submit">Đăng nhập</button>
+            @if (!string.IsNullOrWhiteSpace(statusMessage)) { <p class="staff-status-message">@statusMessage</p> }
+        </EditForm>
+    </main>
+}
+else
+{
+    <main class="staff-app">
+        <header class="staff-header">
+            <div class="staff-brand"><span class="admin-brand-mark">C</span><span><b>Chat hỗ trợ</b><small>TRUNG TÂM NHÂN VIÊN</small></span></div>
+            <div class="staff-profile">
+                <span>@profile?.Role · @profile?.Email</span>
+                <label class="staff-online-toggle"><input type="checkbox" checked="@(profile?.Status == "Đang hoạt động")" @onchange="ChangeStatusAsync" /> Trực tuyến</label>
+                <button class="secondary-button" @onclick="LogoutAsync">Đăng xuất</button>
+            </div>
+        </header>
+        <div class="staff-workspace">
+            <aside class="staff-queues">
+                <section class="staff-profile-edit">
+                    <b>Thông tin cá nhân</b>
+                    <div class="staff-profile-row"><input @bind="newDisplayName" placeholder="Họ và tên" /><input @bind="newPhone" placeholder="Điện thoại" /><button class="secondary-button" @onclick="SaveProfileAsync">Lưu</button></div>
+                </section>
+                <div class="staff-queue-heading"><h2>Yêu cầu đang chờ</h2><button class="text-button" @onclick="LoadDataAsync">↻ Làm mới</button></div>
+                @if (queue.Count == 0) { <p class="staff-empty">Không có yêu cầu chưa nhận.</p> }
+                @foreach (var item in queue)
+                {
+                    <article class="staff-ticket @(selectedConversationId == item.Id ? "selected" : "")">
+                        <button class="staff-ticket-main" @onclick="() => SelectConversationAsync(item.Id)"><b>@item.CustomerName</b><small>@item.Status · @item.UpdatedAt.ToLocalTime().ToString("dd/MM HH:mm")</small></button>
+                        <button class="primary-button" @onclick="() => ClaimAsync(item.Id)">Tiếp nhận</button>
+                    </article>
+                }
+                <div class="staff-queue-heading"><h2>Hội thoại đang xử lý</h2><span class="count-badge">@activeAssigned.Count</span></div>
+                @if (activeAssigned.Count == 0) { <p class="staff-empty">Chưa có hội thoại đang xử lý.</p> }
+                @foreach (var item in activeAssigned)
+                {
+                    <button class="staff-ticket staff-assigned @(selectedConversationId == item.Id ? "selected" : "")" @onclick="() => SelectConversationAsync(item.Id)">
+                        <b>@item.CustomerName</b><small>@item.Status · @item.UpdatedAt.ToLocalTime().ToString("dd/MM HH:mm")</small>
+                    </button>
+                }
+                <div class="staff-queue-heading"><h2>Lịch sử trò chuyện</h2><span class="count-badge">@history.Count</span></div>
+                @if (history.Count == 0) { <p class="staff-empty">Các hội thoại đã giải quyết sẽ xuất hiện tại đây.</p> }
+                @foreach (var item in history)
+                {
+                    <button class="staff-ticket staff-assigned @(selectedConversationId == item.Id ? "selected" : "")" @onclick="() => SelectConversationAsync(item.Id)">
+                        <b>@item.CustomerName</b><small>@item.Status · @item.UpdatedAt.ToLocalTime().ToString("dd/MM HH:mm")</small>
+                    </button>
+                }
+            </aside>
+            <section class="staff-chat-panel">
+                @if (selectedConversation is null)
+                {
+                    <div class="staff-chat-empty"><span>◌</span><h2>Chọn một yêu cầu hỗ trợ</h2><p>Nhận yêu cầu trong hàng chờ hoặc mở hội thoại bạn đang phụ trách.</p></div>
+                }
+                else
+                {
+                    <header class="staff-chat-heading">
+                        <div><h1>@selectedConversation.CustomerName</h1><p>Mã yêu cầu @selectedConversation.Id.ToString("N")[..8].ToUpperInvariant() · @selectedConversation.Status</p></div>
+                        <div class="staff-chat-actions">
+                            @if (selectedConversation.AssignedStaffId == profile?.Id)
+                            {
+                                <select class="inline-select" @bind="handoffStaffId"><option value="">Chuyển cho nhân viên...</option>@foreach (var member in allStaff.Where(item => item.Id != profile!.Id && item.Status == "Đang hoạt động")) { <option value="@member.Id">@member.FullName</option> }</select>
+                                <button class="secondary-button" @onclick="HandoffAsync" disabled="@(!handoffStaffId.HasValue)">Chuyển giao</button>
+                                @if (selectedConversation.Status != "Đã giải quyết") { <button class="primary-button" @onclick="ResolveAsync">Kết thúc</button> }
+                            }
+                        </div>
+                    </header>
+                    <div class="staff-customer-card"><b>Khách hàng</b><span>@selectedConversation.CustomerName</span>@if (!string.IsNullOrWhiteSpace(selectedConversation.CustomerEmail)) { <a href="mailto:@selectedConversation.CustomerEmail">@selectedConversation.CustomerEmail</a> }@if (!string.IsNullOrWhiteSpace(selectedConversation.CustomerPhone)) { <a href="tel:@selectedConversation.CustomerPhone">@selectedConversation.CustomerPhone</a> }<small>Nhân viên phụ trách: @profile?.DisplayName</small></div>
+                    <div class="staff-message-list">
+                        @if (messages.Count == 0) { <div class="staff-empty">Chưa có tin nhắn trong yêu cầu này.</div> }
+                        @foreach (var message in messages)
+                        {
+                            <article class="staff-message @(message.Sender == "Khách hàng" ? "from-customer" : "from-staff")">
+                                <b>@message.Sender</b><p>@message.Text</p>
+                                @if (!string.IsNullOrWhiteSpace(message.AttachmentName)) { <button class="text-button" @onclick="() => DownloadAttachmentAsync(message)">📎 @message.AttachmentName</button> }
+                                <small>@message.SentAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                            </article>
+                        }
+                    </div>
+                    @if (selectedConversation.Status != "Đã giải quyết")
+                    {
+                        <div class="staff-composer"><textarea @bind="replyText" rows="3" placeholder="Nhập nội dung tư vấn..."></textarea><div class="staff-composer-actions"><InputFile OnChange="SelectAttachment" /><span>@(attachment?.Name ?? "Tối đa 10 MB")</span><button class="primary-button" @onclick="SendMessageAsync">Gửi tin nhắn</button></div></div>
+                    }
+                }
+                @if (!string.IsNullOrWhiteSpace(statusMessage)) { <p class="staff-status-message">@statusMessage</p> }
+            </section>
+        </div>
+    </main>
+}
+
+@code {
+    private readonly StaffLoginForm login = new();
+    private bool authenticated;
+    private bool initialized;
+    private string? token;
+    private string? statusMessage;
+    private StaffDto? profile;
+    private string newDisplayName = "";
+    private string newPhone = "";
+    private List<ConversationDto> queue = [];
+    private List<ConversationDto> assigned = [];
+    private List<StaffDto> allStaff = [];
+    private List<MessageDto> messages = [];
+    private Guid? selectedConversationId;
+    private Guid? handoffStaffId;
+    private string replyText = "";
+    private IBrowserFile? attachment;
+    private CancellationTokenSource? refreshCancellation;
+
+    private List<ConversationDto> activeAssigned => assigned.Where(item => item.Status != "Đã giải quyết").ToList();
+    private List<ConversationDto> history => assigned.Where(item => item.Status == "Đã giải quyết").ToList();
+    private ConversationDto? selectedConversation => assigned.Concat(queue).FirstOrDefault(item => item.Id == selectedConversationId);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || initialized) return;
+        initialized = true;
+        token = await JS.InvokeAsync<string?>("sessionStorage.getItem", "chat-staff-token");
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            authenticated = true;
+            await LoadDataAsync();
+            StartRefreshLoop();
+            StateHasChanged();
+        }
+    }
+
+    private HttpClient CreateStaffClient()
+    {
+        var client = HttpClientFactory.CreateClient("ChatSupportBackend");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
+    private async Task LoginAsync()
+    {
+        statusMessage = null;
+        try
+        {
+            var client = HttpClientFactory.CreateClient("ChatSupportBackend");
+            using var response = await client.PostAsJsonAsync("api/staff/auth/login", login);
+            if (!response.IsSuccessStatusCode)
+            {
+                statusMessage = "Email hoặc mật khẩu không đúng, hoặc tài khoản đang bị khóa.";
+                return;
+            }
+            var result = await response.Content.ReadFromJsonAsync<StaffLoginResponse>();
+            if (result is null) { statusMessage = "Không đọc được thông tin đăng nhập."; return; }
+            token = result.AccessToken;
+            authenticated = true;
+            await JS.InvokeVoidAsync("sessionStorage.setItem", "chat-staff-token", token);
+            await LoadDataAsync();
+            StartRefreshLoop();
+        }
+        catch (HttpRequestException) { statusMessage = "Không kết nối được backend. Hãy khởi động backend tại cổng 5131."; }
+    }
+
+    private async Task LoadDataAsync()
+    {
+        if (string.IsNullOrWhiteSpace(token)) return;
+        try
+        {
+            using var client = CreateStaffClient();
+            var previousStaffId = profile?.Id;
+            profile = await client.GetFromJsonAsync<StaffDto>("api/staff/me");
+            if (profile is null) { await LogoutAsync(); return; }
+            if (previousStaffId != profile.Id)
+            {
+                newDisplayName = profile.DisplayName;
+                newPhone = profile.Phone;
+            }
+            assigned = await client.GetFromJsonAsync<List<ConversationDto>>("api/staff/conversations") ?? [];
+            queue = await client.GetFromJsonAsync<List<ConversationDto>>("api/staff/conversations/queue") ?? [];
+            allStaff = await client.GetFromJsonAsync<List<StaffDto>>("api/staff/colleagues") ?? [];
+            if (!selectedConversationId.HasValue || !assigned.Concat(queue).Any(item => item.Id == selectedConversationId))
+                selectedConversationId = assigned.FirstOrDefault()?.Id;
+            await LoadMessagesAsync();
+        }
+        catch (HttpRequestException error) when (error.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            statusMessage = "Phiên đã hết hạn. Vui lòng đăng nhập lại.";
+            await LogoutAsync();
+        }
+        catch (HttpRequestException) { statusMessage = "Không tải được dữ liệu. Kiểm tra kết nối backend."; }
+    }
+
+    private async Task LoadMessagesAsync()
+    {
+        if (!selectedConversationId.HasValue || !assigned.Concat(queue).Any(item => item.Id == selectedConversationId)) { messages = []; return; }
+        using var client = CreateStaffClient();
+        messages = await client.GetFromJsonAsync<List<MessageDto>>($"api/staff/conversations/{selectedConversationId}/messages") ?? [];
+    }
+
+    private async Task SelectConversationAsync(Guid id)
+    {
+        selectedConversationId = id;
+        await LoadMessagesAsync();
+    }
+
+    private async Task ClaimAsync(Guid id)
+    {
+        using var client = CreateStaffClient();
+        using var response = await client.PostAsync($"api/staff/conversations/{id}/claim", null);
+        statusMessage = response.IsSuccessStatusCode ? "Đã tiếp nhận yêu cầu." : "Yêu cầu vừa được nhận bởi người khác hoặc bạn đang ngoại tuyến.";
+        selectedConversationId = id;
+        await LoadDataAsync();
+    }
+
+    private void SelectAttachment(InputFileChangeEventArgs args) => attachment = args.File;
+
+    private async Task SendMessageAsync()
+    {
+        if (!selectedConversationId.HasValue) return;
+        if (string.IsNullOrWhiteSpace(replyText) && attachment is null) { statusMessage = "Nhập nội dung hoặc chọn tệp đính kèm."; return; }
+        try
+        {
+            using var client = CreateStaffClient();
+            using var form = new MultipartFormDataContent();
+            form.Add(new StringContent(replyText), "text");
+            if (attachment is not null)
+            {
+                var stream = attachment.OpenReadStream(10 * 1024 * 1024);
+                var fileContent = new StreamContent(stream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(string.IsNullOrWhiteSpace(attachment.ContentType) ? "application/octet-stream" : attachment.ContentType);
+                form.Add(fileContent, "file", attachment.Name);
+            }
+            using var response = await client.PostAsync($"api/staff/conversations/{selectedConversationId}/messages", form);
+            if (!response.IsSuccessStatusCode) { statusMessage = "Không gửi được tin nhắn. Tệp tối đa 10 MB; hỗ trợ ảnh, PDF, văn bản và Office."; return; }
+            replyText = "";
+            attachment = null;
+            statusMessage = "Đã gửi tin nhắn.";
+            await LoadDataAsync();
+        }
+        catch (IOException) { statusMessage = "Tệp vượt quá giới hạn 10 MB hoặc không đọc được."; }
+        catch (HttpRequestException) { statusMessage = "Không gửi được tin nhắn do lỗi kết nối."; }
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        using var client = CreateStaffClient();
+        using var response = await client.PutAsJsonAsync("api/staff/me", new { FullName = newDisplayName, Phone = newPhone });
+        statusMessage = response.IsSuccessStatusCode ? "Đã cập nhật thông tin cá nhân." : "Không cập nhật được tên.";
+        await LoadDataAsync();
+    }
+
+    private async Task ChangeStatusAsync(ChangeEventArgs args)
+    {
+        var status = args.Value is true || string.Equals(args.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase) ? "Đang hoạt động" : "Ngoại tuyến";
+        using var client = CreateStaffClient();
+        using var response = await client.PutAsJsonAsync("api/staff/me/status", new { Status = status });
+        statusMessage = response.IsSuccessStatusCode ? $"Trạng thái: {status}." : "Không cập nhật được trạng thái.";
+        await LoadDataAsync();
+    }
+
+    private async Task HandoffAsync()
+    {
+        if (!selectedConversationId.HasValue || !handoffStaffId.HasValue) return;
+        using var client = CreateStaffClient();
+        using var response = await client.PostAsJsonAsync($"api/staff/conversations/{selectedConversationId}/handoff", new { StaffId = handoffStaffId.Value });
+        statusMessage = response.IsSuccessStatusCode ? "Đã chuyển giao hội thoại." : "Không chuyển giao được. Nhân viên nhận phải đang trực tuyến.";
+        handoffStaffId = null;
+        selectedConversationId = null;
+        await LoadDataAsync();
+    }
+
+    private async Task ResolveAsync()
+    {
+        if (!selectedConversationId.HasValue) return;
+        using var client = CreateStaffClient();
+        using var response = await client.PostAsync($"api/staff/conversations/{selectedConversationId}/resolve", null);
+        statusMessage = response.IsSuccessStatusCode ? "Đã kết thúc hội thoại." : "Không thể kết thúc hội thoại.";
+        await LoadDataAsync();
+    }
+
+    private async Task DownloadAttachmentAsync(MessageDto message)
+    {
+        using var client = CreateStaffClient();
+        using var response = await client.GetAsync($"api/staff/messages/{message.Id}/attachment");
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không tải được tệp đính kèm."; return; }
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        var contentType = response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
+        await JS.InvokeVoidAsync("downloadSupportFile", message.AttachmentName ?? "attachment", contentType, Convert.ToBase64String(bytes));
+    }
+
+    private async Task LogoutAsync()
+    {
+        refreshCancellation?.Cancel();
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            try { using var client = CreateStaffClient(); await client.PostAsync("api/staff/auth/logout", null); }
+            catch (HttpRequestException) { }
+        }
+        await JS.InvokeVoidAsync("sessionStorage.removeItem", "chat-staff-token");
+        token = null; authenticated = false; profile = null; statusMessage = "Đã đăng xuất.";
+    }
+
+    private void StartRefreshLoop()
+    {
+        refreshCancellation?.Cancel();
+        refreshCancellation = new CancellationTokenSource();
+        _ = RefreshLoopAsync(refreshCancellation.Token);
+    }
+
+    private async Task RefreshLoopAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(6));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+                await InvokeAsync(async () => { await LoadDataAsync(); StateHasChanged(); });
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        refreshCancellation?.Cancel();
+        refreshCancellation?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private sealed class StaffLoginForm { public string Email { get; set; } = ""; public string Password { get; set; } = ""; }
+    private sealed record StaffLoginResponse(Guid StaffId, string DisplayName, string Email, string Role, string Status, string AccessToken);
+    private sealed class StaffDto { public Guid Id { get; set; } public string DisplayName { get; set; } = ""; public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Phone { get; set; } = ""; public string Role { get; set; } = ""; public string Status { get; set; } = ""; }
+    private sealed class ConversationDto { public Guid Id { get; set; } public string CustomerName { get; set; } = ""; public string CustomerEmail { get; set; } = ""; public string CustomerPhone { get; set; } = ""; public Guid? AssignedStaffId { get; set; } public string Status { get; set; } = ""; public DateTimeOffset UpdatedAt { get; set; } }
+    private sealed class MessageDto { public Guid Id { get; set; } public string Sender { get; set; } = ""; public string Text { get; set; } = ""; public DateTimeOffset SentAt { get; set; } public string? AttachmentName { get; set; } }
+}

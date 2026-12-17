@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:5200
+
+### 1. [200 OK] Kiểm tra thông tin dịch vụ GraphQL
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. [200 OK] Truy vấn rút gọn: chỉ lấy id và title
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### 3. [200 OK] Truy vấn đầy đủ 5 trường: id, title, author, year, genre
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### 4. [400 Bad Request] Truy vấn trường không hỗ trợ (price) -> lỗi kiểm tra lược đồ
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### 5. [400 Bad Request] Truy vấn rỗng -> lỗi nấc 1 ExecuteQuery
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. [400 Bad Request] Sai hoa thường tên trường (Title viết hoa)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}
+
+### 7. [400 Bad Request] Truy vấn có argument (bản tối giản chưa hỗ trợ)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ book(id: 3) { title } }"
+}
+
+### 8. [405 Method Not Allowed] Gửi GET tới /graphql
+GET {{baseUrl}}/graphql
+
+### 9. [415 Unsupported Media Type] Thiếu header Content-Type: application/json
+POST {{baseUrl}}/graphql
+
+{"query": "{ books { id title } }"}

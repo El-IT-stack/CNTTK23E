@@ -1,0 +1,65 @@
+
+@baseUrl = http://localhost:5091
+
+### 1. Kiem tra REST API
+GET {{baseUrl}}/
+
+### 2. Gui bai nop hop le - du kien diem 8
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001",
+    "answerText": "Day la bai nop co noi dung day du va ro rang de kiem tra."
+}
+
+### 3. Gui bai nop ngan - du kien diem 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV002",
+    "answerText": "Xin chao"
+}
+
+### 4. Gui bai nop muc trung binh - du kien diem 6
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 2,
+    "studentId": "SV003",
+    "answerText": "Bai nop thu nghiem co noi dung."
+}
+
+### 5. Gui bai nop dai - du kien diem 10
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 2,
+    "studentId": "SV004",
+    "answerText": "Day la bai nop co noi dung rat day du va chi tiet. Sinh vien trinh bay ro rang cac y chinh, giai thich day du va dua ra vi du minh hoa cu the cho bai tap."
+}
+
+### 6. Gui bai nop co AnswerText rong - du kien 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV005",
+    "answerText": ""
+}
+
+### 7. Gui bai nop co AnswerText chi chua khoang trang - du kien 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV006",
+    "answerText": "     "
+}

@@ -1,0 +1,48 @@
+@base = http://localhost:5200
+
+### Trang chủ — dự đoán HTTP 200
+GET {{base}}/
+
+### Danh sách — dự đoán HTTP 200
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title } }"}
+
+### Chi tiết — dự đoán HTTP 200
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title author year genre } }"}
+
+### Trường lạ — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { price } }"}
+
+### Rỗng — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### Sai hoa thường — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { Title } }"}
+
+### Tham số — dự đoán HTTP 400
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query":"{ book(id: 1) { title } }"}
+
+### Thiếu Content-Type — dự đoán HTTP 415
+POST {{base}}/graphql
+
+{"query":"{ books { id } }"}
+
+### Sai phương thức — dự đoán HTTP 405
+GET {{base}}/graphql?query=id

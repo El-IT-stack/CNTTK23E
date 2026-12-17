@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5000
+
+### 1. API information
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. REST: full assignment list
+GET {{baseUrl}}/api/assignments
+Accept: application/json
+
+### 3. GraphQL: student assignment list
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query StudentList { assignments { id title isOpen } }"
+}
+
+### 4. GraphQL: lecturer dashboard
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query LecturerDashboard { assignments { id title dueDate maxPoints submissionCount } }"
+}
+
+### 5. GraphQL: unsupported field
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id score } }"
+}
+
+### 6. GraphQL: empty query
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 7. GraphQL: wrong field casing (GraphQL field names are case-sensitive)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id Title } }"
+}
+
+### 8. GraphQL: missing Content-Type (expect HTTP 415)
+POST {{baseUrl}}/graphql
+Accept: application/json
+
+{
+  "query": "{ assignments { id title } }"
+}

@@ -1,0 +1,61 @@
+
+=== Danh sach sinh vien ===
+HTTP 200
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "isOpen": true
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "isOpen": true
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "isOpen": false
+    }
+  ]
+}
+
+=== Bang dieu khien giang vien ===
+HTTP 200
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "dueDate": "2026-03-15",
+      "submissionCount": 2
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "dueDate": "2026-03-22",
+      "submissionCount": 1
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "dueDate": "2026-03-29",
+      "submissionCount": 0
+    }
+  ]
+}
+
+=== Truy van loi ===
+HTTP 400
+errors: Truong khong ho tro: score.
+
+So sanh 1 lan, truong: id title isOpen
+REST: 624 byte; 35.87 ms
+GraphQL: 189 byte; 2.09 ms
+Giam 69.71% byte than phan hoi; so do localhost, khong ket luan GraphQL luon nhanh hon.
+
+So sanh 10 lan, truong: id title
+REST: 6240 byte; 13.35 ms
+GraphQL: 1460 byte; 14.72 ms
+Giam 76.60% byte than phan hoi; so do localhost, khong ket luan GraphQL luon nhanh hon.

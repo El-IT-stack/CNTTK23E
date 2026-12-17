@@ -1,0 +1,147 @@
+@baseUrl = http://localhost:5000
+
+### 1. API health - mong doi 200
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Nop bai hop le - mong doi 202 va Location
+# @name createSubmission
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Lay trang thai cua bai vua tao - mong doi 200 Processing
+GET {{baseUrl}}/api/submissions/{{createSubmission.response.body.$.submissionId}}
+Accept: application/json
+
+### 4. ID khong ton tai - mong doi 404
+GET {{baseUrl}}/api/submissions/999999
+Accept: application/json
+
+### 5. Thieu answerText - mong doi 400, khong vao queue
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002"
+}
+
+### 6. JSON hong - mong doi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "SV003",
+  "answerText": "thieu dau ngoac"
+
+### 7. RabbitMQ tat - mong doi 503, tuyet doi khong 202
+# Chay: docker stop edusubmit-rabbitmq (giu API dang hoat dong), gui request nay,
+# sau do chay lai: docker start edusubmit-rabbitmq.
+# Neu container duoc tao voi --rm, khoi dong lai bang lenh docker run trong README.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 4,
+  "studentId": "SV004",
+  "answerText": "Broker dang tat nen lan nop nay phai bi tu choi ro rang."
+}
+
+### 8. Priority=3 - mong doi 202, worker in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 5,
+  "studentId": "SV005",
+  "answerText": "Bai nop khan can duoc truyen dung priority den worker.",
+  "priority": 3
+}
+
+### 9. Priority=9 - mong doi 400, khong vao queue
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV006",
+  "answerText": "Priority ngoai mien hop le.",
+  "priority": 9
+}
+
+### 10. Khong truyen Priority - mong doi 202, priority mac dinh 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "SV007",
+  "answerText": "Khong truyen priority thi hop dong su dung gia tri mac dinh mot."
+}
+
+### 11. Priority=2 - mong doi 202
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 8,
+  "studentId": "SV008",
+  "answerText": "Priority hai la muc cao va van nam trong mien hop le.",
+  "priority": 2
+}
+
+### 12. Thieu studentId - mong doi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 9,
+  "answerText": "Khong co ma sinh vien nen request phai bi tu choi."
+}
+
+### 13. Nguong diem 3 - worker cham 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 10,
+  "studentId": "SCORE03",
+  "answerText": "duoi 12"
+}
+
+### 14. Nguong diem 6 - worker cham 6
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 11,
+  "studentId": "SCORE06",
+  "answerText": "Muoi hai ky tu"
+}
+
+### 15. Nguong diem 8 - worker cham 8
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 12,
+  "studentId": "SCORE08",
+  "answerText": "Cau tra loi nay dai hon bon muoi ky tu nhung van chua dat den tam muoi ky tu."
+}
+
+### 16. Nguong diem 10 - worker cham 10
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 13,
+  "studentId": "SCORE10",
+  "answerText": "Cau tra loi duoc viet day du voi hon tam muoi ky tu de kiem tra chinh xac nguong diem muoi cua Grading Worker."
+}
