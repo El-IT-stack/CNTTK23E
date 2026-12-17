@@ -22,7 +22,7 @@ Management UI: <http://localhost:15672> (đăng nhập `guest` / `guest`). Giữ
 Từ terminal thứ hai:
 
 ```powershell
-cd .\bai6\TaskQueueDemo
+cd .\Trần Tuấn Anh - dtc245200615\Bai6\TaskQueueDemo
 dotnet run --project src/MessageSender -- 5
 ```
 
@@ -57,14 +57,14 @@ Message được nack với `requeue: true` ở lần đầu và ack sau lần x
 Giữ RabbitMQ chạy. Trong terminal API:
 
 ```powershell
-cd .\bai6\AsyncQueueSubmissionSystem
+cd .\Trần Tuấn Anh - dtc245200615\Bai6\AsyncQueueSubmissionSystem
 dotnet run --project src/Submission.Api
 ```
 
 Trong terminal khác, chạy worker:
 
 ```powershell
-cd .\bai6\AsyncQueueSubmissionSystem
+cd .\Trần Tuấn Anh - dtc245200615\Bai6\AsyncQueueSubmissionSystem
 dotnet run --project src/Grading.Worker
 ```
 
