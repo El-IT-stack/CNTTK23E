@@ -46,6 +46,13 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
             throw new JsonException("GradingJobMessage rong.");
         }
 
+        if (string.IsNullOrWhiteSpace(message.StudentId) ||
+            string.IsNullOrWhiteSpace(message.AnswerText) ||
+            message.Priority is < 1 or > 3)
+        {
+            throw new JsonException("Noi dung GradingJobMessage khong hop le.");
+        }
+
         var redeliveryText = eventArgs.Redelivered ? " GIAO LAI" : string.Empty;
         Console.WriteLine(
             $"[{workerName}] Nhan submission {message.SubmissionId}, priority={message.Priority}{redeliveryText}");

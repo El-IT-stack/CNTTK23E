@@ -2,6 +2,8 @@ using RabbitMQ.Client;
 using TaskProcessor;
 
 var builder = Host.CreateApplicationBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 var rabbitHost = builder.Configuration["RabbitMQ:HostName"] ?? "localhost";
 var connectionFactory = new ConnectionFactory
 {

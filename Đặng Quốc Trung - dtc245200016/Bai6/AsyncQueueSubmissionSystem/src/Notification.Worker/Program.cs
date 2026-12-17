@@ -43,6 +43,13 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
             throw new JsonException("GradingJobMessage rong.");
         }
 
+        if (string.IsNullOrWhiteSpace(message.StudentId) ||
+            string.IsNullOrWhiteSpace(message.AnswerText) ||
+            message.Priority is < 1 or > 3)
+        {
+            throw new JsonException("Noi dung GradingJobMessage khong hop le.");
+        }
+
         Console.WriteLine(
             $"[{workerName}] Thong bao da nhan submission {message.SubmissionId}, student={message.StudentId}, priority={message.Priority}.");
         await channel.BasicAckAsync(eventArgs.DeliveryTag, false, shutdown.Token);
