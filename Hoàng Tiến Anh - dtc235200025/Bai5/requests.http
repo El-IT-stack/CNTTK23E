@@ -1,0 +1,34 @@
+﻿@api = http://localhost:5000
+
+### 200 - Trang chu
+GET {{api}}/
+
+### 200 - Cau tra loi duoc 8 diem
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 200 - Cau tra loi ngan duoc 3 diem
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 400 - Thieu answerText
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 400 - JSON hong
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":}
+
+### 503 - Dung Grading.GrpcService, giu Submission.GrpcApi dang chay
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
