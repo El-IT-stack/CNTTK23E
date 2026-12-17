@@ -47,7 +47,7 @@ Script tạo các tiến trình thử và dừng chúng khi kết thúc. Không 
 scripts/recheck-bt3.py chạy lại riêng BT3, chờ số liệu quản trị cập nhật. Không chạy hai script đồng thời.
 Log và JSON nằm trong evidence. Queue durable còn sau khi thử, các thông điệp thử đã được xử lý.
 
-## BT2 – Ba Worker, mười bài
+## 6. BT2 – Ba Worker, mười bài
 
 Ba Worker có prefetch 1, thời gian chấm 2 giây. Mười POST trả 202.
 
@@ -61,23 +61,23 @@ Tổng 10 bài, không mã trùng trong log hoàn tất. Các consumer cạnh tr
 Worker sẵn sàng nhận việc tiếp theo. Tỷ lệ phân chia có thể thay đổi theo thời điểm ACK.
 Ba worker chấm đồng thời, thời gian lý thuyết khoảng 8 giây so với 20 giây cho một worker, chưa tính HTTP và khởi động.
 
-![BT2 – log thực tế](evidence/BT2.png)
+![BT2 – log thực tế](images/bt2.png)
 
 Log gốc BT2-W1.log, BT2-W2.log, BT2-W3.log và số liệu BT2-finished.json nằm trong evidence.
 
-## BT3 – Tắt Worker trước ACK
+## 7. BT3 – Tắt Worker trước ACK
 
 W1 chấm trong 30 giây. Khi nhận bài, Ready 0 và Unacked 1.
 Script chấm dứt tiến trình W1 trước ACK, đợi broker cập nhật rồi bật W2.
 W2 nhận lại bài với cờ GIAO LAI và chấm thành công.
 Xem BT3-before.json, BT3-after.json, BT3-W1.log và BT3-W2.log.
 
-![BT3 – giao lại](evidence/BT3.png)
+![BT3 – giao lại](images/bt3.png)
 
 autoAck false giữ thông điệp đến khi có ACK. Khi kết nối đóng, broker có thể giao lại.
 Nếu xử lý đã xong nhưng ACK chưa đến broker, có thể xử lý trùng. Hệ thống thật cần chống trùng bằng SubmissionId.
 
-## BT4 – Notification nghe chung queue
+## 8. BT4 – Notification nghe chung queue
 
 Đã thêm Notification.Worker vào solution. Chạy cùng một Grading.Worker, gửi 8 bài thử.
 
@@ -89,7 +89,7 @@ Nếu xử lý đã xong nhưng ACK chưa đến broker, có thể xử lý trù
 Hai consumer chia nhau thông điệp. Những bài Notification ACK không được Grading chấm.
 Chỉ dùng bài thử cho ca này. Chạy Notification bằng dotnet run --project src/Notification.Worker.
 
-![BT4 – chia việc](evidence/BT4.png)
+![BT4 – chia việc](images/bt4.png)
 
 Đề xuất fanout exchange và hai queue riêng để cả hai dịch vụ nhận bản sao.
 
