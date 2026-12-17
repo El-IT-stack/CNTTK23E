@@ -1,0 +1,7 @@
+[
+  {
+    "name": "p43 three priority3 tasks complete",
+    "passed": true,
+    "details": "09:20:24.169 info: Microsoft.Hosting.Lifetime[0]\n      Application started. Press Ctrl+C to shut down.\n09:20:24.185 info: Microsoft.Hosting.Lifetime[0]\n      Hosting environment: Production\n09:20:24.185 info: Microsoft.Hosting.Lifetime[0]\n      Content root path: D:\\ptudpt\\bai6\\TaskQueueDemo\\src\\TaskProcessor\n09:20:24.212 info: QueueWorker[0]\n      [PriorityCheck] Listening demo.task.queue\n09:20:26.655 info: QueueWorker[0]\n      [PriorityCheck] Nhan TASK-b9e7af944da047619e5e4715be576c6f-0001 (uu tien 3) \n09:20:27.670 info: QueueWorker[0]\n      [PriorityCheck] Xong TASK-b9e7af944da047619e5e4715be576c6f-0001 -> ack. Tong 1\n09:20:27.673 info: QueueWorker[0]\n      [PriorityCheck] Nhan TASK-daf80cc37314444f898fbdab62fdcb32-0002 (uu tien 3) \n09:20:28.679 info: QueueWorker[0]\n      [PriorityCheck] Xong TASK-daf80cc37314444f898fbdab62fdcb32-0002 -> ack. Tong 2\n09:20:28.683 info: QueueWorker[0]\n      [PriorityCheck] Nhan TASK-1b2c36d964304ec58dcd2fc353dc480d-0003 (uu tien 3) \n09:20:29.696 info: QueueWorker[0]\n      [PriorityCheck] Xong TASK-1b2c36d964304ec58dcd2fc353dc480d-0003 -> ack. Tong 3\n"
+  }
+]
