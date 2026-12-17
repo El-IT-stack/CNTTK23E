@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CalcGrpcClient/CalcGrpcClient.csproj" />
+    <Project Path="src/CalcGrpcService/CalcGrpcService.csproj" />
+  </Folder>
+  <Folder Name="/EduSubmit/">
+    <Project Path="../EduSubmit/src/Grading.GrpcService/Grading.GrpcService.csproj" />
+    <Project Path="../EduSubmit/src/Submission.GrpcApi/Submission.GrpcApi.csproj" />
+    <Project Path="../EduSubmit/src/Submission.GrpcClient/Submission.GrpcClient.csproj" />
+    <Project Path="../EduSubmit/src/RabbitMQWorker/RabbitMQWorker.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+option csharp_namespace = "CalcGrpc";
+
+package calculator;
+
+service Calculator {
+  rpc Add (CalculationRequest) returns (CalculationReply);
+  rpc Subtract (CalculationRequest) returns (CalculationReply);
+  rpc Multiply (CalculationRequest) returns (CalculationReply);
+  rpc Divide (CalculationRequest) returns (CalculationReply);
+  rpc Sqrt (SqrtRequest) returns (CalculationReply);
+  rpc Countdown (CountdownRequest) returns (stream CountdownTick);
+}
+
+message CalculationRequest {
+  double first_number = 1;
+  double second_number = 2;
+}
+
+message CalculationReply {
+  double result = 1;
+}
+
+message SqrtRequest {
+  double value = 1;
+}
+
+message CountdownRequest {
+  int32 from = 1;
+}
+
+message CountdownTick {
+  int32 value = 1;
+}
