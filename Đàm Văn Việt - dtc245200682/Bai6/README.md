@@ -5,6 +5,8 @@ Email: dtc245200682@ictu.edu.vn · GitHub: Viet0810
 Môn: Phát triển ứng dụng phân tán · Giảng viên: TS. Dương Thu Mây  
 Ngày thực hành: 17/12/2026
 
+Bài nộp: [PR #287](https://github.com/PTUDPTK23/CNTTK23E/pull/287), nhánh `bai6-dtc245200682`.
+
 Bài làm gồm TaskQueueDemo để thử gửi, nhận công việc và EduSubmit để chuyển việc chấm bài sang worker. Khi nộp bài, API gửi công việc vào RabbitMQ rồi trả về 202. Worker lấy bài ra chấm sau, nên có thể tắt worker mà API vẫn nhận bài được khi broker đang chạy.
 
 [Xem ảnh thực hành](ANH-MINH-CHUNG.md). Ảnh và log được lưu trong thư mục `evidence/`.
