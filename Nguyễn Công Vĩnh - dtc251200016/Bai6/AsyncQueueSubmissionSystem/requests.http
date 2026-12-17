@@ -1,0 +1,37 @@
+@api = http://localhost:5000
+
+### Ca 1: kiem tra API song
+GET {{api}}/
+
+### Ca 2: nop bai hop le -> 202 (bam 4 lan)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Em tach viec nhan bai va viec cham bai bang hang doi RabbitMQ."
+}
+
+### Ca 3: xem trang thai bai 1001 -> 200 Processing
+GET {{api}}/api/submissions/1001
+
+### Ca 4: id khong ton tai -> 404
+GET {{api}}/api/submissions/9999
+
+### Ca 5: thieu answerText (CHUA BAM, de danh cho bang pha thu)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002"
+}
+
+### Ca 6: JSON hong -> 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Ca 7 (ghi chu): tat RabbitMQ roi gui lai ca 2 -> 500 BrokerUnreachableException
