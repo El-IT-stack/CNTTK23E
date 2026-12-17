@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5000
+
+### 1. [200 OK] Kiểm tra thông tin dịch vụ EduSubmit GraphQL
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. [200 OK] REST GET /api/assignments (trả đủ mọi trường + submissions - để so sánh byte)
+GET {{baseUrl}}/api/assignments
+Accept: application/json
+
+### 3. [200 OK] GraphQL màn hình danh sách sinh viên (chỉ 3 trường: id, title, isOpen)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 4. [200 OK] GraphQL màn hình bảng điều khiển giảng viên (id, title, dueDate, submissionCount)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 5. [200 OK] GraphQL BT1 - Truy vấn có trường maxPoints
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 6. [400 Bad Request] Phá thử 1: Truy vấn trường lạ không có trong lược đồ (score)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id score } }"
+}
+
+### 7. [400 Bad Request] Phá thử 2: Truy vấn rỗng
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. [400 Bad Request] Phá thử 3: Sai hoa thường tên trường (Title viết hoa)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 9. [400 Bad Request] Phá thử 4: Sai tên khóa JSON (q thay vì query)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id title } }"
+}
+
+### 10. [400 Bad Request] Phá thử 5: Truy vấn lồng (bản cơ bản chưa hỗ trợ - xem LoiGiai cho BT2)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { studentCode status } } }"
+}
+
+### 11. [405 Method Not Allowed] Phá thử 6: Gửi GET thay vì POST tới /graphql
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### 12. [415 Unsupported Media Type] Phá thử 7: Thiếu header Content-Type: application/json
+POST {{baseUrl}}/graphql
+
+{"query": "{ assignments { id title } }"}
