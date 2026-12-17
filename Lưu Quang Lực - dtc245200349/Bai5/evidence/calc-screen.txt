@@ -1,0 +1,48 @@
+BAI5 - CalcGrpc - Luu Quang Luc - dtc245200349
+LOG THAT TU LAN CHAY 09/12/2026; xem file goc de doi chieu.
+
+SERVER:
+Now listening on: http://localhost:5200
+[Server] da gui dong 1
+[Server] da gui dong 2
+[Server] da gui dong 3
+[Server] da gui dong 4
+[Server] da gui dong 5
+[Server] da gui dong 6
+[Server] da gui dong 7
+[Server] da gui dong 8
+[Server] da gui dong 9
+[Server] da gui dong 10
+
+CLIENT:
+PASS: Add = 30
+PASS: Subtract = 7
+PASS: Multiply = 56
+PASS: Divide = 25
+PASS: InvalidArgument: Khong the chia cho 0.
+PASS: DeadlineExceeded: 
+PASS: Cancelled: Call canceled by the client.
+PASS: Sqrt(16) = 4
+PASS: InvalidArgument: So am khong co can bac hai.
+PASS: 7 x 1 = 7
+PASS: 7 x 2 = 14
+PASS: 7 x 3 = 21
+PASS: 7 x 4 = 28
+PASS: 7 x 5 = 35
+PASS: 7 x 6 = 42
+PASS: 7 x 7 = 49
+PASS: 7 x 8 = 56
+PASS: 7 x 9 = 63
+PASS: 7 x 10 = 70
+PASS: 10 stream rows
+PASS: InvalidArgument: So phai tu 1 den 9; delay 0..2000.
+9 x 1 = 9
+9 x 2 = 18
+9 x 3 = 27
+9 x 4 = 36
+PASS: DeadlineExceeded: 
+Countdown: 5
+Countdown: 4
+Countdown: 3
+PASS: DeadlineExceeded: 
+ALL 23 CALC CHECKS PASSED

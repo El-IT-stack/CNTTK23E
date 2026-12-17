@@ -1,0 +1,34 @@
+[
+  [
+    "GET /",
+    200
+  ],
+  [
+    "answer 40",
+    200
+  ],
+  [
+    "short answer",
+    200
+  ],
+  [
+    "missing answerText",
+    400
+  ],
+  [
+    "malformed JSON",
+    400
+  ],
+  [
+    "missing Content-Type",
+    415
+  ],
+  [
+    "GET submissions",
+    405
+  ],
+  [
+    "grading stopped",
+    503
+  ]
+]

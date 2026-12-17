@@ -1,0 +1,42 @@
+[
+  {
+    "case": "GET /",
+    "status": 200,
+    "body": "{\"service\":\"Submission.GrpcApi\",\"gradingUrl\":\"http://localhost:5101\"}"
+  },
+  {
+    "case": "answer 40",
+    "status": 200,
+    "body": "{\"submissionId\":1001,\"score\":8,\"feedback\":\"Bai nop co cau tra loi ro rang, du thong tin chinh.\",\"grader\":\"Grading.GrpcService\"}"
+  },
+  {
+    "case": "short answer",
+    "status": 200,
+    "body": "{\"submissionId\":1002,\"score\":3,\"feedback\":\"Bai nop can bo sung lap luan va vi du cu the hon.\",\"grader\":\"Grading.GrpcService\"}"
+  },
+  {
+    "case": "missing answerText",
+    "status": 400,
+    "body": "{\"error\":\"Can assignmentId > 0, studentId va answerText.\"}"
+  },
+  {
+    "case": "malformed JSON",
+    "status": 400,
+    "body": ""
+  },
+  {
+    "case": "missing Content-Type",
+    "status": 415,
+    "body": ""
+  },
+  {
+    "case": "GET submissions",
+    "status": 405,
+    "body": ""
+  },
+  {
+    "case": "grading stopped",
+    "status": 503,
+    "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.4\",\"title\":\"Dich vu cham bai khong phan hoi\",\"status\":503,\"detail\":\"gRPC DeadlineExceeded: \"}"
+  }
+]

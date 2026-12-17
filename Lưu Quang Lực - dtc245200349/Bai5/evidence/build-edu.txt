@@ -1,0 +1,9 @@
+  Grading.GrpcService -> D:\HocTap\detai11\Bai5\EduSubmit\GrpcSubmissionSystem\src\Grading.GrpcService\bin\Debug\net10.0\Grading.GrpcService.dll
+  Submission.GrpcApi -> D:\HocTap\detai11\Bai5\EduSubmit\GrpcSubmissionSystem\src\Submission.GrpcApi\bin\Debug\net10.0\Submission.GrpcApi.dll
+  Submission.GrpcClient -> D:\HocTap\detai11\Bai5\EduSubmit\GrpcSubmissionSystem\src\Submission.GrpcClient\bin\Debug\net10.0\Submission.GrpcClient.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.07

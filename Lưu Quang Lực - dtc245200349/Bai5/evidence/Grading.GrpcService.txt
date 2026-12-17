@@ -1,0 +1,88 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\HocTap\detai11\Bai5\EduSubmit\GrpcSubmissionSystem\src\Grading.GrpcService
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+[Grading] cham bai 2000 cua TEST-6fe73802c31e4818840fb0472878c8c2: 3 diem
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - 200 - application/grpc 102.5914ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+[Grading] cham bai 2012 cua TEST-6fe73802c31e4818840fb0472878c8c2: 6 diem
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - 200 - application/grpc 3.5932ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+[Grading] cham bai 2040 cua TEST-6fe73802c31e4818840fb0472878c8c2: 8 diem
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - 200 - application/grpc 0.2586ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+[Grading] cham bai 2080 cua TEST-6fe73802c31e4818840fb0472878c8c2: 10 diem
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - 200 - application/grpc 0.2138ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GetSubmissionHistory - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GetSubmissionHistory'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GetSubmissionHistory'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GetSubmissionHistory - 200 - application/grpc 10.0382ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GetSubmissionHistory - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GetSubmissionHistory'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GetSubmissionHistory'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GetSubmissionHistory - 200 - application/grpc 0.2672ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GetSubmissionHistory - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GetSubmissionHistory'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Thieu student_id.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GetSubmissionHistory'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GetSubmissionHistory - 200 0 application/grpc 13.9394ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+[Grading] cham bai 1001 cua REST001: 8 diem
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - 200 - application/grpc 0.5083ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+[Grading] cham bai 1002 cua REST001: 3 diem
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /edusubmit.grading.GradingService/GradeSubmission'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5101/edusubmit.grading.GradingService/GradeSubmission - 200 - application/grpc 1.7239ms
