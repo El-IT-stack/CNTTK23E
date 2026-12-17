@@ -1,0 +1,18 @@
+[
+  {
+    "test": "GET root",
+    "status": 200
+  },
+  {
+    "test": "404",
+    "status": 404
+  },
+  {
+    "test": "Missing answer",
+    "status": 400
+  },
+  {
+    "test": "Priority 9",
+    "status": 400
+  }
+]
