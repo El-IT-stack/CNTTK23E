@@ -1,0 +1,20 @@
+@baseUrl = http://localhost:5000
+@submissionId = thay-guid-sau-khi-post
+
+### Kiểm tra Submission.Api
+GET {{baseUrl}}/
+
+### Gửi bài - API phải trả 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentCode": "SV001",
+  "repositoryUrl": "https://github.com/example/edusubmit",
+  "answerText": "RabbitMQ cho phep API xep bai vao hang doi de Grading.Worker cham bai o nen."
+}
+
+### Xem trạng thái bài nộp
+# Thay giá trị @submissionId bằng submissionId nhận được ở response POST.
+GET {{baseUrl}}/api/submissions/{{submissionId}}
