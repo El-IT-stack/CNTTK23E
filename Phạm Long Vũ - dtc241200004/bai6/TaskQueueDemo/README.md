@@ -69,3 +69,4 @@ Khi nhấn `Ctrl+C` dừng worker, log in tổng số việc đã làm và tổn
 
 - Bước 1 (Docker / RabbitMQ): [Buoc1.png](../anh/Buoc1.png)
 - Build solution: [build.png](../anh/build.png)
+- Bước 4 & Kiểm tra chạy thật: [b4.png](../anh/b4.png), [b4(1).png](../anh/b4(1).png), [b4(2).png](../anh/b4(2).png)
