@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Submission.GraphqlApi/Submission.GraphqlApi.csproj" />
+  <Project Path="Submission.GraphqlClient/Submission.GraphqlClient.csproj" />
+</Solution>
