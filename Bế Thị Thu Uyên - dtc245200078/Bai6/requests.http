@@ -1,0 +1,42 @@
+### Priority mac dinh (= 1)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV101",
+  "answerText": "Bai nop uu tien mac dinh priority 1"
+}
+
+### Priority cao (= 2)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV102",
+  "answerText": "Bai nop uu tien cao priority 2",
+  "priority": 2
+}
+
+### Priority khan (= 3)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV103",
+  "answerText": "Bai nop uu tien khan priority 3",
+  "priority": 3
+}
+
+### Priority sai (= 9 -> ky vong HTTP 400)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV104",
+  "answerText": "Bai nop sai priority",
+  "priority": 9
+}
