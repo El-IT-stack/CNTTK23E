@@ -1,0 +1,2 @@
+Run started: 2026-12-17T09:28:02.7760677+07:00
+Builds completed. Start RabbitMQ and run this script again to execute message/API scenarios.
