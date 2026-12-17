@@ -51,6 +51,15 @@ Bai6/
 │           ├── appsettings.json
 │           ├── Program.cs
 │           └── Worker.cs
+├── anh/
+│   ├── CD1.png
+│   ├── CD2.png
+│   ├── PT1.png
+│   ├── PT2.png
+│   ├── PT3a.png
+│   ├── PT3b.png
+│   ├── PT4a.png
+│   └── PT4b.png
 └── evidence/
     ├── Part2/
     └── Part3/
@@ -182,14 +191,20 @@ Cơ chế `autoAck = false` kết hợp ACK sau khi xử lý xong đảm bảo m
 
 ## 24. Bảng phá thử EduSubmit
 
-| Thao tác | Dự đoán | Kết quả thực tế | Giải thích |
-| --- | --- | --- | --- |
-| `POST /api/submissions` thiếu `answerText` | Trả về HTTP `400 Bad Request`, không đẩy vào queue. | Trả về HTTP `400` với `{"error":"AssignmentId, StudentId va AnswerText la bat buoc."}`. | Endpoint kiểm tra dữ liệu đầu vào trước khi publish. |
-| `POST /api/submissions` với JSON không hợp lệ | Trả về HTTP `400 Bad Request`. | Trả về HTTP `400` (`BadHttpRequestException` do `JsonReaderException`). | Model binding JSON thất bại trước khi vào handler. |
-| Tắt RabbitMQ rồi `POST /api/submissions` | API không trả `202`, báo lỗi kết nối broker. | Trả về HTTP `503 Service Unavailable` với `{"title":"Khong the ket noi RabbitMQ de gui bai cham.","status":503,"detail":"None of the specified endpoints were reachable"}`. | `RabbitMqPublisher` ném `BrokerUnreachableException` và API bắt lỗi trả `503`. |
-| `Notification.Worker` nghe chung queue `edusubmit.grading.jobs` | `Notification.Worker` lấy mất một phần bài chấm. | Gửi 6 bài (`1001–1006`): `Notification.Worker` nhận 4 bài (`1002–1005`), `Grading.Worker` chỉ chấm 2 bài (`1001`, `1006`). | Hai consumer trên cùng một queue hoạt động theo cơ chế competing consumers. |
+| Mã | Thao tác | Dự đoán | Kết quả thực tế | Giải thích | Ảnh minh chứng |
+| --- | --- | --- | --- | --- | --- |
+| **PT1** | `POST /api/submissions` thiếu `answerText` | Trả về HTTP `400 Bad Request`, không đẩy vào queue. | Trả về HTTP `400` với `{"error":"AssignmentId, StudentId va AnswerText la bat buoc."}`. | Endpoint kiểm tra dữ liệu đầu vào trước khi publish. | ![PT1](anh/PT1.png) |
+| **PT2** | `POST /api/submissions` với JSON không hợp lệ | Trả về HTTP `400 Bad Request`. | Trả về HTTP `400` (`BadHttpRequestException` do `JsonReaderException`). | Model binding JSON thất bại trước khi vào handler. | ![PT2](anh/PT2.png) |
+| **PT3** | Tắt RabbitMQ rồi `POST /api/submissions` (`PT3a`) & Tắt worker đột ngột giữa chừng (`PT3b`) | API trả `503` khi mất broker; thông điệp Unacked được giao lại khi worker tắt trước khi ACK. | `PT3a`: Trả về HTTP `503 Service Unavailable` (`None of the specified endpoints were reachable`). `PT3b`: `W-CRASH` tắt khi chưa ACK -> `Ready = 1`, `W-BACKUP` nhận lại `[GIAO LAI]` và chấm thành công. | `RabbitMqPublisher` ném `BrokerUnreachableException` khi broker tắt; cơ chế `autoAck = false` đảm bảo broker chỉ xóa message sau `BasicAckAsync`. | ![PT3a](anh/PT3a.png)<br>![PT3b](anh/PT3b.png) |
+| **PT4** | `Notification.Worker` nghe chung queue `edusubmit.grading.jobs` | `Notification.Worker` lấy mất một phần bài chấm. | Gửi 6 bài (`1001–1006`): `Grading.Worker` chỉ chấm 2 bài (`1001`, `1006`) (`PT4a`), `Notification.Worker` lấy mất 4 bài (`1002–1005`) (`PT4b`). | Hai consumer trên cùng một queue hoạt động theo cơ chế competing consumers. | ![PT4a](anh/PT4a.png)<br>![PT4b](anh/PT4b.png) |
 
 ## 25. Ảnh minh chứng theo từng bước
+
+### Ảnh tổng hợp quy định nộp bài (`anh/`)
+- **CD1 – Chạy được `Submission.Api`** (`GET /`, `POST /api/submissions` -> `202 Accepted` + `Location`, `GET /api/submissions/1001` -> `200 OK`):
+  ![CD1](anh/CD1.png)
+- **CD2 – Chạy được `Grading.Worker`** (nhận và chấm điểm bài nộp từ `edusubmit.grading.jobs`):
+  ![CD2](anh/CD2.png)
 
 ### Phần 2 – TaskQueueDemo
 - Queue `demo.task.queue` có `Ready = 5, Unacked = 0` trên RabbitMQ Management:
