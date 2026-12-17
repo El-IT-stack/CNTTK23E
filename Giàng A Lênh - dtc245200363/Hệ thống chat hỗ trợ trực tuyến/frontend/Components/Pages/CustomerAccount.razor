@@ -1,0 +1,275 @@
+@page "/khach-hang"
+@rendermode InteractiveServer
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@inject IHttpClientFactory HttpClientFactory
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@implements IAsyncDisposable
+<PageTitle>Khu vực khách hàng | Chat hỗ trợ</PageTitle>
+
+@if (!authenticated)
+{
+    <div class="customer-account-loading">Đang mở khu vực khách hàng...</div>
+}
+else
+{
+    <main class="customer-account">
+        <header class="customer-account-header">
+            <a href="/khach-hang" class="admin-brand"><span class="admin-brand-mark">C</span><span><b>Chat hỗ trợ</b><small>KHU VỰC KHÁCH HÀNG</small></span></a>
+            <div><span>Xin chào, <b>@profile.FullName</b></span><button class="secondary-button" @onclick="LogoutAsync">Đăng xuất</button></div>
+        </header>
+        <div class="customer-account-layout">
+            <aside class="customer-account-nav">
+                <button class="@(section == "overview" ? "selected" : "")" @onclick='() => SetSection("overview")'>Tổng quan</button>
+                <button class="@(section == "requests" ? "selected" : "")" @onclick='() => SetSection("requests")'>Yêu cầu hỗ trợ <span>@conversations.Count</span></button>
+                <button class="@(section == "profile" ? "selected" : "")" @onclick='() => SetSection("profile")'>Thông tin cá nhân</button>
+            </aside>
+            <section class="customer-account-content">
+                @if (!string.IsNullOrWhiteSpace(statusMessage)) { <div class="admin-alert">@statusMessage</div> }
+                @if (section == "overview")
+                {
+                    <div class="customer-welcome"><span class="welcome-label">TRUNG TÂM HỖ TRỢ</span><h1>Xin chào, @profile.FullName</h1><p>Tìm câu trả lời nhanh hoặc trao đổi với đội ngũ hỗ trợ.</p><button class="primary-button" @onclick='() => SetSection("requests")'>Tạo yêu cầu hỗ trợ</button></div>
+                    <section class="customer-search-panel"><h2>Tìm chủ đề hoặc nội dung cần hỗ trợ</h2><input class="customer-search" @bind="searchText" @bind:event="oninput" placeholder="Ví dụ: tài khoản, thanh toán, đơn hàng..." />
+                        <div class="customer-article-grid">
+                            @foreach (var article in articles.Where(item => string.IsNullOrWhiteSpace(searchText) || (item.Title + " " + item.Topic + " " + item.Content + " " + item.Keywords).Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                <article><small>@article.Topic</small><h3>@article.Title</h3><p>@article.Content</p></article>
+                            }
+                            @if (!articles.Any(item => string.IsNullOrWhiteSpace(searchText) || (item.Title + " " + item.Topic + " " + item.Content + " " + item.Keywords).Contains(searchText, StringComparison.OrdinalIgnoreCase))) { <p class="staff-empty">Không tìm thấy nội dung phù hợp. Tạo yêu cầu để nhân viên hỗ trợ trực tiếp.</p> }
+                        </div>
+                    </section>
+                    <section class="customer-search-panel"><div class="panel-heading"><div><h2>Lịch sử yêu cầu gần đây</h2><p>Theo dõi trạng thái phản hồi từ nhân viên.</p></div><button class="text-button" @onclick='() => SetSection("requests")'>Xem tất cả →</button></div>@if (conversations.Count == 0) { <p class="staff-empty">Bạn chưa gửi yêu cầu hỗ trợ nào.</p> } else { @foreach (var item in conversations.Take(3)) { <button class="customer-history-row" @onclick="() => OpenConversationAsync(item.Id)"><span><b>@item.CustomerName</b><small>@item.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></span><span class="status-pill">@item.Status</span></button> } }</section>
+                }
+                else if (section == "requests")
+                {
+                    @if (selectedConversation is null)
+                    {
+                        <section class="customer-search-panel"><div class="panel-heading"><div><h1>Yêu cầu hỗ trợ</h1><p>Tạo yêu cầu mới hoặc chọn một yêu cầu trước đó để xem trao đổi.</p></div><button class="text-button" @onclick="RefreshAsync">↻ Làm mới</button></div>
+                            <EditForm Model="requestForm" OnValidSubmit="CreateRequestAsync" class="customer-request-form account-request-form"><DataAnnotationsValidator /><label>Chủ đề<input @bind="requestForm.Subject" placeholder="Ví dụ: Không đăng nhập được" /></label><ValidationMessage For="@(() => requestForm.Subject)" /><label>Nội dung yêu cầu<textarea @bind="requestForm.Message" rows="4" placeholder="Mô tả vấn đề bạn đang gặp..." /></label><ValidationMessage For="@(() => requestForm.Message)" /><button class="primary-button" type="submit">Gửi yêu cầu</button></EditForm>
+                            <h2 class="customer-history-title">Lịch sử trò chuyện</h2>
+                            @if (conversations.Count == 0) { <p class="staff-empty">Chưa có yêu cầu.</p> }
+                            @foreach (var item in conversations) { <button class="customer-history-row" @onclick="() => OpenConversationAsync(item.Id)"><span><b>@item.CustomerName</b><small>@item.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></span><span class="status-pill">@item.Status</span></button> }
+                        </section>
+                    }
+                    else
+                    {
+                        <section class="customer-chat-card account-chat-card"><header><div><button class="text-button" @onclick="CloseConversation">← Tất cả yêu cầu</button><span class="welcome-label">YÊU CẦU #@selectedConversation.Id.ToString("N")[..8].ToUpperInvariant()</span><h1>@selectedConversation.Status</h1><p>Cập nhật lần cuối: @selectedConversation.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p></div></header>
+                            <div class="customer-chat-messages">@foreach (var item in messages) { <article class="customer-chat-message @(item.Sender == "Khách hàng" ? "mine" : "theirs")"><b>@item.Sender</b><p>@item.Text</p>@if (!string.IsNullOrWhiteSpace(item.AttachmentName)) { <button class="text-button" @onclick="() => DownloadAttachmentAsync(item)">📎 @item.AttachmentName</button> }<small>@item.SentAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></article> }</div>
+                            @if (selectedConversation.Status != "Đã giải quyết") { <div class="customer-chat-composer account-composer"><textarea @bind="replyText" rows="3" placeholder="Nhập tin nhắn..." /><InputFile OnChange="SelectAttachment" /><span>@(attachment?.Name ?? "Tệp tối đa 10 MB")</span><button class="primary-button" @onclick="SendMessageAsync">Gửi</button></div> }
+                            @if (selectedConversation.Status == "Đã giải quyết") { <div class="customer-rating"><h2>Đánh giá chất lượng hỗ trợ</h2>@if (selectedConversation.Rating.HasValue) { <p>Cảm ơn bạn! Bạn đã đánh giá @selectedConversation.Rating/5 sao.</p> } else { <label>Đánh giá<select @bind="rating"><option value="5">★★★★★ — Rất hài lòng</option><option value="4">★★★★ — Hài lòng</option><option value="3">★★★ — Bình thường</option><option value="2">★★ — Chưa hài lòng</option><option value="1">★ — Không hài lòng</option></select></label><textarea @bind="ratingComment" rows="2" placeholder="Nhận xét thêm (không bắt buộc)" /><button class="primary-button" @onclick="SubmitRatingAsync">Gửi đánh giá</button> }</div> }
+                        </section>
+                    }
+                }
+                else if (section == "profile")
+                {
+                    <section class="customer-search-panel customer-profile-panel"><h1>Thông tin cá nhân</h1><p>Cập nhật thông tin để nhân viên có thể liên hệ bạn.</p><label>Họ và tên<input @bind="profile.FullName" /></label><label>Email<input type="email" @bind="profile.Email" /></label><label>Số điện thoại<input type="tel" @bind="profile.Phone" /></label><button class="primary-button" @onclick="SaveProfileAsync">Lưu thông tin</button></section>
+                }
+            </section>
+        </div>
+    </main>
+}
+
+@code {
+    private bool authenticated;
+    private bool initialized;
+    private string? token;
+    private string? statusMessage;
+    private string section = "overview";
+    private string searchText = "";
+    private string replyText = "";
+    private string ratingComment = "";
+    private int rating = 5;
+    private CustomerProfile profile = new();
+    private CustomerRequestForm requestForm = new();
+    private List<ConversationDto> conversations = [];
+    private List<CustomerMessage> messages = [];
+    private Guid? selectedConversationId;
+    private IBrowserFile? attachment;
+    private CancellationTokenSource? refreshCancellation;
+    private ConversationDto? selectedConversation => conversations.FirstOrDefault(item => item.Id == selectedConversationId);
+
+    private readonly List<KnowledgeArticle> articles =
+    [
+        new("Tài khoản", "Tạo tài khoản khách hàng", "Mở mục Đăng ký, nhập họ tên, email và số điện thoại. Mật khẩu cần tối thiểu 8 ký tự.", "đăng ký tài khoản mật khẩu"),
+        new("Tài khoản", "Không đăng nhập được", "Kiểm tra email và mật khẩu. Nếu tài khoản bị khóa, vui lòng gửi yêu cầu để bộ phận hỗ trợ kiểm tra.", "đăng nhập mật khẩu tài khoản khóa"),
+        new("Hỗ trợ", "Gửi yêu cầu hỗ trợ", "Chọn Yêu cầu hỗ trợ, nhập chủ đề và mô tả vấn đề. Yêu cầu sẽ xuất hiện trong lịch sử để bạn theo dõi.", "yêu cầu trợ giúp liên hệ"),
+        new("Hỗ trợ", "Theo dõi phản hồi", "Mở yêu cầu trong lịch sử trò chuyện để xem tin nhắn và trạng thái. Màn hình tự làm mới khi có phản hồi mới.", "theo dõi lịch sử tin nhắn phản hồi"),
+        new("Tệp đính kèm", "Gửi ảnh hoặc tài liệu", "Trong hội thoại, chọn tệp rồi gửi. Hỗ trợ ảnh, PDF, văn bản và Office tối đa 10 MB.", "ảnh tệp đính kèm pdf tài liệu"),
+        new("Đánh giá", "Đánh giá chất lượng hỗ trợ", "Sau khi yêu cầu được đánh dấu Đã giải quyết, mở hội thoại và gửi đánh giá từ 1 đến 5 sao.", "đánh giá sao chất lượng")
+    ];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || initialized) return;
+        initialized = true;
+        token = await JS.InvokeAsync<string?>("sessionStorage.getItem", "chat-customer-token");
+        if (string.IsNullOrWhiteSpace(token)) { Navigation.NavigateTo("/"); return; }
+        authenticated = true;
+        await LoadAsync();
+        StartRefreshLoop();
+        StateHasChanged();
+    }
+
+    private HttpClient CreateClient()
+    {
+        var client = HttpClientFactory.CreateClient("ChatSupportBackend");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
+    private void SetSection(string value) { section = value; selectedConversationId = null; statusMessage = null; }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            using var client = CreateClient();
+            var loadedProfile = await client.GetFromJsonAsync<CustomerProfile>("api/customer/me");
+            if (loadedProfile is null) { await LogoutAsync(); return; }
+            if (section != "profile") profile = loadedProfile;
+            conversations = await client.GetFromJsonAsync<List<ConversationDto>>("api/customer/conversations") ?? [];
+            await LoadMessagesAsync();
+        }
+        catch (HttpRequestException error) when (error.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            statusMessage = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+            await LogoutAsync();
+        }
+        catch (HttpRequestException) { statusMessage = "Không tải được dữ liệu khách hàng. Kiểm tra backend."; }
+    }
+
+    private async Task RefreshAsync() { await LoadAsync(); statusMessage = "Đã làm mới dữ liệu."; }
+
+    private async Task CreateRequestAsync()
+    {
+        using var client = CreateClient();
+        using var response = await client.PostAsJsonAsync("api/customer/conversations", requestForm);
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không tạo được yêu cầu. Kiểm tra chủ đề và nội dung."; return; }
+        var created = await response.Content.ReadFromJsonAsync<ConversationDto>();
+        requestForm = new();
+        await LoadAsync();
+        selectedConversationId = created?.Id;
+        await LoadMessagesAsync();
+        statusMessage = "Đã gửi yêu cầu hỗ trợ.";
+    }
+
+    private async Task OpenConversationAsync(Guid id)
+    {
+        section = "requests";
+        selectedConversationId = id;
+        await LoadMessagesAsync();
+    }
+
+    private void CloseConversation() { selectedConversationId = null; messages = []; }
+
+    private async Task LoadMessagesAsync()
+    {
+        if (!selectedConversationId.HasValue) { messages = []; return; }
+        using var client = CreateClient();
+        messages = await client.GetFromJsonAsync<List<CustomerMessage>>($"api/customer/conversations/{selectedConversationId}/messages") ?? [];
+    }
+
+    private void SelectAttachment(InputFileChangeEventArgs args) => attachment = args.File;
+
+    private async Task SendMessageAsync()
+    {
+        if (!selectedConversationId.HasValue || (string.IsNullOrWhiteSpace(replyText) && attachment is null)) return;
+        try
+        {
+            using var client = CreateClient();
+            using var form = new MultipartFormDataContent();
+            form.Add(new StringContent(replyText), "text");
+            if (attachment is not null)
+            {
+                var stream = attachment.OpenReadStream(10 * 1024 * 1024);
+                var fileContent = new StreamContent(stream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(string.IsNullOrWhiteSpace(attachment.ContentType) ? "application/octet-stream" : attachment.ContentType);
+                form.Add(fileContent, "file", attachment.Name);
+            }
+            using var response = await client.PostAsync($"api/customer/conversations/{selectedConversationId}/messages", form);
+            if (!response.IsSuccessStatusCode) { statusMessage = "Không gửi được tin nhắn. Tệp tối đa 10 MB; thử lại hoặc mở yêu cầu mới."; return; }
+            replyText = "";
+            attachment = null;
+            await LoadAsync();
+        }
+        catch (IOException) { statusMessage = "Tệp vượt quá giới hạn 10 MB hoặc không đọc được."; }
+        catch (HttpRequestException) { statusMessage = "Không gửi được tin nhắn do lỗi kết nối."; }
+    }
+
+    private async Task DownloadAttachmentAsync(CustomerMessage message)
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync($"api/customer/messages/{message.Id}/attachment");
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không tải được tệp đính kèm."; return; }
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        await JS.InvokeVoidAsync("downloadSupportFile", message.AttachmentName ?? "attachment", "application/octet-stream", Convert.ToBase64String(bytes));
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        using var client = CreateClient();
+        using var response = await client.PutAsJsonAsync("api/customer/me", profile);
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không lưu được thông tin. Email có thể đã được sử dụng."; return; }
+        profile = await response.Content.ReadFromJsonAsync<CustomerProfile>() ?? profile;
+        await LoadAsync();
+        statusMessage = "Đã cập nhật thông tin cá nhân.";
+    }
+
+    private async Task SubmitRatingAsync()
+    {
+        if (!selectedConversationId.HasValue) return;
+        using var client = CreateClient();
+        using var response = await client.PostAsJsonAsync($"api/customer/conversations/{selectedConversationId}/rating", new { Rating = rating, Comment = ratingComment });
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không lưu được đánh giá."; return; }
+        statusMessage = "Cảm ơn bạn đã đánh giá dịch vụ.";
+        await LoadAsync();
+    }
+
+    private async Task LogoutAsync()
+    {
+        refreshCancellation?.Cancel();
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            try { using var client = CreateClient(); await client.PostAsync("api/customer/auth/logout", null); }
+            catch (HttpRequestException) { }
+        }
+        await JS.InvokeVoidAsync("sessionStorage.removeItem", "chat-customer-token");
+        token = null;
+        authenticated = false;
+        Navigation.NavigateTo("/", forceLoad: true);
+    }
+
+    private void StartRefreshLoop()
+    {
+        refreshCancellation?.Cancel();
+        refreshCancellation = new CancellationTokenSource();
+        _ = RefreshLoopAsync(refreshCancellation.Token);
+    }
+
+    private async Task RefreshLoopAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(6));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+                await InvokeAsync(async () => { if (authenticated) { await LoadAsync(); StateHasChanged(); } });
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        refreshCancellation?.Cancel();
+        refreshCancellation?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private sealed class CustomerProfile { public Guid Id { get; set; } public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Phone { get; set; } = ""; public bool IsActive { get; set; } public DateTimeOffset CreatedAt { get; set; } }
+    private sealed class CustomerRequestForm { public string Subject { get; set; } = ""; public string Message { get; set; } = ""; }
+    private sealed class ConversationDto { public Guid Id { get; set; } public string CustomerName { get; set; } = ""; public string CustomerEmail { get; set; } = ""; public string CustomerPhone { get; set; } = ""; public Guid? AssignedStaffId { get; set; } public string Status { get; set; } = ""; public DateTimeOffset UpdatedAt { get; set; } public int? Rating { get; set; } public string? RatingComment { get; set; } }
+    private sealed class CustomerMessage { public Guid Id { get; set; } public string Sender { get; set; } = ""; public string Text { get; set; } = ""; public DateTimeOffset SentAt { get; set; } public string? AttachmentName { get; set; } }
+    private sealed record KnowledgeArticle(string Topic, string Title, string Content, string Keywords);
+}

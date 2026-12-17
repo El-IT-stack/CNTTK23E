@@ -53,7 +53,7 @@ else
                 <section class="stat-grid">
                     <article class="stat-card"><span class="stat-icon customers-icon">♙</span><div><span>Khách hàng</span><strong>@summary.CustomerCount</strong><small>Tài khoản khách hàng</small></div></article>
                     <article class="stat-card"><span class="stat-icon staff-icon">♧</span><div><span>Nhân viên</span><strong>@summary.StaffCount</strong><small>@summary.ActiveStaffCount đang hoạt động</small></div></article>
-                    <article class="stat-card"><span class="stat-icon chats-icon">◌</span><div><span>Hội thoại đang xử lý</span><strong>@summary.OpenConversationCount</strong><small>Cuộc trò chuyện trực tuyến</small></div></article>
+                    <article class="stat-card"><span class="stat-icon chats-icon">◌</span><div><span>Cuộc trò chuyện</span><strong>@summary.ConversationCount</strong><small>@summary.OpenConversationCount đang chờ xử lý</small></div></article>
                     <article class="stat-card"><span class="stat-icon messages-icon">▤</span><div><span>Tin nhắn</span><strong>@summary.MessageCount</strong><small>Tổng lịch sử tin nhắn</small></div></article>
                 </section>
                 <section class="admin-panel">
@@ -80,17 +80,18 @@ else
             else if (section == "staff")
             {
                 <section class="admin-panel">
-                    <div class="panel-heading"><div><h2>Nhân viên và phân quyền</h2><p>Quản lý tài khoản nhân viên, vai trò và trạng thái hoạt động.</p></div><span class="count-badge">@staff.Count nhân viên</span></div>
-                    <div class="admin-form-grid staff-form"><label>Họ và tên<input @bind="staffForm.FullName" placeholder="Tên nhân viên" /></label><label>Email<input @bind="staffForm.Email" type="email" placeholder="email@example.com" /></label><label>Vai trò<select @bind="staffForm.Role"><option>Nhân viên hỗ trợ</option><option>Trưởng nhóm hỗ trợ</option></select></label><label>Trạng thái<select @bind="staffForm.Status"><option>Đang hoạt động</option><option>Ngoại tuyến</option><option>Tạm khóa</option></select></label><button class="primary-button" @onclick="SaveStaffAsync">@(editingStaffId.HasValue ? "Lưu thay đổi" : "+ Thêm nhân viên")</button>@if (editingStaffId.HasValue) { <button class="secondary-button" @onclick="CancelStaffEdit">Hủy</button> }</div>
+                    <div class="panel-heading"><div><h2>Nhân viên và phân quyền</h2><p>Tạo tài khoản bằng email và mật khẩu; nhân viên đăng nhập tại /nhan-vien.</p></div><span class="count-badge">@staff.Count nhân viên</span></div>
+                    <div class="admin-form-grid staff-form"><label>Họ và tên<input @bind="staffForm.FullName" placeholder="Tên nhân viên" /></label><label>Email<input @bind="staffForm.Email" type="email" placeholder="email@example.com" /></label><label>Điện thoại<input @bind="staffForm.Phone" type="tel" placeholder="Số điện thoại" /></label><label>Vai trò<select @bind="staffForm.Role"><option>Nhân viên hỗ trợ</option><option>Trưởng nhóm hỗ trợ</option></select></label><label>Trạng thái<select @bind="staffForm.Status"><option>Đang hoạt động</option><option>Ngoại tuyến</option><option>Tạm khóa</option></select></label><label>Mật khẩu @(editingStaffId.HasValue ? "mới (để trống nếu giữ nguyên)" : "đăng nhập")<input @bind="staffForm.Password" type="password" autocomplete="new-password" placeholder="Ít nhất 8 ký tự" /></label><button class="primary-button" @onclick="SaveStaffAsync">@(editingStaffId.HasValue ? "Lưu thay đổi" : "+ Thêm nhân viên")</button>@if (editingStaffId.HasValue) { <button class="secondary-button" @onclick="CancelStaffEdit">Hủy</button> }</div>
                     @if (staff.Count == 0) { <div class="empty-state"><span>♧</span><b>Chưa có nhân viên</b><p>Thêm nhân viên hỗ trợ để bắt đầu phân công hội thoại.</p></div> }
-                    else { <div class="table-wrap"><table><thead><tr><th>NHÂN VIÊN</th><th>EMAIL</th><th>VAI TRÒ</th><th>TRẠNG THÁI</th><th></th></tr></thead><tbody>@foreach (var item in staff) { <tr><td><span class="table-avatar">@InitialsFor(item.FullName)</span>@item.FullName</td><td>@item.Email</td><td>@item.Role</td><td><span class="status-pill @(item.Status == "Đang hoạt động" ? "is-active" : "is-inactive")">@item.Status</span></td><td class="row-actions"><button @onclick="() => EditStaff(item)">Sửa</button><button class="danger-text" @onclick="() => DeleteStaffAsync(item.Id)">Xóa</button></td></tr> }</tbody></table></div> }
+                    else { <div class="table-wrap"><table><thead><tr><th>NHÂN VIÊN</th><th>EMAIL</th><th>ĐIỆN THOẠI</th><th>VAI TRÒ</th><th>TRẠNG THÁI</th><th></th></tr></thead><tbody>@foreach (var item in staff) { <tr><td><span class="table-avatar">@InitialsFor(item.FullName)</span>@item.FullName</td><td>@item.Email</td><td>@item.Phone</td><td>@item.Role</td><td><span class="status-pill @(item.Status == "Đang hoạt động" ? "is-active" : "is-inactive")">@item.Status</span></td><td class="row-actions"><button @onclick="() => EditStaff(item)">Sửa</button><button class="danger-text" @onclick="() => DeleteStaffAsync(item.Id)">Xóa</button></td></tr> }</tbody></table></div> }
                 </section>
             }
             else if (section == "conversations")
             {
-                <section class="admin-panel"><div class="panel-heading"><div><h2>Giám sát cuộc trò chuyện</h2><p>Theo dõi các phiên hỗ trợ và nhân viên được phân công.</p></div><span class="count-badge">@conversations.Count hội thoại</span></div>
+                <section class="admin-panel"><div class="panel-heading"><div><h2>Quản lý yêu cầu hỗ trợ</h2><p>Tạo yêu cầu, phân công nhân viên và cập nhật tiến độ xử lý.</p></div><span class="count-badge">@conversations.Count hội thoại</span></div>
+                    <div class="admin-form-grid conversation-form"><label>Tên khách hàng<input @bind="conversationForm.CustomerName" placeholder="Tên khách hàng" /></label><label>Email<input @bind="conversationForm.CustomerEmail" type="email" placeholder="email@example.com" /></label><label>Số điện thoại<input @bind="conversationForm.CustomerPhone" placeholder="Số điện thoại" /></label><label>Nhân viên phụ trách<select @bind="conversationForm.AssignedStaffId"><option value="">Chưa phân công</option>@foreach (var member in staff.Where(item => item.Status == "Đang hoạt động")) { <option value="@member.Id">@member.FullName</option> }</select></label><label>Trạng thái<select @bind="conversationForm.Status"><option>Đang chờ</option><option>Đang xử lý</option><option>Đã giải quyết</option></select></label><button class="primary-button" @onclick="CreateConversationAsync">+ Tạo yêu cầu</button></div>
                     @if (conversations.Count == 0) { <div class="empty-state"><span>◌</span><b>Chưa có cuộc trò chuyện</b><p>Danh sách sẽ được cập nhật khi có hội thoại trong hệ thống.</p></div> }
-                    else { <div class="table-wrap"><table><thead><tr><th>MÃ HỘI THOẠI</th><th>KHÁCH HÀNG</th><th>NHÂN VIÊN</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th></tr></thead><tbody>@foreach (var item in conversations) { <tr><td>@item.Id.ToString("N")[..8].ToUpperInvariant()</td><td>@item.CustomerName</td><td>@StaffName(item.AssignedStaffId)</td><td><span class="status-pill">@item.Status</span></td><td>@item.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr> }</tbody></table></div> }
+                    else { <div class="table-wrap"><table><thead><tr><th>MÃ HỘI THOẠI</th><th>KHÁCH HÀNG</th><th>NHÂN VIÊN PHỤ TRÁCH</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th></th></tr></thead><tbody>@foreach (var item in conversations) { <tr><td>@item.Id.ToString("N")[..8].ToUpperInvariant()</td><td>@item.CustomerName</td><td><select class="inline-select" @bind="item.AssignedStaffId"><option value="">Chưa phân công</option>@foreach (var member in staff.Where(person => person.Status == "Đang hoạt động")) { <option value="@member.Id">@member.FullName</option> }</select></td><td><select class="inline-select" @bind="item.Status"><option>Đang chờ</option><option>Đang xử lý</option><option>Đã giải quyết</option></select></td><td>@item.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td><td><button class="primary-button" @onclick="() => SaveConversationAsync(item)">Lưu</button></td></tr> }</tbody></table></div> }
                 </section>
             }
             else if (section == "messages")
@@ -130,6 +131,7 @@ else
     private SettingsDto settings = new();
     private CustomerForm customerForm = new();
     private StaffForm staffForm = new();
+    private ConversationForm conversationForm = new();
     private Guid? editingCustomerId;
     private Guid? editingStaffId;
     private bool sessionChecked;
@@ -224,9 +226,10 @@ else
 
     private async Task SaveStaffAsync()
     {
-        if (string.IsNullOrWhiteSpace(staffForm.FullName) || string.IsNullOrWhiteSpace(staffForm.Email)) { statusMessage = "Nhập họ tên và email nhân viên trước khi lưu."; return; }
+        if (string.IsNullOrWhiteSpace(staffForm.FullName) || string.IsNullOrWhiteSpace(staffForm.Email) || (!editingStaffId.HasValue && string.IsNullOrWhiteSpace(staffForm.Password))) { statusMessage = "Nhập họ tên, email và mật khẩu cho tài khoản nhân viên."; return; }
+        if (!string.IsNullOrWhiteSpace(staffForm.Password) && staffForm.Password.Length < 8) { statusMessage = "Mật khẩu cần có ít nhất 8 ký tự."; return; }
         using var client = CreateAdminClient();
-        var payload = new { staffForm.FullName, staffForm.Email, staffForm.Role, staffForm.Status };
+        var payload = new { staffForm.FullName, staffForm.Email, staffForm.Phone, staffForm.Role, staffForm.Status, staffForm.Password };
         using var response = editingStaffId.HasValue
             ? await client.PutAsJsonAsync($"api/admin/staff/{editingStaffId}", payload)
             : await client.PostAsJsonAsync("api/admin/staff", payload);
@@ -237,7 +240,7 @@ else
     private void EditStaff(StaffDto item)
     {
         editingStaffId = item.Id;
-        staffForm = new StaffForm { FullName = item.FullName, Email = item.Email, Role = item.Role, Status = item.Status };
+        staffForm = new StaffForm { FullName = item.FullName, Email = item.Email, Phone = item.Phone, Role = item.Role, Status = item.Status };
     }
 
     private void CancelStaffEdit() { editingStaffId = null; staffForm = new(); }
@@ -248,6 +251,26 @@ else
         using var response = await client.DeleteAsync($"api/admin/staff/{id}");
         if (response.IsSuccessStatusCode) { statusMessage = "Đã xóa nhân viên."; await LoadAsync(); }
         else statusMessage = "Không xóa được nhân viên.";
+    }
+
+    private async Task CreateConversationAsync()
+    {
+        if (string.IsNullOrWhiteSpace(conversationForm.CustomerName)) { statusMessage = "Nhập tên khách hàng cho yêu cầu hỗ trợ."; return; }
+        using var client = CreateAdminClient();
+        using var response = await client.PostAsJsonAsync("api/admin/conversations", conversationForm);
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không tạo được yêu cầu hỗ trợ. Hãy kiểm tra nhân viên và trạng thái."; return; }
+        conversationForm = new();
+        statusMessage = "Đã tạo yêu cầu hỗ trợ.";
+        await LoadAsync();
+    }
+
+    private async Task SaveConversationAsync(ConversationDto item)
+    {
+        using var client = CreateAdminClient();
+        using var response = await client.PutAsJsonAsync($"api/admin/conversations/{item.Id}", new { item.CustomerName, item.CustomerEmail, item.CustomerPhone, item.AssignedStaffId, item.Status });
+        if (!response.IsSuccessStatusCode) { statusMessage = "Không cập nhật được yêu cầu. Hãy chọn nhân viên đang hoạt động."; return; }
+        statusMessage = "Đã cập nhật phân công và trạng thái yêu cầu.";
+        await LoadAsync();
     }
 
     private async Task SaveSettingsAsync()
@@ -274,13 +297,14 @@ else
     private string StaffName(Guid? id) => staff.FirstOrDefault(item => item.Id == id)?.FullName ?? "Chưa phân công";
     private static string InitialsFor(string name) => string.Join("", name.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(part => char.ToUpperInvariant(part[0])));
 
-    private sealed class AdminSummaryDto { public int CustomerCount { get; set; } public int StaffCount { get; set; } public int ActiveStaffCount { get; set; } public int OpenConversationCount { get; set; } public int MessageCount { get; set; } }
+    private sealed class AdminSummaryDto { public int CustomerCount { get; set; } public int StaffCount { get; set; } public int ActiveStaffCount { get; set; } public int ConversationCount { get; set; } public int OpenConversationCount { get; set; } public int MessageCount { get; set; } }
     private sealed class CustomerDto { public Guid Id { get; set; } public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Phone { get; set; } = ""; public DateTimeOffset CreatedAt { get; set; } public bool IsActive { get; set; } }
-    private sealed class StaffDto { public Guid Id { get; set; } public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Role { get; set; } = ""; public string Status { get; set; } = ""; }
-    private sealed class ConversationDto { public Guid Id { get; set; } public string CustomerName { get; set; } = ""; public Guid? AssignedStaffId { get; set; } public string Status { get; set; } = ""; public DateTimeOffset UpdatedAt { get; set; } }
-    private sealed class MessageDto { public Guid Id { get; set; } public Guid ConversationId { get; set; } public string Sender { get; set; } = ""; public string Text { get; set; } = ""; public DateTimeOffset SentAt { get; set; } }
+    private sealed class StaffDto { public Guid Id { get; set; } public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Phone { get; set; } = ""; public string Role { get; set; } = ""; public string Status { get; set; } = ""; }
+    private sealed class ConversationDto { public Guid Id { get; set; } public string CustomerName { get; set; } = ""; public string CustomerEmail { get; set; } = ""; public string CustomerPhone { get; set; } = ""; public Guid? AssignedStaffId { get; set; } public string Status { get; set; } = ""; public DateTimeOffset UpdatedAt { get; set; } }
+    private sealed class MessageDto { public Guid Id { get; set; } public Guid ConversationId { get; set; } public string Sender { get; set; } = ""; public string Text { get; set; } = ""; public DateTimeOffset SentAt { get; set; } public string? AttachmentName { get; set; } }
     private sealed class PerformanceDto { public Guid StaffId { get; set; } public string FullName { get; set; } = ""; public string Role { get; set; } = ""; public int ConversationCount { get; set; } public int MessageCount { get; set; } public string Status { get; set; } = ""; }
     private sealed class SettingsDto { public string SystemName { get; set; } = ""; public string SupportEmail { get; set; } = ""; public bool AutoReplyEnabled { get; set; } public string WelcomeMessage { get; set; } = ""; }
     private sealed class CustomerForm { public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Phone { get; set; } = ""; public bool IsActive { get; set; } = true; }
-    private sealed class StaffForm { public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Role { get; set; } = "Nhân viên hỗ trợ"; public string Status { get; set; } = "Đang hoạt động"; }
+    private sealed class StaffForm { public string FullName { get; set; } = ""; public string Email { get; set; } = ""; public string Phone { get; set; } = ""; public string Role { get; set; } = "Nhân viên hỗ trợ"; public string Status { get; set; } = "Đang hoạt động"; public string Password { get; set; } = ""; }
+    private sealed class ConversationForm { public string CustomerName { get; set; } = ""; public string CustomerEmail { get; set; } = ""; public string CustomerPhone { get; set; } = ""; public Guid? AssignedStaffId { get; set; } public string Status { get; set; } = "Đang chờ"; }
 }

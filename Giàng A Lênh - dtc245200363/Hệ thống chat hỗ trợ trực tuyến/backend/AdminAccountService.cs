@@ -30,6 +30,26 @@ public sealed class AdminAccountService
         return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash) ? account : null;
     }
 
+    public static (string Salt, string Hash) HashPassword(string password)
+    {
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, 32);
+        return (Convert.ToBase64String(salt), Convert.ToBase64String(hash));
+    }
+
+    public static bool VerifyPassword(string password, string? encodedSalt, string? encodedHash)
+    {
+        if (string.IsNullOrWhiteSpace(encodedSalt) || string.IsNullOrWhiteSpace(encodedHash)) return false;
+        try
+        {
+            var salt = Convert.FromBase64String(encodedSalt);
+            var expectedHash = Convert.FromBase64String(encodedHash);
+            var actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, expectedHash.Length);
+            return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+        }
+        catch (FormatException) { return false; }
+    }
+
     public static async Task SeedInitialAdminAsync(ChatSupportDbContext db, string contentRoot)
     {
         if (await db.AdminUsers.AnyAsync()) return;

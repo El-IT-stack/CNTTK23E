@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5000
+
+### 1. Service information
+GET {{baseUrl}}/
+
+### 2. Student list (compact GraphQL response)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 3. Teacher dashboard, including maxPoints
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount maxPoints } }"}
+
+### 4. Unknown field -> 400 with errors
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id score } }"}
+
+### 5. Empty query -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 6. Case-sensitive field name -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { Title } }"}
+
+### 7. Nested submissions + filter argument
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments(isOpen: true) { title submissions { studentCode status } } }"}
+
+### 8. Variable argument
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query ($open: Boolean!) { assignments(isOpen: $open) { id title } }","variables":{"open":true}}
+
+### 9. Aliases and two root fields in one round trip
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { open: assignments(isOpen: true) { id title } closed: assignments(isOpen: false) { id title } }"}
+
+### 10. REST response for the byte comparison
+GET {{baseUrl}}/api/assignments
+
+### 11. Missing Content-Type -> 415
+POST {{baseUrl}}/graphql
+
+{"query":"query { assignments { id } }"}
+
+### 12. GET is not mapped to /graphql -> 405
+GET {{baseUrl}}/graphql?query=%7Bassignments%7Bid%7D%7D
+
+### 13. Wrong JSON key -> query is null, returns 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"query { assignments { id } }"}

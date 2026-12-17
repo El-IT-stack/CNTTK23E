@@ -2,6 +2,11 @@
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Forms
 @using System.ComponentModel.DataAnnotations
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject IHttpClientFactory HttpClientFactory
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
 <PageTitle>Đăng ký | Hệ thống chat hỗ trợ trực tuyến</PageTitle>
 
 <main class="page">
@@ -66,7 +71,7 @@
             <button class="submit" type="submit">Tạo tài khoản</button>
             <div class="notice register-notice">
                 <div class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5 19 6v5.3c0 4.2-2.8 7.6-7 9.2-4.2-1.6-7-5-7-9.2V6l7-2.5Z"/><path d="m9 12 2 2 4-4"/></svg></div>
-                <div><strong>Thông tin của bạn được bảo vệ</strong><span>Tài khoản này dành cho khách hàng sử dụng dịch vụ hỗ trợ.</span></div>
+                <div><strong>Tài khoản khách hàng</strong><span>Thông tin đăng ký được lưu để Admin quản lý và hỗ trợ bạn.</span></div>
             </div>
             @if (!string.IsNullOrWhiteSpace(statusMessage))
             {
@@ -84,10 +89,48 @@
 
     private void TogglePassword() => showPassword = !showPassword;
 
-    private void SubmitRegistration()
+    private async Task SubmitRegistration()
     {
-        statusMessage = "Thông tin hợp lệ. Chức năng tạo tài khoản cần được kết nối với API đăng ký.";
+        statusMessage = null;
+        try
+        {
+            var client = HttpClientFactory.CreateClient("ChatSupportBackend");
+            using var response = await client.PostAsJsonAsync("api/auth/register", new
+            {
+                fullName = form.FullName,
+                email = form.Email,
+                phone = form.Phone,
+                password = form.Password
+            });
+            RegistrationResponse? result = null;
+            try
+            {
+                result = await response.Content.ReadFromJsonAsync<RegistrationResponse>();
+            }
+            catch (JsonException)
+            {
+                // Older backend builds may return an empty or non-JSON 404 page.
+            }
+
+            if (response.IsSuccessStatusCode && result is not null && !string.IsNullOrWhiteSpace(result.AccessToken))
+            {
+                await JS.InvokeVoidAsync("sessionStorage.setItem", "chat-customer-token", result.AccessToken);
+                Navigation.NavigateTo("/khach-hang");
+                return;
+            }
+            statusMessage = result?.Message ?? (response.StatusCode == System.Net.HttpStatusCode.NotFound
+                ? "Backend chưa được cập nhật API đăng ký. Hãy khởi động lại backend rồi thử lại."
+                : response.IsSuccessStatusCode
+                    ? "Tạo tài khoản thành công."
+                    : "Không tạo được tài khoản. Vui lòng kiểm tra thông tin và thử lại.");
+        }
+        catch (HttpRequestException)
+        {
+            statusMessage = "Chưa kết nối được máy chủ. Hãy khởi động backend rồi thử lại.";
+        }
     }
+
+    private sealed record RegistrationResponse(string Message, Guid CustomerId, string DisplayName, string Email, string Role, string AccessToken);
 
     private sealed class RegistrationForm
     {

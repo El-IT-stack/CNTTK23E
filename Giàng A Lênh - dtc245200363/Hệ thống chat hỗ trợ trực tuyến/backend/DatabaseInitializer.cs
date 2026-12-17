@@ -19,6 +19,19 @@ public static class DatabaseInitializer
         foreach (var statement in schema)
             await db.Database.ExecuteSqlRawAsync(statement);
 
+        // Keep existing customer rows (created by Admin) valid while enabling registered accounts.
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_salt text NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE staff ADD COLUMN IF NOT EXISTS password_salt text NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE staff ADD COLUMN IF NOT EXISTS password_hash text NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE staff ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT ''");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_path text NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_name text NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE conversations ADD COLUMN IF NOT EXISTS customer_email text NOT NULL DEFAULT ''");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE conversations ADD COLUMN IF NOT EXISTS customer_phone text NOT NULL DEFAULT ''");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE conversations ADD COLUMN IF NOT EXISTS rating integer NULL");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE conversations ADD COLUMN IF NOT EXISTS rating_comment text NULL");
+
         await AdminAccountService.SeedInitialAdminAsync(db, contentRoot);
         if (!await db.SystemSettings.AnyAsync())
         {

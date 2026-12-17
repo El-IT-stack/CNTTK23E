@@ -12,10 +12,12 @@ builder.Services.AddDataProtection()
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddHttpClient("ChatSupportBackend", client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["Backend:BaseUrl"] ?? "http://localhost:5131/");
-});
+var backendBaseAddress = new Uri(builder.Configuration["Backend:BaseUrl"] ?? "http://127.0.0.1:5131/");
+builder.Services.AddHttpClient("ChatSupportBackend", client => client.BaseAddress = backendBaseAddress)
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        UseProxy = !backendBaseAddress.IsLoopback
+    });
 builder.Services.AddScoped<AdminSessionState>();
 
 var app = builder.Build();

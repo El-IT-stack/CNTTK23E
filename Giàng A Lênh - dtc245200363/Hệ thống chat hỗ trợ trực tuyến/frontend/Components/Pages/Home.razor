@@ -26,12 +26,12 @@
         <EditForm Model="form" OnValidSubmit="SubmitLogin" class="login">
             <DataAnnotationsValidator />
             <h2>Chào mừng trở lại</h2>
-            <p class="subtitle">Đăng nhập để tiếp nhận hoặc theo dõi hội thoại hỗ trợ</p>
+            <p class="subtitle">Đăng nhập để quản lý hệ thống hoặc theo dõi yêu cầu hỗ trợ</p>
             <div class="field">
-                <label for="username">Tên đăng nhập</label>
+                <label for="username">Tên đăng nhập hoặc email</label>
                 <div class="input-wrap">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-                    <InputText id="username" @bind-Value="form.Username" autocomplete="username" placeholder="Nhập tên đăng nhập" />
+                    <InputText id="username" @bind-Value="form.Username" autocomplete="username" placeholder="Email hoặc tên Admin" />
                 </div>
                 <ValidationMessage For="@(() => form.Username)" />
             </div>
@@ -46,14 +46,15 @@
             </div>
             <div class="options">
                 <label class="remember"><InputCheckbox @bind-Value="form.RememberMe" /> Ghi nhớ đăng nhập</label>
-                <a href="mailto:hotro@congty.vn?subject=Kh%C3%B4i%20ph%E1%BB%A5c%20m%E1%BA%ADt%20kh%E1%BA%A9u">Quên mật khẩu?</a>
+                <a href="/quen-mat-khau">Quên mật khẩu?</a>
             </div>
             <button class="submit" type="submit">Đăng nhập</button>
             <div class="notice">
                 <div class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8m-8 3h5"/></svg></div>
-                <div><strong>Tài khoản quản trị viên</strong><span>Dùng tài khoản Admin để quản lý hệ thống chat hỗ trợ trực tuyến.</span></div>
+                <div><strong>Tài khoản Admin hoặc khách hàng</strong><span>Khách hàng đăng nhập bằng email đã đăng ký để theo dõi hỗ trợ.</span></div>
             </div>
             <p class="help">Chưa có tài khoản? <a href="/dang-ky">Đăng ký ngay</a></p>
+            <p class="help">Cần hỗ trợ? <a href="/khach-hang">Khu vực khách hàng</a> · <a href="/nhan-vien">Đăng nhập nhân viên</a></p>
             @if (!string.IsNullOrWhiteSpace(statusMessage))
             {
                 <p class="status" role="status">@statusMessage</p>
@@ -100,7 +101,7 @@
             }
             else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
-                statusMessage = "Tên đăng nhập hoặc mật khẩu không chính xác.";
+                await SubmitCustomerLoginAsync(client);
             }
             else
             {
@@ -113,7 +114,28 @@
         }
     }
 
+    private async Task SubmitCustomerLoginAsync(HttpClient client)
+    {
+        using var response = await client.PostAsJsonAsync("api/customer/auth/login", new { email = form.Username, password = form.Password });
+        if (!response.IsSuccessStatusCode)
+        {
+            statusMessage = response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Email hoặc mật khẩu không chính xác, hoặc tài khoản đang bị khóa."
+                : "Không thể đăng nhập lúc này. Vui lòng thử lại.";
+            return;
+        }
+        var result = await response.Content.ReadFromJsonAsync<CustomerLoginResponse>();
+        if (result is null || string.IsNullOrWhiteSpace(result.AccessToken))
+        {
+            statusMessage = "Không đọc được phiên đăng nhập khách hàng.";
+            return;
+        }
+        await JS.InvokeVoidAsync("sessionStorage.setItem", "chat-customer-token", result.AccessToken);
+        Navigation.NavigateTo("/khach-hang");
+    }
+
     private sealed record LoginResponse(string Message, string DisplayName, string Username, string Role, string AccessToken);
+    private sealed record CustomerLoginResponse(string Message, Guid CustomerId, string DisplayName, string Email, string Role, string AccessToken);
 
     private sealed class LoginForm
     {

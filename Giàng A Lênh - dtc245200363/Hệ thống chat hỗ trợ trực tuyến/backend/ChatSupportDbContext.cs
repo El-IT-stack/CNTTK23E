@@ -35,6 +35,8 @@ public sealed class ChatSupportDbContext(DbContextOptions<ChatSupportDbContext> 
             entity.Property(customer => customer.Phone).HasColumnName("phone");
             entity.Property(customer => customer.CreatedAt).HasColumnName("created_at");
             entity.Property(customer => customer.IsActive).HasColumnName("is_active");
+            entity.Property(customer => customer.PasswordSalt).HasColumnName("password_salt");
+            entity.Property(customer => customer.PasswordHash).HasColumnName("password_hash");
             entity.HasIndex(customer => customer.Email).IsUnique();
         });
         modelBuilder.Entity<StaffMember>(entity =>
@@ -44,8 +46,11 @@ public sealed class ChatSupportDbContext(DbContextOptions<ChatSupportDbContext> 
             entity.Property(staff => staff.Id).HasColumnName("id");
             entity.Property(staff => staff.FullName).HasColumnName("full_name");
             entity.Property(staff => staff.Email).HasColumnName("email");
+            entity.Property(staff => staff.Phone).HasColumnName("phone");
             entity.Property(staff => staff.Role).HasColumnName("role");
             entity.Property(staff => staff.Status).HasColumnName("status");
+            entity.Property(staff => staff.PasswordSalt).HasColumnName("password_salt");
+            entity.Property(staff => staff.PasswordHash).HasColumnName("password_hash");
             entity.HasIndex(staff => staff.Email).IsUnique();
         });
         modelBuilder.Entity<Conversation>(entity =>
@@ -54,9 +59,13 @@ public sealed class ChatSupportDbContext(DbContextOptions<ChatSupportDbContext> 
             entity.HasKey(item => item.Id);
             entity.Property(item => item.Id).HasColumnName("id");
             entity.Property(item => item.CustomerName).HasColumnName("customer_name");
+            entity.Property(item => item.CustomerEmail).HasColumnName("customer_email");
+            entity.Property(item => item.CustomerPhone).HasColumnName("customer_phone");
             entity.Property(item => item.AssignedStaffId).HasColumnName("assigned_staff_id");
             entity.Property(item => item.Status).HasColumnName("status");
             entity.Property(item => item.UpdatedAt).HasColumnName("updated_at");
+            entity.Property(item => item.Rating).HasColumnName("rating");
+            entity.Property(item => item.RatingComment).HasColumnName("rating_comment");
         });
         modelBuilder.Entity<ChatMessage>(entity =>
         {
@@ -68,6 +77,8 @@ public sealed class ChatSupportDbContext(DbContextOptions<ChatSupportDbContext> 
             entity.Property(item => item.SenderId).HasColumnName("sender_id");
             entity.Property(item => item.Text).HasColumnName("text");
             entity.Property(item => item.SentAt).HasColumnName("sent_at");
+            entity.Property(item => item.AttachmentPath).HasColumnName("attachment_path");
+            entity.Property(item => item.AttachmentName).HasColumnName("attachment_name");
         });
         modelBuilder.Entity<SystemSettings>(entity =>
         {
@@ -101,6 +112,8 @@ public sealed class Customer
     public string Phone { get; set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; set; }
     public bool IsActive { get; set; } = true;
+    public string? PasswordSalt { get; set; }
+    public string? PasswordHash { get; set; }
 }
 
 public sealed class StaffMember
@@ -108,17 +121,24 @@ public sealed class StaffMember
     public Guid Id { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
     public string Role { get; set; } = "Nhân viên hỗ trợ";
     public string Status { get; set; } = "Đang hoạt động";
+    public string? PasswordSalt { get; set; }
+    public string? PasswordHash { get; set; }
 }
 
 public sealed class Conversation
 {
     public Guid Id { get; set; }
     public string CustomerName { get; set; } = string.Empty;
+    public string CustomerEmail { get; set; } = string.Empty;
+    public string CustomerPhone { get; set; } = string.Empty;
     public Guid? AssignedStaffId { get; set; }
     public string Status { get; set; } = "Đang xử lý";
     public DateTimeOffset UpdatedAt { get; set; }
+    public int? Rating { get; set; }
+    public string? RatingComment { get; set; }
 }
 
 public sealed class ChatMessage
@@ -129,6 +149,8 @@ public sealed class ChatMessage
     public Guid? SenderId { get; set; }
     public string Text { get; set; } = string.Empty;
     public DateTimeOffset SentAt { get; set; }
+    public string? AttachmentPath { get; set; }
+    public string? AttachmentName { get; set; }
 }
 
 public sealed class SystemSettings
@@ -142,6 +164,6 @@ public sealed class SystemSettings
 
 public sealed record StaffPerformance(Guid StaffId, string FullName, string Role, int ConversationCount, int MessageCount, string Status);
 
-public sealed record AdminSummary(int CustomerCount, int StaffCount, int ActiveStaffCount, int OpenConversationCount, int MessageCount);
+public sealed record AdminSummary(int CustomerCount, int StaffCount, int ActiveStaffCount, int ConversationCount, int OpenConversationCount, int MessageCount);
 public sealed record CustomerInput(string FullName, string Email, string? Phone, bool IsActive = true);
-public sealed record StaffInput(string FullName, string Email, string Role, string Status = "Đang hoạt động");
+public sealed record StaffInput(string FullName, string Email, string Role, string Status = "Đang hoạt động", string? Password = null, string Phone = "");
