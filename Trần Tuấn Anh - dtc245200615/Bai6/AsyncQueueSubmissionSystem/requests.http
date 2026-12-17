@@ -1,0 +1,14 @@
+@baseUrl = http://localhost:5000
+
+### Nop bai: API tra 202 sau khi dua viec vao RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "Bai lam mau de worker cham o nen."
+}
+
+### Xem trang thai do API dang luu
+GET {{baseUrl}}/api/submissions/1001
