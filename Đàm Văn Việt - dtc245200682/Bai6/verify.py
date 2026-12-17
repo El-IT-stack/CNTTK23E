@@ -7,9 +7,10 @@ import base64, json, os, re, subprocess, time, urllib.request, urllib.error
 
 ROOT=Path(__file__).resolve().parent
 E=ROOT/'evidence'; E.mkdir(exist_ok=True)
+CHECK_FILE=E/'checks.json'
 processes=[]; checks=[]
 def http(path, data=None, method=None, management=False, raw=False):
- url=('http://localhost:15672' if management else 'http://localhost:5000')+path
+ url=('http://127.0.0.1:15672' if management else 'http://127.0.0.1:5000')+path
  headers={}
  if management: headers['Authorization']='Basic '+base64.b64encode(b'guest:guest').decode()
  if data is not None:
@@ -26,7 +27,7 @@ def http(path, data=None, method=None, management=False, raw=False):
  return {'status':status,'body':content,'location':location,'elapsedMs':round((time.perf_counter()-start)*1000,2)}
 def check(name,condition,details=None):
  checks.append({'name':name,'passed':bool(condition),'details':details})
- (E/'checks.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
+ CHECK_FILE.write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
  print(('PASS ' if condition else 'FAIL ')+name,flush=True)
  assert condition,name
 def wait(fn,timeout=60):
@@ -76,7 +77,7 @@ def screenshot(label):
   page.locator('input[type="submit"]').click()
   page.wait_for_url('**/#/')
   page.goto('http://localhost:15672/#/queues')
-  page.get_by_role('link',name='edusubmit.grading.jobs',exact=True).wait_for()
+  page.get_by_role('link',name='demo.task.queue' if label=='task-ready5' else 'edusubmit.grading.jobs',exact=True).wait_for()
   page.wait_for_timeout(1500)
   page.screenshot(path=str(E/(label+'.png')),full_page=True)
   browser.close()
@@ -128,7 +129,7 @@ try:
  wait(lambda:empty(JOBS))
  for p,_ in workers:stop(p)
  wait(lambda:queue(JOBS).get('consumers')==0)
- doomed,dl=start('AsyncQueueSubmissionSystem','Grading.Worker','grading-before-kill',{'WORKER_NAME':'Victim','GRADING_DELAY_SECONDS':'30'})
+ doomed,dl=start('AsyncQueueSubmissionSystem','Grading.Worker','grading-before-kill',{'WORKER_NAME':'Victim','GRADING_DELAY_SECONDS':'300'})
  wait(lambda:'Listening' in read(dl))
  victim=posted()['body']['submissionId']
  wait(lambda:queue(JOBS).get('messages_unacknowledged')==1)
