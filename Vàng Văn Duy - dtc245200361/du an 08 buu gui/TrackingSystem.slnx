@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Tracking.Api/Tracking.Api.csproj" />
+  <Project Path="src/Notification.Service/Notification.Service.csproj" />
+  <Project Path="src/Customer.Client/Customer.Client.csproj" />
+</Solution>
