@@ -123,7 +123,7 @@ Content-Type: application/json
 {
   "assignmentId": 11,
   "studentId": "SCORE06",
-  "answerText": "Do dai cua cau nay nam trong nguong diem sau."
+  "answerText": "Muoi hai ky tu"
 }
 
 ### 15. Nguong diem 8 - worker cham 8
