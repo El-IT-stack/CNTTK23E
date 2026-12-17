@@ -1,0 +1,81 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-edusubmit}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-edusubmit-local-only}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Submission.Api/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__UserName: ${RABBITMQ_USER:-edusubmit}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-edusubmit-local-only}
+    ports:
+      - "127.0.0.1:5000:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grading-worker:
+    build:
+      context: .
+      dockerfile: src/Grading.Worker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-edusubmit}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-edusubmit-local-only}
+      GRADING_DELAY_SECONDS: "2"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  task-processor:
+    build:
+      context: .
+      dockerfile: src/TaskProcessor/Dockerfile
+    environment:
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__UserName: ${RABBITMQ_USER:-edusubmit}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-edusubmit-local-only}
+      Worker__Name: W1
+      Worker__DelaySeconds: "2"
+      Worker__PrefetchCount: "1"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  message-sender:
+    build:
+      context: .
+      dockerfile: src/MessageSender/Dockerfile
+    environment:
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__UserName: ${RABBITMQ_USER:-edusubmit}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-edusubmit-local-only}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    profiles:
+      - demo
+
+volumes:
+  rabbitmq_data:
