@@ -1,0 +1,45 @@
+@submissionApi = http://localhost:5000
+
+### 1. API bien dang chay
+GET {{submissionApi}}/
+
+### 2. Nop bai hop le - du kien score 8
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan - du kien score 3
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Thieu answerText - code xu ly nhu chuoi rong, du kien score 3
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 5. JSON hong - du kien 400
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"
+
+### 6. Sai phuong thuc - du kien 405
+GET {{submissionApi}}/api/submissions
+
+### 7. Ca 503: dung Grading.GrpcService truoc khi gui request
+# POST lai ca 2 sau khi cua so :5101 da dung.
