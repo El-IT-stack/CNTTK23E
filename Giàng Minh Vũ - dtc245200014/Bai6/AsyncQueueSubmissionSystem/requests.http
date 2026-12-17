@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:5000
+
+### 1. API health
+GET {{baseUrl}}/
+
+### 2. Submit a regular answer (BT1 priority defaults to 1)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 101,
+  "studentId": "student-001",
+  "answerText": "This is a valid answer with enough explanation for asynchronous grading."
+}
+
+### 3. Replace 1 with the submissionId returned above
+GET {{baseUrl}}/api/submissions/1
+
+### 4. Unknown submission
+GET {{baseUrl}}/api/submissions/9999
+
+### 5. Missing answerText (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-001"}
+
+### 6. Whitespace answerText (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-001","answerText":"   "}
+
+### 7. Malformed JSON (400, no job published)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 8. BT1 urgent priority 3 (worker uses 1 second and logs priority)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-003","answerText":"Priority three answer for the urgent grading demonstration.","priority":3}
+
+### 9. BT1 invalid priority 9 (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-009","answerText":"This answer must not be queued.","priority":9}
+
+### 10. BT2: send ten valid jobs with three workers running
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-01","answerText":"Answer for BT2 submission one, long enough to receive a normal grade."}
+
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam mau co noi dung du dai de kiem tra xu ly cham bai."
+}
+### Copy the previous request and change studentId to bt2-02 through bt2-10.
+### When RabbitMQ is unavailable, a valid POST must return 500 instead of a false 202.
