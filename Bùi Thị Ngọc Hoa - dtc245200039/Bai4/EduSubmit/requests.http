@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiem tra thong tin dich vu (GET / -> 200 OK)
+GET {{baseUrl}}/
+
+### Ca 2: Lay danh sach qua REST de doi chieu (GET /api/assignments -> 200 OK)
+GET {{baseUrl}}/api/assignments
+
+### Ca 3: Truy van GraphQL hop le 1 - Danh sach gon cho sinh vien (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: Truy van GraphQL hop le 2 - Bang dieu khien giang vien kem submissionCount (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Ca 5: BT1 - Truy van GraphQL hop le 3 - Kem truong maxPoints (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Ca 6: Truy van truong la khong ho tro 'score' (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Ca 7: Truy van rong (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 8: Pha thu 1 - Sai hoa thuong 'Title' (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Ca 9: Pha thu 2 - Truy van long chua ho tro o ban co ban (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Ca 10: Pha thu 3 - Truy van co argument chua ho tro o ban co ban (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Ca 11: Pha thu 4 - Truong bi lap lai 'id id title' (200 OK, id chi xuat hien 1 lan nho Distinct)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Ca 12: Pha thu 5 - Co khoi la truoc assignments (200 OK, Regex bo qua banana)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Ca 13: Pha thu 6 - Thieu header Content-Type (415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{ "query": "{ assignments { id title } }" }
+
+### Ca 14: Pha thu 7 - Goi sai phuong thuc GET /graphql (405 Method Not Allowed)
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### Ca 15: Pha thu 8 - Sai ten khoa JSON 'q' thay vi 'query' (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id title } }"
+}
