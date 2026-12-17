@@ -1,0 +1,7 @@
+services:
+  rabbit:
+    image: rabbitmq:4.1-management-alpine
+    container_name: bai6-luc
+    ports:
+      - "127.0.0.1:25673:5672"
+      - "127.0.0.1:25674:15672"
