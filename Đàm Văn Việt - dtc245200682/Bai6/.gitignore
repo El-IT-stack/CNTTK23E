@@ -2,6 +2,7 @@
 **/obj/
 .vs/
 .docker/
+.submission/
 __pycache__/
 de-bai.txt
 *.pdf
