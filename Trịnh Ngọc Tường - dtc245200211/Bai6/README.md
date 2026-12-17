@@ -1,5 +1,98 @@
 # Bài 6 – RabbitMQ và Worker Service
 
+Báo cáo thực hành đối chiếu trang 65 của [PDF Bài 6](../Bai6_Hang-doi-RabbitMQ-Worker_Bai-giang.pdf).
+
+## Phần 2 – TaskQueueDemo
+
+Từ thư mục Bai6/TaskQueueDemo, build và chạy bên gửi.
+
+```powershell
+dotnet build TaskQueueDemo.slnx
+dotnet run --project src/MessageSender -- 5
+```
+
+Mở Terminal khác trong cùng thư mục, chạy bên nhận.
+
+```powershell
+dotnet run --project src/TaskProcessor
+```
+
+MessageSender gửi công việc vào demo.task.queue. TaskProcessor xử lý xong mới ACK.
+Khi chưa có consumer, công việc nằm chờ trong Ready.
+
+![Gửi và nhận đủ 5 công việc](images/01-taskqueue-gui-nhan.png)
+
+Ảnh cho thấy TASK-0001 đến TASK-0005 được gửi và xử lý thành công.
+Luyện tập ưu tiên bằng dotnet run --project src/MessageSender -- 3 gap 3.
+
+## Phần 3 – EduSubmit và BT1
+
+API nhận bài, đưa vào edusubmit.grading.jobs rồi trả 202. Grading.Worker chấm trong 2 giây.
+
+![Nộp bài trả HTTP 202 cùng statusUrl](images/03-api-202.png)
+
+![Hàng đợi có 4 bài chờ, Unacked bằng 0](images/02-rabbitmq-ready-4.png)
+
+Ảnh Ready bằng 4 được chụp trước khi bật Worker, thể hiện API vẫn tiếp nhận khi dịch vụ chấm chưa chạy.
+
+![Worker đã chấm bài và hàng đợi về 0](images/04-worker-cham-xong.png)
+
+BT1 thêm Priority ở cuối SubmitAssignmentRequest và GradingJobMessage, mặc định bằng 1.
+API chỉ nhận mức 1–3, Worker in Priority trong log.
+Priority của BT1 dùng để truyền dữ liệu và hiển thị, chưa cấu hình thứ tự ưu tiên của RabbitMQ.
+
+![Priority 3 được chấp nhận bằng HTTP 202](images/05-priority-3-202.png)
+
+![Priority 9 bị từ chối bằng HTTP 400](images/06-priority-9-400.png)
+
+## Kiểm thử HTTP theo yêu cầu
+
+Mở [requests.http](AsyncQueueSubmissionSystem/requests.http) bằng REST Client, chọn Send Request.
+Lấy submissionId từ POST để thay vào GET trạng thái vì mã thay đổi theo các lần nộp và khởi động API.
+
+| Ca | Kết quả mong đợi | Minh chứng hiện có |
+|---|---|---|
+| GET / | 200 | evidence/validation.json |
+| POST hợp lệ | 202 và statusUrl | images/03-api-202.png |
+| GET trạng thái bài vừa nộp | 200, Processing | Ca số 3, thay mã trước khi gửi |
+| GET mã không tồn tại | 404 | evidence/validation.json |
+| Thiếu answerText | 400 | evidence/validation.json |
+| JSON hỏng | 400 | Ca số 6, chưa có log riêng |
+| Priority 3 | 202 | images/05-priority-3-202.png |
+| Priority 9 | 400 | images/06-priority-9-400.png |
+| Tắt RabbitMQ rồi POST | Dự kiến 500 ở bản hiện tại | Ca số 9, chưa chạy trên broker dùng chung |
+
+Ca tắt RabbitMQ có ghi chú trong requests.http. Chưa chạy vì broker đang phục vụ ứng dụng khác.
+API chưa chuyển lỗi kết nối thành 503 nên publish thất bại dự kiến trả 500.
+
+## Sơ đồ luồng 5 bước
+
+```mermaid
+flowchart LR
+    A["1. Sinh viên POST bài"] --> B["2. API kiểm tra và lưu Processing"]
+    B --> C["3. Gửi vào RabbitMQ"]
+    C --> D["4. API trả 202 và statusUrl"]
+    C --> E["5. Worker chấm và ACK"]
+```
+
+Sau khi publish, phản hồi HTTP và Worker xử lý độc lập. Worker có thể bắt đầu chấm trước khi client nhận phản hồi.
+
+## Đối chiếu 5 tiêu chí chấm điểm
+
+| Tiêu chí | Điểm | Nội dung đối chiếu |
+|---|---|---|
+| Chạy được | 4 | Build 0 lỗi, TaskQueueDemo gửi/nhận, API 202, Worker chấm, BT1 Priority và 400 |
+| requests.http | 2 | 9 ca, có các ca bắt buộc và ghi chú broker tắt |
+| Giải thích | 2 | HTTP 202, sơ đồ 5 bước, Ready/Unacked, bảng BT2 và trả lời BT4 |
+| Phá thử | 1 | Bảng 4 cột, 4 tình huống, có thiếu answerText |
+| Git và PR | 1 | Hơn 8 commit theo bước, bin/obj được ignore, cần PR đúng tên |
+
+PDF dùng cổng 5000. Máy thực hành dùng 5001 vì 5000 đã được ứng dụng khác sử dụng.
+Build dùng đầu ra bin/Practice để tránh DLL bị khóa bởi API đang chạy.
+Ảnh 01–06 trong images là bản sao nguyên vẹn từ ảnh chụp giao diện trong anh.
+Ảnh bt2.png, bt3.png và bt4.png được kết xuất từ log và JSON thực nghiệm trong evidence.
+Hạn nộp theo thông báo của lớp. Phần dưới trình bày cách chạy, giải thích và kết quả BT2–BT4.
+
 Trịnh Ngọc Tường – DTC245200211 – CNTTK23E
 
 ## Chạy ứng dụng
