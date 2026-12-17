@@ -340,3 +340,16 @@ FINAL: Ready=0, Unacked=0; test workers stopped; API remains textbook one-way Pr
 ## Git và minh chứng còn bổ sung
 
 Code, tài liệu và requests.http được lưu trên nhánh riêng nop-bai6, chỉ trong Lê Hải Anh - dtc245200851/Bai6. Không theo dõi bin và obj. Ảnh chụp của người học cần bổ sung sau khi chạy các lệnh trên, tài liệu hiện ghi nhật ký chạy thật thay cho ảnh chưa có.
+
+
+## Ảnh minh chứng đã bổ sung
+
+### Build EduSubmit
+
+![Build EduSubmit thành công, 0 lỗi](anh/edusubmit-build.jpg)
+
+### Gửi 5 việc khi chưa có worker
+
+![TaskQueueDemo có Ready 5 và Unacked 0](anh/task1-ready5.jpg)
+
+Các ảnh chạy worker, ACK/NACK và BT1–BT4 sẽ bổ sung vào cùng PR. Nhật ký kiểm tra thực tế của các phần đó đã có ở trên.
