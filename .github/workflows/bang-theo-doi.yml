@@ -7,7 +7,7 @@
 name: Bang theo doi nop bai
 on:
   schedule:
-    - cron: "5 17 11 11 *"
+    - cron: "5 17 17 12 *"
   workflow_dispatch:
     inputs:
       chay_thu:
@@ -20,9 +20,9 @@ concurrency:
   group: bang-theo-doi
   cancel-in-progress: false
 env:
-  BAI: "2"
-  DUNG_HAN: "2026-11-11 12:00"
-  HAN_CHOT: "2026-11-11 23:59"
+  BAI: "6"
+  DUNG_HAN: "2026-12-17 11:25"
+  HAN_CHOT: "2026-12-17 11:25"
 jobs:
   # Job 1: CHẠY CODE CỦA SV -> quyền chỉ-đọc, không lưu token, không dùng secret.
   # Kết quả chỉ là 1 file JSON số điểm + ghi chú, chuyển sang job 2.
