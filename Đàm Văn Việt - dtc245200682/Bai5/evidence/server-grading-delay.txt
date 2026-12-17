@@ -1,0 +1,19 @@
+Started: 2026-12-09T09:45:34.619828+07:00
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5102
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai5\GrpcSubmissionSystem\src\Grading.GrpcService
+info: Grpc.AspNetCore.Server.ServerCallHandler[28]
+      Service method 'GradeSubmission' canceled.
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at Grading.GrpcService.Services.GradingService.GradeSubmission(GradeSubmissionRequest request, ServerCallContext context) in D:\ptudpt\bai5\GrpcSubmissionSystem\src\Grading.GrpcService\Services\GradingService.cs:line 15
+         at Grpc.Shared.Server.UnaryServerMethodInvoker`3.AwaitInvoker(Task`1 invokerTask, GrpcActivatorHandle`1 serviceHandle)
+         at Grpc.Shared.Server.UnaryServerMethodInvoker`3.AwaitInvoker(Task`1 invokerTask, GrpcActivatorHandle`1 serviceHandle)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.UnaryServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)

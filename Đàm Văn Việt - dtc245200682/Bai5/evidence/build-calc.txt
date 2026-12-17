@@ -1,0 +1,14 @@
+Time: 2026-12-09T09:45:09.237190+07:00
+Command: dotnet build CalcGrpc/CalcGrpc.slnx --nologo
+Exit: 0
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  CalcGrpcService -> D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcService\bin\Debug\net10.0\CalcGrpcService.dll
+  CalcGrpcClient -> D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcClient\bin\Debug\net10.0\CalcGrpcClient.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.19

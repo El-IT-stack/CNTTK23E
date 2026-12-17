@@ -1,0 +1,15 @@
+Time: 2026-12-09T09:45:11.202654+07:00
+Command: dotnet build GrpcSubmissionSystem/GrpcSubmissionSystem.slnx --nologo
+Exit: 0
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Submission.GrpcClient -> D:\ptudpt\bai5\GrpcSubmissionSystem\src\Submission.GrpcClient\bin\Debug\net10.0\Submission.GrpcClient.dll
+  Submission.GrpcApi -> D:\ptudpt\bai5\GrpcSubmissionSystem\src\Submission.GrpcApi\bin\Debug\net10.0\Submission.GrpcApi.dll
+  Grading.GrpcService -> D:\ptudpt\bai5\GrpcSubmissionSystem\src\Grading.GrpcService\bin\Debug\net10.0\Grading.GrpcService.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.65

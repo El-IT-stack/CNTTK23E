@@ -1,0 +1,85 @@
+@baseUrl = http://localhost:5000
+
+### R01 - API dang chay: 200, chuoi co Submission.GrpcApi
+GET {{baseUrl}}/
+
+### R02 - Nop hop le: 200, score=8, grader=Grading.GrpcService, submissionId tang dan
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### R03 - Cau ngan: 200, score=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### R04 - Thieu answerText: 400, code=INVALID_SUBMISSION (da sua loi 500 cua mau)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### R05 - JSON hong: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+### R06 - Tat Grading.GrpcService (Ctrl+C), GIU API chay, gui lai: 503, detail co Unavailable
+# Bat lai dich vu cham sau ca nay. Day la ca thu chu dong, khong phai POST thanh cong.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### R07 - Khong co Content-Type: 415
+POST {{baseUrl}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### R08 - Sai HTTP method: 405, Allow: POST
+GET {{baseUrl}}/api/submissions
+
+### R09 - answerText=null: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":null}
+
+### R10 - Cau tra loi chi co khoang trang: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"   "}
+
+### R11 - Thieu studentId: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"answerText":"ok"}
+
+### R12 - assignmentId khong duong: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":0,"studentId":"SV001","answerText":"ok"}
+
+### R13 - BT1 qua REST: 200, records co bai SV001 sau R02/R03; gradedAt UTC
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### R14 - Sinh vien chua nop: 200, records=[]
+GET {{baseUrl}}/api/submissions/history/CHUA-NOP-BAI
+
+### R15 - Dung nguong 12 ky tu: 200, score=6
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"123456789012"}
+
+### R16 - 80 ky tu: 200, score=10
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"12345678901234567890123456789012345678901234567890123456789012345678901234567890"}

@@ -1,0 +1,6 @@
+Time: 2026-12-09T09:45:26.527049+07:00
+Command: dotnet D:\ptudpt\bai5\GrpcSubmissionSystem\src\Submission.GrpcClient\bin\Debug\net10.0\Submission.GrpcClient.dll --expect-unavailable
+Exit: 0
+
+EduSubmit gRPC -> http://localhost:5101; REST -> http://localhost:5000
+PASS 1: Thu ket noi dich vu: Unavailable - Error connecting to subchannel.

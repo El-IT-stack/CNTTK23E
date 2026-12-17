@@ -1,0 +1,6 @@
+Time: 2026-12-09T09:45:40.774270+07:00
+Command: dotnet D:\ptudpt\bai5\GrpcSubmissionSystem\src\Submission.GrpcClient\bin\Debug\net10.0\Submission.GrpcClient.dll --expect-http1
+Exit: 0
+
+EduSubmit gRPC -> http://localhost:5101; REST -> http://localhost:5000
+PASS 1: Thu ket noi dich vu: Internal - Error starting gRPC call. HttpRequestException: The HTTP/2 server closed the connection. HTTP/2 error code 'HTTP_1_1_REQUIRED' (0xd). (HttpProtocolError) HttpProtocolException: The HTTP/2 server closed the connection. HTTP/2 error code 'HTTP_1_1_REQUIRED' (0xd). (HttpProtocolError)

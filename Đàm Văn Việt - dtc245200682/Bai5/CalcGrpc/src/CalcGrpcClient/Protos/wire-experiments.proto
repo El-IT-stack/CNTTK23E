@@ -1,0 +1,7 @@
+syntax = "proto3";
+option csharp_namespace = "CalcGrpc.WireExperiments";
+package calc.wireexperiments;
+
+// Deliberately incompatible with CalcRequest. Only used to demonstrate field numbers.
+message SwappedRequest { double a = 2; double b = 1; }
+message RenamedRequest { double so_thu_nhat = 1; double b = 2; }

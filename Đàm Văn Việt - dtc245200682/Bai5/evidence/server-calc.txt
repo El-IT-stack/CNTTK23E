@@ -1,0 +1,55 @@
+Started: 2026-12-09T09:45:11.203283+07:00
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5200
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcService
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Khong the chia cho 0.' raised.
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'So am khong co can bac hai.' raised.
+[Server] da gui dong 1
+[Server] da gui dong 2
+[Server] da gui dong 3
+[Server] da gui dong 4
+[Server] da gui dong 5
+[Server] da gui dong 6
+[Server] da gui dong 7
+[Server] da gui dong 8
+[Server] da gui dong 9
+[Server] da gui dong 10
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'So phai tu 1 den 9.' raised.
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'DelayMs khong duoc am.' raised.
+[Server] da gui dong 1
+[Server] da gui dong 2
+[Server] da gui dong 3
+[Server] da gui dong 4
+info: Grpc.AspNetCore.Server.ServerCallHandler[28]
+      Service method 'MultiplicationTable' canceled.
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at CalcGrpcService.Services.CalculatorService.MultiplicationTable(TableRequest request, IServerStreamWriter`1 responseStream, ServerCallContext context) in D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcService\Services\CalculatorService.cs:line 95
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerStreamingServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)
+info: Grpc.AspNetCore.Server.ServerCallHandler[28]
+      Service method 'Countdown' canceled.
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at CalcGrpcService.Services.CalculatorService.Countdown(CountdownRequest request, IServerStreamWriter`1 responseStream, ServerCallContext context) in D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcService\Services\CalculatorService.cs:line 61
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerStreamingServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)
+info: Grpc.AspNetCore.Server.ServerCallHandler[28]
+      Service method 'Countdown' canceled.
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at CalcGrpcService.Services.CalculatorService.Countdown(CountdownRequest request, IServerStreamWriter`1 responseStream, ServerCallContext context) in D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcService\Services\CalculatorService.cs:line 61
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.Shared.Server.ServerStreamingServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request, IServerStreamWriter`1 streamWriter)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerStreamingServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)
+         at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)

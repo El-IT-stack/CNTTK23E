@@ -1,0 +1,36 @@
+Time: 2026-12-09T09:45:17.916543+07:00
+Command: dotnet D:\ptudpt\bai5\GrpcSubmissionSystem\src\Submission.GrpcClient\bin\Debug\net10.0\Submission.GrpcClient.dll
+Exit: 0
+
+EduSubmit gRPC -> http://localhost:5101; REST -> http://localhost:5000
+(1) Goi gRPC truc tiep va kiem tra cac nguong sau Trim
+PASS 1: Bai 9001, do dai trim 2: 3 diem
+PASS 2: Bai 9002, do dai trim 11: 3 diem
+PASS 3: Bai 9003, do dai trim 12: 6 diem
+PASS 4: Bai 9004, do dai trim 39: 6 diem
+PASS 5: Bai 9005, do dai trim 40: 8 diem
+PASS 6: Bai 9006, do dai trim 79: 8 diem
+PASS 7: Bai 9007, do dai trim 80: 10 diem
+PASS 8: Bai 9008, do dai trim 2: 3 diem
+PASS 9: submission_id khong hop le: InvalidArgument - Can submission_id, assignment_id duong, student_id va answer_text khong rong.
+PASS 10: answer_text rong: InvalidArgument - Can submission_id, assignment_id duong, student_id va answer_text khong rong.
+PASS 11: Lich su thieu student_id: InvalidArgument - Thieu student_id.
+PASS 12: Sinh vien chua nop co lich su rong
+PASS 13: BT1: luu du bai, student_id, assignment_id va graded_at
+(2) Watch theo sinh vien, nop xen ke SV khac qua REST
+PASS 14: Server xac nhan da dang ky Watch
+[luong] bai 1001, WATCH-562744b9b79643ac9412cb510d816fc5, 6 diem, 2026-12-09T02:45:17.7238938+00:00
+PASS 15: REST -> gRPC: bai 1001 cua WATCH-562744b9b79643ac9412cb510d816fc5 duoc 6 diem
+PASS 16: REST -> gRPC: bai 1002 cua OTHER-6ae70252f51e43b49d673098b2831f77 duoc 8 diem
+[luong] bai 1003, WATCH-562744b9b79643ac9412cb510d816fc5, 10 diem, 2026-12-09T02:45:17.7592474+00:00
+PASS 17: REST -> gRPC: bai 1003 cua WATCH-562744b9b79643ac9412cb510d816fc5 duoc 10 diem
+PASS 18: BT2: chi nhan 2 bai dung sinh vien, dung thu tu
+PASS 19: BT1: lich su khop voi hai thong bao streaming
+PASS 20: REST doc lai lich su co 2 bai
+PASS 21: Watch thieu student_id: InvalidArgument - Thieu student_id.
+(3) Do JSON / Protobuf va BT3: 100 lan moi giao thuc
+PAYLOAD_JSON {"jsonRequest":134,"protobufRequest":74,"grpcRequestWithFrame":79,"jsonReply":127,"protobufReply":79,"grpcReplyWithFrame":84}
+Protobuf request hex: 08E90710011A0542454E4348223C675250432064756E6720686F7020646F6E67202E70726F746F2064652074616F20636C69656E7420737475622076612073657276657220737475622E
+BENCHMARK_JSON {"rest":{"calls":100,"sent":27200,"received":28600,"milliseconds":26.7615},"grpc":{"calls":100,"sent":34090,"received":11651,"milliseconds":47.2745}}
+PASS 22: BENCH khong lam day lich su
+EDU RESULT: 22 checks passed; benchmark 100 REST + 100 gRPC.
