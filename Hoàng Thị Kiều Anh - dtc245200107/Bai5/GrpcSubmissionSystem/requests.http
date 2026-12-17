@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:5000
+
+### 1. API đang chạy (200)
+GET {{baseUrl}}/
+
+### 2. Bài mẫu của slide 57 (200, 8 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 3. Câu trả lời ngắn (200, 3 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"ok"}
+
+### 4. Thiếu answerText (200, 3 điểm với chuỗi rỗng)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV003"}
+
+### 5. JSON sai cú pháp (400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":}
+
+### 6. Dừng Grading.GrpcService ở cổng 5101 rồi gửi (503)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 7. Thiếu Content-Type (415)
+POST {{baseUrl}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 8. Sai phương thức (405)
+GET {{baseUrl}}/api/submissions
+
+### 9. Câu trả lời 80 ký tự (200, 10 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"}
