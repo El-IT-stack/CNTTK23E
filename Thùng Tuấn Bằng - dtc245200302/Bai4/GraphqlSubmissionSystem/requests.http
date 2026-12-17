@@ -1,0 +1,36 @@
+
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { submissions { id studentName score } }"
+}
+
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { submission(id: 1) { id studentName assignmentTitle score status } }"
+}
+
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { submissions { id scoreDetail } }"
+}
+
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { submissions { id Title } }"
+}
+
+
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}

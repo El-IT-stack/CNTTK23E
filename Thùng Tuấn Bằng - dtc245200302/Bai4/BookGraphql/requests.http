@@ -1,0 +1,44 @@
+@host = http://localhost:5200
+
+### Ca 1: GET /
+GET {{host}}/
+
+### Ca 2: Truy van rut gon
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Ca 3: Truy van day du
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Ca 4: Truong la (price) -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { price } }"
+}
+
+### Ca 5: Truy van rong -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 6: Sai hoa/thuong (Title) -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
