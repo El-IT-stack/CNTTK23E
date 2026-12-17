@@ -1,0 +1,101 @@
+@host = http://localhost:5000
+
+### 1. Kiem tra API cong REST dang chay -> 200 OK
+GET {{host}}/
+
+### 2. Nop bai hop le (cau tra loi >= 40 ky tu) -> 200 OK (score = 8, grader = Grading.GrpcService)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai cau tra loi dai (>= 80 ky tu) -> 200 OK (score = 10)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers de giao tiep noi bo nhanh, gon, kieu du lieu chat che va ho tro streaming."
+}
+
+### 4. Nop bai cau tra loi ngan (< 12 ky tu) -> 200 OK (score = 3)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 5. Thieu answerText (da sua loi 500 ArgumentNullException) -> 400 Bad Request
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. Thieu studentId -> 400 Bad Request
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "",
+  "answerText": "Cau tra loi hop le"
+}
+
+### 7. JSON hong cu phap -> 400 Bad Request
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac"
+
+### 8. Thieu Content-Type application/json -> 415 Unsupported Media Type
+POST {{host}}/api/submissions
+Content-Type: text/plain
+
+{"assignmentId":1,"studentId":"SV001","answerText":"test"}
+
+### 9. Sai phuong thuc HTTP (GET thay vi POST) -> 405 Method Not Allowed
+GET {{host}}/api/submissions
+
+### 10. Truy van lich su cham bai qua REST (BT1) -> 200 OK
+GET {{host}}/api/submissions/history/SV001
+
+### 11. Diem cuoi REST cham bai truc tiep (BT3) -> 200 OK (grader = Submission.GrpcApi.Rest)
+POST {{host}}/api/grading
+Content-Type: application/json
+
+{
+  "submissionId": 1099,
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 12. [GHI CHU PHA THU] Tat Grading.GrpcService (cong 5101) roi chay ca nay -> 503 Service Unavailable
+# Cac buoc kiem thu:
+#   1) Tat tien trinh Grading.GrpcService o cong 5101 (Ctrl+C).
+#   2) Giu nguyen Submission.GrpcApi o cong 5000.
+#   3) Gui POST ben duoi -> nhan HTTP 503 ProblemDetails:
+#      title = "Dich vu cham bai khong phan hoi"
+#      detail = "gRPC Unavailable: Error connecting to subchannel. ..."
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Thu nghiem khi Grading.GrpcService da tat."
+}
