@@ -7,7 +7,7 @@ Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển
 
 **Hạn nộp (lớp CNTT K23E): đến 21h00 ngày 17/12/2026.** Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
 
-Bài nộp trước 11h25 ngày 17/12/2026 được tối đa 10 điểm. Bài nộp sau 11h25 (kể cả nộp lại) bị trừ 2 điểm, tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm.
+Bài nộp trước 21h00 ngày 17/12/2026 được tối đa 10 điểm. Bài nộp sau 21h00 (kể cả nộp lại) bị trừ 2 điểm, tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm.
 
 **Cách nộp**
 - Tạo Pull Request mới, tiêu đề: `Bai6 - MSSV - Họ tên`. Bài nộp lại: đóng PR cũ.
