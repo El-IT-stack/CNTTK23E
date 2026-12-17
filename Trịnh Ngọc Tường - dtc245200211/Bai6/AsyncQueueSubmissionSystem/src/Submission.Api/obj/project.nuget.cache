@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "yeMwel2TK+s=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\ADMIN\\CNTTK23E\\Trịnh Ngọc Tường - dtc245200211\\Bai6\\AsyncQueueSubmissionSystem\\src\\Submission.Api\\Submission.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ADMIN\\.nuget\\packages\\rabbitmq.client\\7.2.2\\rabbitmq.client.7.2.2.nupkg.sha512"
+  ],
+  "logs": []
+}
