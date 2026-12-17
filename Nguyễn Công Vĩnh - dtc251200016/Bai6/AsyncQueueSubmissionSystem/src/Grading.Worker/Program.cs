@@ -31,11 +31,11 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Nhan submission {job.SubmissionId}{(ea.Redelivered ? " (GIAO LAI)" : "")} -> dang cham...");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Nhan submission {job.SubmissionId} (priority={job.Priority}){(ea.Redelivered ? " (GIAO LAI)" : "")} -> dang cham...");
     await Task.Delay(TimeSpan.FromSeconds(2));
 
     var score = Grade(job.AnswerText);
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
 
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 };

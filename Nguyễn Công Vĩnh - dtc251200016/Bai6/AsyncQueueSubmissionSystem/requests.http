@@ -19,7 +19,7 @@ GET {{api}}/api/submissions/1001
 ### Ca 4: id khong ton tai -> 404
 GET {{api}}/api/submissions/9999
 
-### Ca 5: thieu answerText (CHUA BAM, de danh cho bang pha thu)
+### Ca 5: thieu answerText -> 400 (sau BT1; truoc BT1 la 202 va duoc 3 diem)
 POST {{api}}/api/submissions
 Content-Type: application/json
 
@@ -33,5 +33,27 @@ POST {{api}}/api/submissions
 Content-Type: application/json
 
 { abc
+
+### Ca 8 (BT1): priority 3 (khan) -> 202, log worker co priority=3
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop khan can cham som.",
+  "priority": 3
+}
+
+### Ca 9 (BT1): priority 9 -> 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Bai nop voi muc uu tien sai.",
+  "priority": 9
+}
 
 ### Ca 7 (ghi chu): tat RabbitMQ roi gui lai ca 2 -> 500 BrokerUnreachableException
