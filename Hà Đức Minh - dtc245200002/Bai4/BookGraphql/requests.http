@@ -1,0 +1,70 @@
+
+@api = http://localhost:5200
+
+### TEST 1: Kiem tra API
+GET {{api}}/
+
+### TEST 2: Truy van rut gon - chi lay id va title
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### TEST 3: Truy van day du cac truong
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre maxPoints } }"
+}
+
+### TEST 4: Truong khong ho tro - price
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title price } }"
+}
+
+### TEST 5: Truy van rong
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### TEST 6: Sai chu hoa - Title
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### TEST 7: Thu truy van book co argument
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ book(id: 3) { title } }"
+}
+
+### TEST 8: GET vao endpoint GraphQL
+GET {{api}}/graphql
+### TEST 9: Thieu Content-Type
+POST {{api}}/graphql
+
+{
+  "query": "query { books { id title } }"
+}
+
+### TEST 10: Kiem tra truong maxPoints
+POST {{api}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title maxPoints } }"
+}
