@@ -26,7 +26,7 @@ public sealed class RabbitMqPublisher(
                 cancellationToken: ct);
 
         await channel.QueueDeclareAsync(
-            queue: MessagingNames.GradingQueue,
+            queue: (configuration["RabbitMq:QueueName"] ?? MessagingNames.GradingQueue),
             durable: true,
             exclusive: false,
             autoDelete: false,
@@ -47,7 +47,7 @@ public sealed class RabbitMqPublisher(
 
         await channel.BasicPublishAsync(
             string.Empty,
-            MessagingNames.GradingQueue,
+            (configuration["RabbitMq:QueueName"] ?? MessagingNames.GradingQueue),
             false,
             props,
             body,

@@ -1,4 +1,4 @@
-﻿using EduSubmit.Contracts;
+using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Text.Json;
@@ -17,6 +17,8 @@ var delaySeconds = int.TryParse(
     out var delay
 ) && delay > 0 ? delay : 2;
 
+var queueName = Environment.GetEnvironmentVariable("RabbitMq__QueueName") ?? MessagingNames.GradingQueue;
+
 var factory = new ConnectionFactory
 {
     HostName = hostName
@@ -29,7 +31,7 @@ await using var channel =
     await connection.CreateChannelAsync();
 
 await channel.QueueDeclareAsync(
-    queue: MessagingNames.GradingQueue,
+    queue: queueName,
     durable: true,
     exclusive: false,
     autoDelete: false,
@@ -102,14 +104,14 @@ consumer.ReceivedAsync += async (_, ea) =>
 };
 
 await channel.BasicConsumeAsync(
-    queue: MessagingNames.GradingQueue,
+    queue: queueName,
     autoAck: false,
     consumer: consumer
 );
 
 Console.WriteLine(
     $"[{workerName}] Dang lang nghe hang doi " +
-    MessagingNames.GradingQueue
+    queueName
 );
 
 Console.WriteLine("Nhan Ctrl+C de dung worker.");
