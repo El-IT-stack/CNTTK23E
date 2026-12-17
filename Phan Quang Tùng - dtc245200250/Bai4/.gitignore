@@ -1,0 +1,54 @@
+# ====================================================================
+# File .gitignore cho Bai 4: REST va GraphQL
+# Loai bo tat ca cac file khong thuoc ma nguon & bao cao Bai 4
+# ====================================================================
+
+# 1. Tai lieu bai giang, slide, PDF (khong push len GitHub)
+*.pdf
+*.docx
+*.doc
+*.pptx
+*.ppt
+*.xlsx
+*.xls
+
+# 2. File nen, sao luu tam thoi
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.bak
+*.tmp
+*.temp
+
+# 3. Thu muc Build & Restore cua .NET / C# (Bat buoc theo quy dinh cham)
+[Bb]in/
+[Oo]bj/
+**/bin/
+**/obj/
+[Dd]ebug/
+[Rr]elease/
+**/Debug/
+**/Release/
+
+# 4. Cau hinh moi truong & IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# 5. File he dieu hanh Windows / macOS
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# 6. Scripts tam & log
+*.py
+__pycache__/
+*.log
