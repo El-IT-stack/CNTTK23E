@@ -1,0 +1,18 @@
+# Hợp đồng thực thi của bản học tập; không có argument, variable, alias hay mutation.
+type Assignment {
+  id: ID!
+  title: String!
+  description: String
+  dueDate: String
+  isOpen: Boolean!
+  submissionCount: Int!
+  maxPoints: Int!
+  submissions: [Submission!]!
+}
+type Submission {
+  studentCode: String!
+  status: String!
+}
+type Query {
+  assignments: [Assignment!]!
+}

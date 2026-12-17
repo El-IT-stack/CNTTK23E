@@ -1,0 +1,9 @@
+$ dotnet "D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Api\bin\Debug\net10.0\BookGraphql.Api.dll" --urls http://localhost:15320
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:15320
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Api

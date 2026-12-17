@@ -1,0 +1,85 @@
+@baseUrl = http://localhost:5200
+
+### B01 - Giới thiệu dịch vụ; service=BookGraphqlApi, graphqlEndpoint=/graphql
+# Expected: 200
+GET {{baseUrl}}/
+
+### B02 - 5 sách, mỗi sách CHỈ có id,title
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title } }"}
+
+### B03 - 5 sách, mỗi sách có đúng 5 khóa id,title,author,year,genre
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title author year genre } }"}
+
+### B04 - data=null, errors chứa price; không có hasErrors
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id price } }"}
+
+### B05 - data=null, errors chứa khong duoc rong
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### B06 - Phân biệt hoa thường, errors chứa Title
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { Title } }"}
+
+### B07 - CỐ Ý thiếu Content-Type; ASP.NET từ chối trước executor, body có thể rỗng
+# Expected: 415
+POST {{baseUrl}}/graphql
+
+{"query":"{ books { id } }"}
+
+### B08 - Chỉ ánh xạ POST; Allow: POST
+# Expected: 405
+GET {{baseUrl}}/graphql
+
+### B09 - Bản Regex chưa hỗ trợ argument; errors chứa can co dang
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ book(id: 3) { title } }"}
+
+### B10 - Sai khóa q làm Query=null; errors chứa khong duoc rong
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ books { id } }"}
+
+### B11 - Distinct, mỗi sách chỉ có 1 id và 1 title
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id id title } }"}
+
+### B12 - Chỉ có title, không có khóa khác kể cả null
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { title } }"}
+
+### B13 - JSON hỏng; lỗi model binding, không bảo đảm phong bì data/errors
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":

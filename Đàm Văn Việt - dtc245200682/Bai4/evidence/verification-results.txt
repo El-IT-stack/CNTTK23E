@@ -1,0 +1,147 @@
+Started 2026-12-02T10:10:39.055262+07:00
+PASS build-book: exit 0 (expected 0)
+PASS build-edu: exit 0 (expected 0)
+PASS B01: HTTP 200 expected 200
+PASS B02: HTTP 200 expected 200
+PASS B02: envelope data/errors, no hasErrors
+PASS B02: data present and errors null
+PASS B03: HTTP 200 expected 200
+PASS B03: envelope data/errors, no hasErrors
+PASS B03: data present and errors null
+PASS B04: HTTP 400 expected 400
+PASS B04: envelope data/errors, no hasErrors
+PASS B04: data null and errors nonempty
+PASS B05: HTTP 400 expected 400
+PASS B05: envelope data/errors, no hasErrors
+PASS B05: data null and errors nonempty
+PASS B06: HTTP 400 expected 400
+PASS B06: envelope data/errors, no hasErrors
+PASS B06: data null and errors nonempty
+PASS B07: HTTP 415 expected 415
+PASS B08: HTTP 405 expected 405
+PASS B08: Allow POST
+PASS B09: HTTP 400 expected 400
+PASS B09: envelope data/errors, no hasErrors
+PASS B09: data null and errors nonempty
+PASS B10: HTTP 400 expected 400
+PASS B10: envelope data/errors, no hasErrors
+PASS B10: data null and errors nonempty
+PASS B11: HTTP 200 expected 200
+PASS B11: envelope data/errors, no hasErrors
+PASS B11: data present and errors null
+PASS B12: HTTP 200 expected 200
+PASS B12: envelope data/errors, no hasErrors
+PASS B12: data present and errors null
+PASS B13: HTTP 400 expected 400
+PASS Book compact exactly 2 keys, 5 rows
+PASS Book full exactly 5 keys
+PASS Book duplicate id merged
+PASS Book title only, no null filler
+PASS B04: errors contains price
+PASS B05: errors contains khong duoc rong
+PASS B06: errors contains Title
+PASS B09: errors contains can co dang
+PASS B10: errors contains khong duoc rong
+PASS client-book: exit 0 (expected 0)
+PASS book client prints expected GraphQL error
+PASS offline-book: exit 1 (expected 1)
+PASS book offline handled
+PASS E01: HTTP 200 expected 200
+PASS E02: HTTP 200 expected 200
+PASS E03: HTTP 200 expected 200
+PASS E03: envelope data/errors, no hasErrors
+PASS E03: data present and errors null
+PASS E04: HTTP 200 expected 200
+PASS E04: envelope data/errors, no hasErrors
+PASS E04: data present and errors null
+PASS E05: HTTP 400 expected 400
+PASS E05: envelope data/errors, no hasErrors
+PASS E05: data null and errors nonempty
+PASS E06: HTTP 400 expected 400
+PASS E06: envelope data/errors, no hasErrors
+PASS E06: data null and errors nonempty
+PASS E07: HTTP 400 expected 400
+PASS E07: envelope data/errors, no hasErrors
+PASS E07: data null and errors nonempty
+PASS E08: HTTP 415 expected 415
+PASS E09: HTTP 405 expected 405
+PASS E09: Allow POST
+PASS E10: HTTP 400 expected 400
+PASS E10: envelope data/errors, no hasErrors
+PASS E10: data null and errors nonempty
+PASS E11: HTTP 200 expected 200
+PASS E11: envelope data/errors, no hasErrors
+PASS E11: data present and errors null
+PASS E12: HTTP 200 expected 200
+PASS E12: envelope data/errors, no hasErrors
+PASS E12: data present and errors null
+PASS E13: HTTP 400 expected 400
+PASS E13: envelope data/errors, no hasErrors
+PASS E13: data null and errors nonempty
+PASS E14: HTTP 400 expected 400
+PASS E14: envelope data/errors, no hasErrors
+PASS E14: data null and errors nonempty
+PASS E15: HTTP 200 expected 200
+PASS E15: envelope data/errors, no hasErrors
+PASS E15: data present and errors null
+PASS E16: HTTP 400 expected 400
+PASS E16: envelope data/errors, no hasErrors
+PASS E16: data null and errors nonempty
+PASS E17: HTTP 400 expected 400
+PASS E17: envelope data/errors, no hasErrors
+PASS E17: data null and errors nonempty
+PASS E18: HTTP 400 expected 400
+PASS E18: envelope data/errors, no hasErrors
+PASS E18: data null and errors nonempty
+PASS E19: HTTP 400 expected 400
+PASS E19: envelope data/errors, no hasErrors
+PASS E19: data null and errors nonempty
+PASS E20: HTTP 400 expected 400
+PASS E20: envelope data/errors, no hasErrors
+PASS E20: data null and errors nonempty
+PASS E21: HTTP 200 expected 200
+PASS E21: envelope data/errors, no hasErrors
+PASS E21: data present and errors null
+PASS Edu SV exactly 3 keys
+PASS Edu GV exactly 4 keys
+PASS Edu submissionCount = 2,1,0
+PASS Edu date yyyy-MM-dd
+PASS BT1 maxPoints = 10,10,20
+PASS BT2 outer keys
+PASS BT2 nested keys assignment 1
+PASS BT2 nested keys assignment 2
+PASS BT2 nested keys assignment 3
+PASS BT2 nested values
+PASS Edu duplicate id merged
+PASS Edu repeated root selections merged
+PASS Edu repeated nested selections merged
+PASS E05: errors contains score
+PASS E06: errors contains khong duoc rong
+PASS E07: errors contains Title
+PASS E10: errors contains khong duoc rong
+PASS E13: errors contains Submission
+PASS E16: errors contains banana
+PASS E17: errors contains ket thuc dot ngot
+PASS E18: errors contains scalar
+PASS E19: errors contains truong con
+PASS Edu comments, comma, named query: HTTP 200
+PASS Edu root case-sensitive: HTTP 400
+PASS Edu length limit: HTTP 400
+PASS Edu depth limit: HTTP 400
+PASS Edu field limit: HTTP 400
+PASS client-edu: exit 0 (expected 0)
+PASS edu client prints expected GraphQL error
+PASS Edu client completed byte and time benchmark
+PASS offline-edu: exit 1 (expected 1)
+PASS edu offline handled
+PASS client-errors-http200: exit 1 (expected 1)
+PASS client errors-http200 handled
+PASS client-malformed-json: exit 1 (expected 1)
+PASS client malformed-json handled
+PASS client-scalar-json: exit 1 (expected 1)
+PASS client scalar-json handled
+PASS client-missing-envelope: exit 1 (expected 1)
+PASS client missing-envelope handled
+PASS client-timeout: exit 1 (expected 1)
+PASS client timeout handled
+Passed 145 checks. Failure: None

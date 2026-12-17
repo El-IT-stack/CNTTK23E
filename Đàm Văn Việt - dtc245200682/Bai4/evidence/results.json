@@ -1,0 +1,893 @@
+{
+  "started": "2026-12-02T10:10:39.055262+07:00",
+  "finished": "2026-12-02T10:11:06.877846+07:00",
+  "passed": 145,
+  "failure": null,
+  "checks": [
+    "build-book: exit 0 (expected 0)",
+    "build-edu: exit 0 (expected 0)",
+    "B01: HTTP 200 expected 200",
+    "B02: HTTP 200 expected 200",
+    "B02: envelope data/errors, no hasErrors",
+    "B02: data present and errors null",
+    "B03: HTTP 200 expected 200",
+    "B03: envelope data/errors, no hasErrors",
+    "B03: data present and errors null",
+    "B04: HTTP 400 expected 400",
+    "B04: envelope data/errors, no hasErrors",
+    "B04: data null and errors nonempty",
+    "B05: HTTP 400 expected 400",
+    "B05: envelope data/errors, no hasErrors",
+    "B05: data null and errors nonempty",
+    "B06: HTTP 400 expected 400",
+    "B06: envelope data/errors, no hasErrors",
+    "B06: data null and errors nonempty",
+    "B07: HTTP 415 expected 415",
+    "B08: HTTP 405 expected 405",
+    "B08: Allow POST",
+    "B09: HTTP 400 expected 400",
+    "B09: envelope data/errors, no hasErrors",
+    "B09: data null and errors nonempty",
+    "B10: HTTP 400 expected 400",
+    "B10: envelope data/errors, no hasErrors",
+    "B10: data null and errors nonempty",
+    "B11: HTTP 200 expected 200",
+    "B11: envelope data/errors, no hasErrors",
+    "B11: data present and errors null",
+    "B12: HTTP 200 expected 200",
+    "B12: envelope data/errors, no hasErrors",
+    "B12: data present and errors null",
+    "B13: HTTP 400 expected 400",
+    "Book compact exactly 2 keys, 5 rows",
+    "Book full exactly 5 keys",
+    "Book duplicate id merged",
+    "Book title only, no null filler",
+    "B04: errors contains price",
+    "B05: errors contains khong duoc rong",
+    "B06: errors contains Title",
+    "B09: errors contains can co dang",
+    "B10: errors contains khong duoc rong",
+    "client-book: exit 0 (expected 0)",
+    "book client prints expected GraphQL error",
+    "offline-book: exit 1 (expected 1)",
+    "book offline handled",
+    "E01: HTTP 200 expected 200",
+    "E02: HTTP 200 expected 200",
+    "E03: HTTP 200 expected 200",
+    "E03: envelope data/errors, no hasErrors",
+    "E03: data present and errors null",
+    "E04: HTTP 200 expected 200",
+    "E04: envelope data/errors, no hasErrors",
+    "E04: data present and errors null",
+    "E05: HTTP 400 expected 400",
+    "E05: envelope data/errors, no hasErrors",
+    "E05: data null and errors nonempty",
+    "E06: HTTP 400 expected 400",
+    "E06: envelope data/errors, no hasErrors",
+    "E06: data null and errors nonempty",
+    "E07: HTTP 400 expected 400",
+    "E07: envelope data/errors, no hasErrors",
+    "E07: data null and errors nonempty",
+    "E08: HTTP 415 expected 415",
+    "E09: HTTP 405 expected 405",
+    "E09: Allow POST",
+    "E10: HTTP 400 expected 400",
+    "E10: envelope data/errors, no hasErrors",
+    "E10: data null and errors nonempty",
+    "E11: HTTP 200 expected 200",
+    "E11: envelope data/errors, no hasErrors",
+    "E11: data present and errors null",
+    "E12: HTTP 200 expected 200",
+    "E12: envelope data/errors, no hasErrors",
+    "E12: data present and errors null",
+    "E13: HTTP 400 expected 400",
+    "E13: envelope data/errors, no hasErrors",
+    "E13: data null and errors nonempty",
+    "E14: HTTP 400 expected 400",
+    "E14: envelope data/errors, no hasErrors",
+    "E14: data null and errors nonempty",
+    "E15: HTTP 200 expected 200",
+    "E15: envelope data/errors, no hasErrors",
+    "E15: data present and errors null",
+    "E16: HTTP 400 expected 400",
+    "E16: envelope data/errors, no hasErrors",
+    "E16: data null and errors nonempty",
+    "E17: HTTP 400 expected 400",
+    "E17: envelope data/errors, no hasErrors",
+    "E17: data null and errors nonempty",
+    "E18: HTTP 400 expected 400",
+    "E18: envelope data/errors, no hasErrors",
+    "E18: data null and errors nonempty",
+    "E19: HTTP 400 expected 400",
+    "E19: envelope data/errors, no hasErrors",
+    "E19: data null and errors nonempty",
+    "E20: HTTP 400 expected 400",
+    "E20: envelope data/errors, no hasErrors",
+    "E20: data null and errors nonempty",
+    "E21: HTTP 200 expected 200",
+    "E21: envelope data/errors, no hasErrors",
+    "E21: data present and errors null",
+    "Edu SV exactly 3 keys",
+    "Edu GV exactly 4 keys",
+    "Edu submissionCount = 2,1,0",
+    "Edu date yyyy-MM-dd",
+    "BT1 maxPoints = 10,10,20",
+    "BT2 outer keys",
+    "BT2 nested keys assignment 1",
+    "BT2 nested keys assignment 2",
+    "BT2 nested keys assignment 3",
+    "BT2 nested values",
+    "Edu duplicate id merged",
+    "Edu repeated root selections merged",
+    "Edu repeated nested selections merged",
+    "E05: errors contains score",
+    "E06: errors contains khong duoc rong",
+    "E07: errors contains Title",
+    "E10: errors contains khong duoc rong",
+    "E13: errors contains Submission",
+    "E16: errors contains banana",
+    "E17: errors contains ket thuc dot ngot",
+    "E18: errors contains scalar",
+    "E19: errors contains truong con",
+    "Edu comments, comma, named query: HTTP 200",
+    "Edu root case-sensitive: HTTP 400",
+    "Edu length limit: HTTP 400",
+    "Edu depth limit: HTTP 400",
+    "Edu field limit: HTTP 400",
+    "client-edu: exit 0 (expected 0)",
+    "edu client prints expected GraphQL error",
+    "Edu client completed byte and time benchmark",
+    "offline-edu: exit 1 (expected 1)",
+    "edu offline handled",
+    "client-errors-http200: exit 1 (expected 1)",
+    "client errors-http200 handled",
+    "client-malformed-json: exit 1 (expected 1)",
+    "client malformed-json handled",
+    "client-scalar-json: exit 1 (expected 1)",
+    "client scalar-json handled",
+    "client-missing-envelope: exit 1 (expected 1)",
+    "client missing-envelope handled",
+    "client-timeout: exit 1 (expected 1)",
+    "client timeout handled"
+  ],
+  "transactions": [
+    {
+      "case": "B01",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {},
+        "body": null
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 57,
+      "response": "{\"service\":\"BookGraphqlApi\",\"graphqlEndpoint\":\"/graphql\"}"
+    },
+    {
+      "case": "B02",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"query { books { id title } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 240,
+      "response": "{\"data\":{\"books\":[{\"id\":1,\"title\":\"C# in Depth\"},{\"id\":2,\"title\":\"Designing Data-Intensive Applications\"},{\"id\":3,\"title\":\"ASP.NET Core in Action\"},{\"id\":4,\"title\":\"Clean Code\"},{\"id\":5,\"title\":\"HTTP: The Definitive Guide\"}]},\"errors\":null}"
+    },
+    {
+      "case": "B03",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"query { books { id title author year genre } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 533,
+      "response": "{\"data\":{\"books\":[{\"id\":1,\"title\":\"C# in Depth\",\"author\":\"Jon Skeet\",\"year\":2019,\"genre\":\"Programming\"},{\"id\":2,\"title\":\"Designing Data-Intensive Applications\",\"author\":\"Martin Kleppmann\",\"year\":2017,\"genre\":\"Architecture\"},{\"id\":3,\"title\":\"ASP.NET Core in Action\",\"author\":\"Andrew Lock\",\"year\":2023,\"genre\":\"Web\"},{\"id\":4,\"title\":\"Clean Code\",\"author\":\"Robert C. Martin\",\"year\":2008,\"genre\":\"Programming\"},{\"id\":5,\"title\":\"HTTP: The Definitive Guide\",\"author\":\"David Gourley, Brian Totty\",\"year\":2002,\"genre\":\"Web\"}]},\"errors\":null}"
+    },
+    {
+      "case": "B04",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ books { id price } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 105,
+      "response": "{\"data\":null,\"errors\":[\"Truong khong ho tro: price. Cac truong ho tro: id, title, author, year, genre.\"]}"
+    },
+    {
+      "case": "B05",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 60,
+      "response": "{\"data\":null,\"errors\":[\"Truy van GraphQL khong duoc rong.\"]}"
+    },
+    {
+      "case": "B06",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ books { Title } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 105,
+      "response": "{\"data\":null,\"errors\":[\"Truong khong ho tro: Title. Cac truong ho tro: id, title, author, year, genre.\"]}"
+    },
+    {
+      "case": "B07",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {},
+        "body": "{\"query\":\"{ books { id } }\"}"
+      },
+      "status": 415,
+      "headers": {
+        "Content-Length": "0",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel"
+      },
+      "bytes": 0,
+      "response": ""
+    },
+    {
+      "case": "B08",
+      "request": {
+        "method": "GET",
+        "path": "/graphql",
+        "headers": {},
+        "body": null
+      },
+      "status": 405,
+      "headers": {
+        "Content-Length": "0",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Allow": "POST"
+      },
+      "bytes": 0,
+      "response": ""
+    },
+    {
+      "case": "B09",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ book(id: 3) { title } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 78,
+      "response": "{\"data\":null,\"errors\":[\"Truy van can co dang: query { books { id title } }.\"]}"
+    },
+    {
+      "case": "B10",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"q\":\"{ books { id } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 60,
+      "response": "{\"data\":null,\"errors\":[\"Truy van GraphQL khong duoc rong.\"]}"
+    },
+    {
+      "case": "B11",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ books { id id title } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 240,
+      "response": "{\"data\":{\"books\":[{\"id\":1,\"title\":\"C# in Depth\"},{\"id\":2,\"title\":\"Designing Data-Intensive Applications\"},{\"id\":3,\"title\":\"ASP.NET Core in Action\"},{\"id\":4,\"title\":\"Clean Code\"},{\"id\":5,\"title\":\"HTTP: The Definitive Guide\"}]},\"errors\":null}"
+    },
+    {
+      "case": "B12",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ books { title } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 205,
+      "response": "{\"data\":{\"books\":[{\"title\":\"C# in Depth\"},{\"title\":\"Designing Data-Intensive Applications\"},{\"title\":\"ASP.NET Core in Action\"},{\"title\":\"Clean Code\"},{\"title\":\"HTTP: The Definitive Guide\"}]},\"errors\":null}"
+    },
+    {
+      "case": "B13",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Length": "0",
+        "Date": "Wed, 02 Dec 2026 03:10:46 GMT",
+        "Server": "Kestrel"
+      },
+      "bytes": 0,
+      "response": ""
+    },
+    {
+      "case": "E01",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {},
+        "body": null
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 64,
+      "response": "{\"service\":\"Submission.GraphqlApi\",\"graphqlEndpoint\":\"/graphql\"}"
+    },
+    {
+      "case": "E02",
+      "request": {
+        "method": "GET",
+        "path": "/api/assignments",
+        "headers": {},
+        "body": null
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 639,
+      "response": "[{\"id\":1,\"title\":\"Bai tap REST API\",\"description\":\"Xay dung API quan ly bai tap va luot nop.\",\"dueDate\":\"2026-03-15\",\"isOpen\":true,\"maxPoints\":10,\"submissions\":[{\"studentCode\":\"SV001\",\"status\":\"received\"},{\"studentCode\":\"SV002\",\"status\":\"graded\"}]},{\"id\":2,\"title\":\"Bai tap SignalR\",\"description\":\"Day trang thai cham bai ve may khach bang SignalR.\",\"dueDate\":\"2026-03-22\",\"isOpen\":true,\"maxPoints\":10,\"submissions\":[{\"studentCode\":\"SV001\",\"status\":\"processing\"}]},{\"id\":3,\"title\":\"Bai tap GraphQL\",\"description\":\"Truy van linh hoat cho danh sach va bang dieu khien.\",\"dueDate\":\"2026-03-29\",\"isOpen\":false,\"maxPoints\":20,\"submissions\":[]}]"
+    },
+    {
+      "case": "E03",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"query { assignments { id title isOpen } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 189,
+      "response": "{\"data\":{\"assignments\":[{\"id\":1,\"title\":\"Bai tap REST API\",\"isOpen\":true},{\"id\":2,\"title\":\"Bai tap SignalR\",\"isOpen\":true},{\"id\":3,\"title\":\"Bai tap GraphQL\",\"isOpen\":false}]},\"errors\":null}"
+    },
+    {
+      "case": "E04",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"query { assignments { id title dueDate submissionCount } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 275,
+      "response": "{\"data\":{\"assignments\":[{\"id\":1,\"title\":\"Bai tap REST API\",\"dueDate\":\"2026-03-15\",\"submissionCount\":2},{\"id\":2,\"title\":\"Bai tap SignalR\",\"dueDate\":\"2026-03-22\",\"submissionCount\":1},{\"id\":3,\"title\":\"Bai tap GraphQL\",\"dueDate\":\"2026-03-29\",\"submissionCount\":0}]},\"errors\":null}"
+    },
+    {
+      "case": "E05",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { id score } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 71,
+      "response": "{\"data\":null,\"errors\":[\"Truong khong ho tro: score. Kieu Assignment.\"]}"
+    },
+    {
+      "case": "E06",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"   \"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 60,
+      "response": "{\"data\":null,\"errors\":[\"Truy van GraphQL khong duoc rong.\"]}"
+    },
+    {
+      "case": "E07",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { Title } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 71,
+      "response": "{\"data\":null,\"errors\":[\"Truong khong ho tro: Title. Kieu Assignment.\"]}"
+    },
+    {
+      "case": "E08",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {},
+        "body": "{\"query\":\"{ assignments { id } }\"}"
+      },
+      "status": 415,
+      "headers": {
+        "Content-Length": "0",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel"
+      },
+      "bytes": 0,
+      "response": ""
+    },
+    {
+      "case": "E09",
+      "request": {
+        "method": "GET",
+        "path": "/graphql",
+        "headers": {},
+        "body": null
+      },
+      "status": 405,
+      "headers": {
+        "Content-Length": "0",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Allow": "POST"
+      },
+      "bytes": 0,
+      "response": ""
+    },
+    {
+      "case": "E10",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"q\":\"{ assignments { id } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 60,
+      "response": "{\"data\":null,\"errors\":[\"Truy van GraphQL khong duoc rong.\"]}"
+    },
+    {
+      "case": "E11",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { id title maxPoints } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 191,
+      "response": "{\"data\":{\"assignments\":[{\"id\":1,\"title\":\"Bai tap REST API\",\"maxPoints\":10},{\"id\":2,\"title\":\"Bai tap SignalR\",\"maxPoints\":10},{\"id\":3,\"title\":\"Bai tap GraphQL\",\"maxPoints\":20}]},\"errors\":null}"
+    },
+    {
+      "case": "E12",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { title submissions { studentCode status } } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 306,
+      "response": "{\"data\":{\"assignments\":[{\"title\":\"Bai tap REST API\",\"submissions\":[{\"studentCode\":\"SV001\",\"status\":\"received\"},{\"studentCode\":\"SV002\",\"status\":\"graded\"}]},{\"title\":\"Bai tap SignalR\",\"submissions\":[{\"studentCode\":\"SV001\",\"status\":\"processing\"}]},{\"title\":\"Bai tap GraphQL\",\"submissions\":[]}]},\"errors\":null}"
+    },
+    {
+      "case": "E13",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { submissions { score } } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 71,
+      "response": "{\"data\":null,\"errors\":[\"Truong khong ho tro: score. Kieu Submission.\"]}"
+    },
+    {
+      "case": "E14",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignment(id: 1) { title } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 98,
+      "response": "{\"data\":null,\"errors\":[\"Can ten truong tai vi tri 12; argument/variable/alias chua duoc ho tro.\"]}"
+    },
+    {
+      "case": "E15",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { id id title } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 146,
+      "response": "{\"data\":{\"assignments\":[{\"id\":1,\"title\":\"Bai tap REST API\"},{\"id\":2,\"title\":\"Bai tap SignalR\"},{\"id\":3,\"title\":\"Bai tap GraphQL\"}]},\"errors\":null}"
+    },
+    {
+      "case": "E16",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"query { banana { id } assignments { id } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 83,
+      "response": "{\"data\":null,\"errors\":[\"Truong goc khong ho tro: banana. Chi ho tro assignments.\"]}"
+    },
+    {
+      "case": "E17",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { id }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 63,
+      "response": "{\"data\":null,\"errors\":[\"Truy van ket thuc dot ngot, thieu }.\"]}"
+    },
+    {
+      "case": "E18",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { title { id } } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 67,
+      "response": "{\"data\":null,\"errors\":[\"Truong scalar title khong co truong con.\"]}"
+    },
+    {
+      "case": "E19",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { submissions } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 63,
+      "response": "{\"data\":null,\"errors\":[\"submissions can tap chon truong con.\"]}"
+    },
+    {
+      "case": "E20",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { } }\"}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 59,
+      "response": "{\"data\":null,\"errors\":[\"Tap chon truong khong duoc rong.\"]}"
+    },
+    {
+      "case": "E21",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"{ assignments { id submissions { studentCode } } assignments { title submissions { status } } }\"}"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 327,
+      "response": "{\"data\":{\"assignments\":[{\"id\":1,\"submissions\":[{\"studentCode\":\"SV001\",\"status\":\"received\"},{\"studentCode\":\"SV002\",\"status\":\"graded\"}],\"title\":\"Bai tap REST API\"},{\"id\":2,\"submissions\":[{\"studentCode\":\"SV001\",\"status\":\"processing\"}],\"title\":\"Bai tap SignalR\"},{\"id\":3,\"submissions\":[],\"title\":\"Bai tap GraphQL\"}]},\"errors\":null}"
+    },
+    {
+      "case": "comments, comma, named query",
+      "request": {
+        "query": "query Test { #comment\n assignments { id, title } }"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 146,
+      "response": "{\"data\":{\"assignments\":[{\"id\":1,\"title\":\"Bai tap REST API\"},{\"id\":2,\"title\":\"Bai tap SignalR\"},{\"id\":3,\"title\":\"Bai tap GraphQL\"}]},\"errors\":null}"
+    },
+    {
+      "case": "root case-sensitive",
+      "request": {
+        "query": "{ Assignments { id } }"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 88,
+      "response": "{\"data\":null,\"errors\":[\"Truong goc khong ho tro: Assignments. Chi ho tro assignments.\"]}"
+    },
+    {
+      "case": "length limit",
+      "request": {
+        "query": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        { assignments { id } }"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 61,
+      "response": "{\"data\":null,\"errors\":[\"Truy van vuot gioi han 8192 ky tu.\"]}"
+    },
+    {
+      "case": "depth limit",
+      "request": {
+        "query": "{a{a{a{a{a{a{a{a{a{a{id}}}}}}}}}}}"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 50,
+      "response": "{\"data\":null,\"errors\":[\"Vuot gioi han do sau 8.\"]}"
+    },
+    {
+      "case": "field limit",
+      "request": {
+        "query": "{ assignments { id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id id } }"
+      },
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Date": "Wed, 02 Dec 2026 03:10:52 GMT",
+        "Server": "Kestrel",
+        "Transfer-Encoding": "chunked"
+      },
+      "bytes": 52,
+      "response": "{\"data\":null,\"errors\":[\"Vuot gioi han 128 truong.\"]}"
+    }
+  ]
+}

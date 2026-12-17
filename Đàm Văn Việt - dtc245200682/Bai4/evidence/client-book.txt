@@ -1,0 +1,78 @@
+$ dotnet D:\ptudpt\bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.dll http://localhost:5200
+exit=0
+
+Truy van rut gon - chi can id va title
+--------------------------------------------------
+POST /graphql -> HTTP 200; 240 byte UTF-8
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "C# in Depth"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications"
+    },
+    {
+      "id": 3,
+      "title": "ASP.NET Core in Action"
+    },
+    {
+      "id": 4,
+      "title": "Clean Code"
+    },
+    {
+      "id": 5,
+      "title": "HTTP: The Definitive Guide"
+    }
+  ]
+}
+
+Truy van day du - tat ca cac truong
+--------------------------------------------------
+POST /graphql -> HTTP 200; 533 byte UTF-8
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "C# in Depth",
+      "author": "Jon Skeet",
+      "year": 2019,
+      "genre": "Programming"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "year": 2017,
+      "genre": "Architecture"
+    },
+    {
+      "id": 3,
+      "title": "ASP.NET Core in Action",
+      "author": "Andrew Lock",
+      "year": 2023,
+      "genre": "Web"
+    },
+    {
+      "id": 4,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "year": 2008,
+      "genre": "Programming"
+    },
+    {
+      "id": 5,
+      "title": "HTTP: The Definitive Guide",
+      "author": "David Gourley, Brian Totty",
+      "year": 2002,
+      "genre": "Web"
+    }
+  ]
+}
+
+Truy van loi - yeu cau truong khong ho tro
+--------------------------------------------------
+POST /graphql -> HTTP 400; 105 byte UTF-8
+Loi 400: Truong khong ho tro: price. Cac truong ho tro: id, title, author, year, genre.

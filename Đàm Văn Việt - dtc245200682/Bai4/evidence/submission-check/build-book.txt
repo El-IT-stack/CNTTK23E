@@ -1,0 +1,13 @@
+$ dotnet build BookGraphql/BookGraphql.slnx --nologo --ignore-failed-sources
+exit=0
+  Determining projects to restore...
+  Restored D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Api\BookGraphql.Api.csproj (in 226 ms).
+  Restored D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Client\BookGraphql.Client.csproj (in 233 ms).
+  BookGraphql.Client -> D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.dll
+  BookGraphql.Api -> D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Api\bin\Debug\net10.0\BookGraphql.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.04

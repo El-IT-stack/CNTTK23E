@@ -1,0 +1,123 @@
+$ dotnet D:\ptudpt\bai4\EduSubmit\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.dll http://localhost:5000
+exit=0
+
+Truy van gon cho danh sach bai tap
+--------------------------------------------------
+POST /graphql -> HTTP 200; 189 byte UTF-8
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "isOpen": true
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "isOpen": true
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "isOpen": false
+    }
+  ]
+}
+
+Truy van cho bang dieu khien giang vien
+--------------------------------------------------
+POST /graphql -> HTTP 200; 275 byte UTF-8
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "dueDate": "2026-03-15",
+      "submissionCount": 2
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "dueDate": "2026-03-22",
+      "submissionCount": 1
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "dueDate": "2026-03-29",
+      "submissionCount": 0
+    }
+  ]
+}
+
+Truy van loi - truong khong ho tro
+--------------------------------------------------
+POST /graphql -> HTTP 400; 71 byte UTF-8
+Loi 400: Truong khong ho tro: score. Kieu Assignment.
+
+So sanh kich thuoc phan hoi cho man hinh danh sach (toan bo body UTF-8)
+REST    GET  /api/assignments: 639 byte
+GraphQL POST /graphql: 189 byte (id, title, isOpen; gom data/errors)
+Giam 70.42% byte; khong tinh HTTP header.
+
+BT1 - maxPoints
+--------------------------------------------------
+POST /graphql -> HTTP 200; 191 byte UTF-8
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "maxPoints": 10
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "maxPoints": 10
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "maxPoints": 20
+    }
+  ]
+}
+
+BT2 - Truy van long
+--------------------------------------------------
+POST /graphql -> HTTP 200; 306 byte UTF-8
+{
+  "assignments": [
+    {
+      "title": "Bai tap REST API",
+      "submissions": [
+        {
+          "studentCode": "SV001",
+          "status": "received"
+        },
+        {
+          "studentCode": "SV002",
+          "status": "graded"
+        }
+      ]
+    },
+    {
+      "title": "Bai tap SignalR",
+      "submissions": [
+        {
+          "studentCode": "SV001",
+          "status": "processing"
+        }
+      ]
+    },
+    {
+      "title": "Bai tap GraphQL",
+      "submissions": []
+    }
+  ]
+}
+
+BT3 - 10 lan moi loai, tuan tu, cung may, sau warm-up
+REST: 6390 byte; 10.661 ms
+GraphQL (id, title): 1460 byte; 8.143 ms
+Thoi gian gom HTTP, doc body va parser phia API; khong ket luan GraphQL luon nhanh hon.
