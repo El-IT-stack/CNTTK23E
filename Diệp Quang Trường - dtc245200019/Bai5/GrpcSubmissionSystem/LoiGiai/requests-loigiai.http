@@ -1,0 +1,29 @@
+@apiUrl = http://localhost:5000
+@benchRestUrl = http://localhost:5102
+
+### 1. Kiem tra gateway LoiGiai dang chay
+GET {{apiUrl}}/
+
+### 2. Nop bai qua gateway (:5000 -> gRPC :5101)
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung HTTP/2 va Protobuf giup toi uu hoa truyen tai giua Submission.GrpcApi va Grading.GrpcService."
+}
+
+### 3. Xem lich su cham bai SV001 (BT1)
+GET {{apiUrl}}/api/submissions/SV001/history
+
+### 4. Goi truc tiep REST benchmark endpoint (:5102/api/grading) cho BT3
+POST {{benchRestUrl}}/api/grading
+Content-Type: application/json
+
+{
+  "submissionId": 9901,
+  "assignmentId": 1,
+  "studentId": "BENCH",
+  "answerText": "Benchmark payload 100 luot khong luu lich su va khong ghi log."
+}
