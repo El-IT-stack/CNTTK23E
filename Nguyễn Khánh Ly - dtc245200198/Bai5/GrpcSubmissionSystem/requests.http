@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra trang thai Submission.GrpcApi
+# Muc dich: Xac nhan cong REST 5000 dang hoat dong va xem dia chi GradingUrl cau hinh.
+# Ket qua mong doi: HTTP 200 OK, tra JSON gom service, status, gradingUrl, usage.
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (60 ky tu -> 8 diem)
+# Muc dich: Gui bai nop hop le qua REST JSON, API chuyen sang gRPC goi Grading.GrpcService.
+# Ket qua mong doi: HTTP 200 OK, submissionId tang dan, score = 8, grader = "Grading.GrpcService".
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai cau tra loi ngan ("ok" -> 3 diem)
+# Muc dich: Kiem tra quy tac cham diem voi cau tra loi duoi 12 ky tu (sau Trim).
+# Ket qua mong doi: HTTP 200 OK, score = 3, feedback khuyen bo sung lap luan.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Nop bai cau tra loi dai (>= 80 ky tu -> 10 diem)
+# Muc dich: Kiem tra quy tac cham diem voi cau tra loi tu 80 ky tu tro len.
+# Ket qua mong doi: HTTP 200 OK, score = 10, feedback khen ro rang du thong tin.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "gRPC ket hop HTTP/2 de da luong va Protobuf nhi phan giup giao tiep giua cac dich vu noi bo nhanh gon va chat che."
+}
+
+### 5. Nop bai thieu truong answerText
+# Muc dich: Kiem tra validation dau vao, khong de null gay ArgumentNullException.
+# Ket qua mong doi: HTTP 400 Bad Request, ProblemDetails bao thieu truong bat buoc answerText.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. Gui JSON sai cu phap
+# Muc dich: Kiem tra xu ly loi khi request body khong phai JSON hop le.
+# Ket qua mong doi: HTTP 400 Bad Request, ProblemDetails bao JSON khong hop le (khong lo stack trace).
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{bad json
+
+### 7. Nop bai khi dich vu cham Grading.GrpcService bi tat
+# LUU Y: Can tat tien trinh Grading.GrpcService (cong 5101) truoc khi chay ca nay!
+# Muc dich: Kiem tra kha nang chong loi bien cua REST API khi dich vu gRPC noi bo ngung hoat dong.
+# Ket qua mong doi: HTTP 503 Service Unavailable, thong bao "Dich vu cham bai khong phan hoi".
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
