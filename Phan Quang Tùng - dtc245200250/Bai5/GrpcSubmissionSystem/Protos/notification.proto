@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+option csharp_namespace = "EduSubmit.Notification.Grpc";
+package edusubmit.notification;
+
+// BT4 - Thiet ke hop dong notification.proto cho dich vu thong bao noi bo
+service NotificationService {
+  // Unary: Gui mot thong bao va nhan ngay xac nhan (notification_id, accepted)
+  rpc SendNotification (SendNotificationRequest) returns (SendNotificationReply);
+
+  // Server streaming: Dang ky mot lan de nhan luong thong bao moi theo thoi gian thuc
+  rpc WatchNotifications (WatchNotificationsRequest) returns (stream Notification);
+}
+
+// Enum trong proto3 luon bat dau tu gia tri 0 lam UNSPECIFIED (tuong thich nguoc)
+enum NotificationKind {
+  NOTIFICATION_KIND_UNSPECIFIED = 0;
+  NOTIFICATION_KIND_GRADED = 1;
+  NOTIFICATION_KIND_DEADLINE = 2;
+  NOTIFICATION_KIND_ANNOUNCEMENT = 3;
+}
+
+message SendNotificationRequest {
+  string recipient_id = 1;
+  NotificationKind kind = 2;
+  string title = 3;
+  string content = 4;
+}
+
+message SendNotificationReply {
+  string notification_id = 1;
+  bool accepted = 2;
+  string created_at = 3;
+}
+
+message WatchNotificationsRequest {
+  string recipient_id = 1;
+  NotificationKind filter_kind = 2; // 0 = nhan tat ca cac loai
+}
+
+message Notification {
+  string notification_id = 1;
+  string recipient_id = 2;
+  NotificationKind kind = 3;
+  string title = 4;
+  string content = 5;
+  string created_at = 6;
+}
