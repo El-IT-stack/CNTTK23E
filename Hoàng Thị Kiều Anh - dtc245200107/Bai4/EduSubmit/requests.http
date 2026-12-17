@@ -1,0 +1,81 @@
+﻿@baseUrl = http://localhost:5000
+
+### 1. Thông tin dịch vụ (200)
+GET {{baseUrl}}/
+
+### 2. REST đầy đủ (200)
+GET {{baseUrl}}/api/assignments
+
+### 3. Danh sách sinh viên (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 4. Bảng điều khiển giảng viên (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 5. Trường không hỗ trợ (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id score } }"}
+
+### 6. Truy vấn rỗng (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 7. BT1 maxPoints (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title maxPoints } }"}
+
+### 8. Phá thử 1 — Sai chữ hoa thường (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### 9. Phá thử 2 — Truy vấn lồng (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { status } } }"}
+
+### 10. Phá thử 3 — Argument (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { title } }"}
+
+### 11. Phá thử 4 — Trường trùng (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### 12. Phá thử 5 — Thêm trường gốc banana (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } assignments { id } }"}
+
+### 13. Phá thử 6 — Thiếu Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{"query":"{ assignments { id } }"}
+
+### 14. Phá thử 7 — Sai phương thức (405)
+GET {{baseUrl}}/graphql?query=%7Bassignments%7Bid%7D%7D
+
+### 15. Phá thử 8 — Sai khóa JSON (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id } }"}
