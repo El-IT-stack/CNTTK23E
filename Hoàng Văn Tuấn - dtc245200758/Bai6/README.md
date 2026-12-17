@@ -87,3 +87,11 @@ Các ảnh được chụp sau khi chạy cả hai worker, Submission API và Ra
 ![Kiểm thử end-to-end Bài 6 với RabbitMQ và Worker Service](screenshots/bai6-e2e-report.png)
 
 ![OpenAPI của Submission API đang chạy](screenshots/edusubmit-openapi.png)
+
+### Ảnh minh chứng chạy lại
+
+- [Terminal Worker/API, HTTP 202 và trạng thái Graded](screenshots/terminal-api-worker-proof.png)
+- [RabbitMQ queues và cấu hình durable/priority](screenshots/rabbitmq-queues.png)
+- [OpenAPI đang chạy](screenshots/openapi.png)
+- [GET trạng thái Graded](screenshots/graded-status.png)
+- [Các request kiểm thử](screenshots/requests-http.png)
