@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiểm tra dịch vụ gốc (GET /) -> 200 OK
+GET {{baseUrl}}/
+
+### Ca 2: REST truyền thống để so sánh kích thước phản hồi (GET /api/assignments) -> 200 OK
+GET {{baseUrl}}/api/assignments
+
+### Ca 3: Màn hình danh sách sinh viên (id, title, isOpen) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: Màn hình bảng điều khiển giảng viên (id, title, dueDate, submissionCount) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Ca 5: BT1 - Truy vấn thêm trường maxPoints (id, title, maxPoints) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Ca 6: Phá thử 1 - Trường lạ không có trong lược đồ (score) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Ca 7: Phá thử 2 - Truy vấn rỗng -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 8: Phá thử 3 - Sai hoa thường tên trường (Title thay vì title) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Ca 9: Phá thử 4 - Thiếu/sai header Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+Content-Type: text/plain
+
+{ "query": "query { assignments { id } }" }
+
+### Ca 10: Phá thử 5 - Gửi sai phương thức HTTP (GET /graphql) -> 405 Method Not Allowed
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### Ca 11: Phá thử 6 - Truy vấn lồng chưa hỗ trợ -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### Ca 12: Phá thử 7 - Truy vấn có argument chưa hỗ trợ -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+### Ca 13: Phá thử 8 - Sai tên khóa JSON ({"q": "..."}) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}
