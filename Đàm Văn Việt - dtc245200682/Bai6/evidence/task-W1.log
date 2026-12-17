@@ -1,0 +1,28 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai6\TaskQueueDemo\src\TaskProcessor
+info: QueueWorker[0]
+      [W1] Listening demo.task.queue
+info: QueueWorker[0]
+      [W1] Nhan TASK-319e375c3b304b4e95097e83eb86d97b-0001 (uu tien 1) 
+info: QueueWorker[0]
+      [W1] Xong TASK-319e375c3b304b4e95097e83eb86d97b-0001 -> ack. Tong 1
+info: QueueWorker[0]
+      [W1] Nhan TASK-a3cb9723290b4986993258d38810b6ae-0003 (uu tien 1) 
+info: QueueWorker[0]
+      [W1] Xong TASK-a3cb9723290b4986993258d38810b6ae-0003 -> ack. Tong 2
+info: QueueWorker[0]
+      [W1] Nhan TASK-cc2fed8dc0fd4164b97e8b3eba5c9b79-0005 (uu tien 1) 
+info: QueueWorker[0]
+      [W1] Xong TASK-cc2fed8dc0fd4164b97e8b3eba5c9b79-0005 -> ack. Tong 3
+warn: QueueWorker[0]
+      [W1] TASK-31b2a3e890bd4193af0c6054c20a07b4-0001 loi tam thoi -> nack requeue=true
+warn: QueueWorker[0]
+      [W1] Thong diep hong -> nack requeue=false
+info: QueueWorker[0]
+      [W1] Nhan TASK-8589cad018914ada803423122c515243-0002 (uu tien 3) 
+info: QueueWorker[0]
+      [W1] Xong TASK-8589cad018914ada803423122c515243-0002 -> ack. Tong 4
