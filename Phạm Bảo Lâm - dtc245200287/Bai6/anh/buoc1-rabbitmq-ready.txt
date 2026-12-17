@@ -1,0 +1,2 @@
+Run started: 2026-12-17T09:28:02.7591104+07:00
+RabbitMQ is unavailable on localhost:5672/15672; runtime checks will be skipped.
