@@ -3,6 +3,14 @@
 **Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên**
 
 Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển ứng dụng phân tán** (K23.K1.D2.2627.CNTT K23E).
+## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
+
+Hạn nộp đúng hạn Bài 6: **trước 11h25 ngày 17/12/2026**.
+
+Cách nộp: đặt bài trong thư mục `Bai6/` của mình (`<Họ tên> - <MSSV>/Bai6/`, gồm `TaskQueueDemo/` và `AsyncQueueSubmissionSystem/`), mở một Pull Request duy nhất, tiêu đề `Bai6 - MSSV - Họ tên`. Không nộp thư mục `bin/` và `obj/`.
+
+Bắt buộc có ảnh chụp kết quả chạy trong `Bai6/AnhKetQua/` và chèn vào `README.md` của Bài 6 (ảnh chụp toàn cửa sổ, rõ chữ, có MSSV): 01 build 0 lỗi; 02 MessageSender và TaskProcessor; 03 POST trả 202; 04 Grading.Worker in "Da cham"; 05 trang RabbitMQ Queues (Ready/Unacked); 06 BT1 priority 9 trả 400, priority 3 trả 202; 07 kết quả requests.http đủ 6 ca; 08 các ca phá thử.
+
 
 ## 📢 Thông báo – Bài 4: BookGraphql và EduSubmit (cập nhật 02/12/2026)
 
