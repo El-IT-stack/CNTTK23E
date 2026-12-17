@@ -1,147 +1,100 @@
-# Bài 6: Xử lý bất đồng bộ với hàng đợi và Worker Service (RabbitMQ)
+# Bài 6 – Hệ thống chấm bài bất đồng bộ với RabbitMQ (`AsyncQueueSubmissionSystem`)
 
-- **Sinh viên:** Vàng Thị Sinh – `dtc241200007` 
-- **Môn học:** Phát triển ứng dụng phân tán 
-
----
-
-## 1. Cấu trúc thư mục
-
-```text
-Bai6/
-├── TaskQueueDemo/
-│   ├── TaskQueueDemo.slnx
-│   └── src/
-│       ├── Messaging.Contracts/
-│       ├── MessageSender/
-│       └── TaskProcessor/
-└── AsyncQueueSubmissionSystem/
-    ├── AsyncQueueSubmissionSystem.slnx
-    ├── requests.http
-    ├── README.md
-    └── src/
-        ├── EduSubmit.Contracts/
-        │   └── Messages.cs
-        ├── Submission.Api/
-        │   ├── Program.cs
-        │   ├── appsettings.json
-        │   └── Properties/launchSettings.json
-        ├── Grading.Worker/
-        │   └── Program.cs
-        └── Notification.Worker/
-            └── Program.cs
-```
+- **Họ và tên:** Vàng Thị Sinh
+- **Mã sinh viên:** `dtc241200007`
+- **Lớp:** `CNTTK23E`
+- **Nhánh:** `bai6-v2-dtc241200007`
+- **Môi trường:** Windows 10, .NET, RabbitMQ 4.4.2, Erlang 29.2 (`http://localhost:15672` – `guest` / `guest`)
 
 ---
 
-## 2. Trạng thái môi trường thực tế và minh chứng
+## 1. Vì sao API `POST /api/submissions` trả mã `202 Accepted` thay vì `200 OK`?
 
-> **Ghi chú trung thực về môi trường:** Hiện tại trên máy cá nhân chưa cài và chạy được **Docker Desktop** / **RabbitMQ** thực tế do ổ đĩa hệ thống (`C:`) chỉ còn trống khoảng **0.23 GB** (gây lỗi `Installer failed with exit code: 8` và `ERROR_DISK_FULL` khi cập nhật WSL).
->
-> - **Mục 01 (Build):** Cả hai solution `TaskQueueDemo` và `AsyncQueueSubmissionSystem` đã được biên dịch (`dotnet build`) đạt `0 Error(s)`.
-> - **Mục 02–08 (Chạy với RabbitMQ & ảnh minh chứng `Bai6/AnhKetQua/`):** Chưa thể chụp ảnh kết quả chạy thực tế với broker (`5672` / `15672`) do thiếu dung lượng ổ đĩa để bật Docker/RabbitMQ trên máy này.
+Trong kiến trúc hàng đợi bất đồng bộ (Message Queue):
+- `Submission.Api` **chưa chấm bài ngay** khi nhận HTTP request. Thay vào đó, API chỉ kiểm tra dữ liệu đầu vào hợp lệ, ghi nhận bài nộp ở trạng thái `Processing` (in-memory) rồi **đẩy công việc (job)** vào hàng đợi `edusubmit.grading.jobs` trên RabbitMQ.
+- Do việc chấm điểm thực tế được `Grading.Worker` xử lý sau ở nền (mất thời gian trễ ~2s/bài), trả về **`202 Accepted`** phản ánh đúng ngữ nghĩa HTTP: *yêu cầu đã được tiếp nhận để xử lý bất đồng bộ, nhưng chưa hoàn tất tại thời điểm phản hồi*.
 
 ---
 
-## 3. Hướng dẫn chạy khi có môi trường RabbitMQ
+## 2. Luồng xử lý 5 bước
 
-### Bước 1: Bật RabbitMQ broker
-- Dùng Docker:
-  ```powershell
-  docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-  ```
-- Hoặc mở dịch vụ RabbitMQ cài sẵn trên máy, sau đó truy cập giao diện quản trị tại `http://localhost:15672` (`guest` / `guest`).
+1. Client gửi `POST /api/submissions` kèm JSON gồm `assignmentId`, `studentId`, `answerText`, `priority` (1–3).
+2. `Submission.Api` validate dữ liệu đầu vào (JSON hợp lệ, đủ `answerText`, `priority` trong khoảng cho phép). Nếu sai sẽ trả `400 Bad Request` và không đẩy vào queue.
+3. Nếu hợp lệ, `Submission.Api` tạo `submissionId` (ví dụ `1001`, `1002`, `1003`), lưu trạng thái `Processing` và publish message lên hàng đợi `edusubmit.grading.jobs` trên RabbitMQ, đồng thời trả ngay **`202 Accepted`** kèm `statusUrl`.
+4. `Grading.Worker` lắng nghe hàng đợi `edusubmit.grading.jobs`, lần lượt nhận từng job, mô phỏng chấm bài (delay 2 giây) và in log điểm số (`Da cham submission ...`).
+5. Sau khi chấm xong, worker gửi xác nhận `ack` để RabbitMQ gỡ message khỏi hàng đợi (`Ready` và `Unacked` giảm về `0`).
 
-### Bước 2: Chạy `Submission.Api` (Cửa sổ 1 – cổng 5000)
+> **Lưu ý về trạng thái `GET /api/submissions/{id}`:** Trong bản demo này, `Submission.Api` lưu trạng thái in-memory và không nhận callback/event cập nhật ngược lại từ `Grading.Worker`, nên khi gọi `GET` sau khi worker đã chấm xong, `status` trả về từ API vẫn là `Processing`.
+
+---
+
+## 3. Ý nghĩa trạng thái `Ready` và `Unacked` trên RabbitMQ Management
+
+- **`Ready`:** Số lượng message đang nằm chờ trong hàng đợi `edusubmit.grading.jobs`, chưa được worker nào nhận (ví dụ khi tắt `Grading.Worker` và gửi 3 bài nộp thì `Ready = 3`).
+- **`Unacked`:** Số lượng message đã được broker giao cho worker xử lý nhưng worker chưa gửi tín hiệu xác nhận (`ack`).
+
+---
+
+## 4. Hướng dẫn chạy
+
 ```powershell
+# 1. Đảm bảo dịch vụ RabbitMQ đang chạy
+Get-Service RabbitMQ
+
+# 2. Cửa sổ 1: Chạy Submission.Api (cổng 5000)
+cd "D:\ThuchanhPTUDPT\vts_v2\CNTTK23E\Vàng Thị Sinh - dtc241200007\Bai6\AsyncQueueSubmissionSystem"
 dotnet run --project src/Submission.Api
-```
 
-### Bước 3: Thử nộp bài khi CHƯA bật worker (Thí nghiệm 1 – tách rời thời gian)
-Mở `requests.http` bằng extension **REST Client** và gửi các ca `POST /api/submissions`:
-- API trả về ngay **`202 Accepted`** (dự kiến ~10 ms) kèm `Location: /api/submissions/1001` và `status: "Processing"`.
-- Trên trang `http://localhost:15672` → tab **Queues** → hàng đợi `edusubmit.grading.jobs` tăng `Ready` tương ứng số bài đã nộp, `Unacked = 0`.
-
-### Bước 4: Bật `Grading.Worker` (Cửa sổ 2)
-```powershell
+# 3. Cửa sổ 2: Chạy Grading.Worker
+cd "D:\ThuchanhPTUDPT\vts_v2\CNTTK23E\Vàng Thị Sinh - dtc241200007\Bai6\AsyncQueueSubmissionSystem"
 dotnet run --project src/Grading.Worker
 ```
-- Các bài tồn đọng được chấm lần lượt (mỗi bài 2 giây) và in ra `Da cham submission ...`.
-- Tab **Queues** trở về `Ready = 0`, `Unacked = 0`.
+
+Giao diện quản trị RabbitMQ: `http://localhost:15672` (tài khoản `guest` / `guest`).
 
 ---
 
-## 4. Giải thích kiến trúc
+## 5. Kết quả kiểm thử & Ảnh minh chứng
 
-### Vì sao `POST /api/submissions` trả `202 Accepted` thay vì `200 OK`?
-- **`200 OK`** có nghĩa là yêu cầu đã xử lý xong và kết quả cuối cùng (điểm số) đã nằm ngay trong phản hồi (như Bài 5 đồng bộ phải chờ chấm 2 giây).
-- **`202 Accepted`** có nghĩa là máy chủ **đã tiếp nhận** bài nộp và đẩy việc vào hàng đợi thành công, nhưng việc chấm bài sẽ diễn ra **bất đồng bộ ở tiến trình nền**. Nhờ đó máy khách nhận phản hồi nhanh (~10 ms), không bị nghẽn kết nối HTTP và có thể hỏi lại trạng thái qua `statusUrl`.
+### 5.1. Ca `CD1` – Gửi 3 bài khi chưa bật Worker (`202 Accepted`, `Ready = 3`)
 
-### Luồng xử lý 5 bước
+- Khi `Grading.Worker` đang tắt, gửi 3 request `POST /api/submissions` (`#1001`, `#1002`, `#1003`) đều trả mã **`202`**.
+- Trên RabbitMQ Management (`localhost:15672/#/queues`), hàng đợi `edusubmit.grading.jobs` giữ nguyên **`Ready = 3`**, **`Unacked = 0`**, **`Total = 3`**.
 
-```mermaid
-flowchart LR
-    C["Sinh viên (Client)"] -- "1. POST /api/submissions" --> A["Submission.Api :5000 (Producer)"]
-    A -- "2. 202 Accepted + statusUrl" --> C
-    A -- "3. BasicPublishAsync (JSON)" --> Q["RabbitMQ :5672 (edusubmit.grading.jobs)"]
-    Q -- "4. Deliver (notify)" --> W["Grading.Worker (Consumer)"]
-    W -- "5. Chấm 2s -> BasicAckAsync" --> Q
-```
+![Minh chứng CD1 - Ready = 3 trên RabbitMQ](../anh/CD1.png)
 
-1. **Client → API:** Sinh viên gửi `POST /api/submissions` kèm bài làm.
-2. **API → Client:** API kiểm tra đầu vào, cấp `submissionId`, lưu trạng thái `Processing` và trả ngay `202 Accepted` kèm `statusUrl`.
-3. **API → RabbitMQ:** API đóng gói `GradingJobMessage` (JSON, `Persistent = true`) và đẩy vào hàng đợi bền `edusubmit.grading.jobs`.
-4. **RabbitMQ → Worker:** Broker chủ động đẩy thông điệp tới một `Grading.Worker` đang rảnh (cơ chế *notify* + `prefetch = 1`).
-5. **Worker → RabbitMQ:** Worker chấm bài (giả lập 2 giây), chỉ khi chấm xong mới gọi `BasicAckAsync` để broker xóa thông điệp khỏi hàng đợi.
+### 5.2. Ca `CD2` – Bật Worker xử lý toàn bộ bài tồn đọng (`Ready = 0`)
 
-### Ý nghĩa `Ready` và `Unacked` trong RabbitMQ Management (`http://localhost:15672`)
-- **`Ready`:** Số thông điệp đang nằm chờ trong hàng đợi, chưa được giao cho worker nào.
-- **`Unacked`:** Số thông điệp broker đã giao cho worker đang xử lý nhưng worker chưa gửi `BasicAckAsync`. Nếu worker tắt đột ngột trước khi ack, thông điệp ở trạng thái `Unacked` sẽ quay về `Ready` để giao lại.
+- Sau khi khởi động `Grading.Worker [W1]`, worker lần lượt nhận và chấm xong 3 bài `#1001`, `#1002`, `#1003` (`score=8`, tổng `3`).
+- Trên RabbitMQ Management, hàng đợi `edusubmit.grading.jobs` trở về **`Ready = 0`**, **`Unacked = 0`**.
+
+![Minh chứng CD2 - Worker chấm xong và Ready = 0](../anh/CD2.png)
 
 ---
 
-## 5. Bài tập BT1 – BT4
+### 5.3. Bảng tổng hợp các ca phá thử (`PT1` – `PT4`)
 
-### BT1 (Bắt buộc): Thêm `Priority` và kiểm tra đầu vào (trả 400)
-- Đã thêm `int Priority = 1` ở cuối `SubmitAssignmentRequest` và `GradingJobMessage` (giá trị mặc định `= 1` để tương thích ngược).
-- `POST /api/submissions` đã cài đặt kiểm tra đầu vào:
-  - Thiếu `studentId` hoặc `answerText` → trả `400 Bad Request`.
-  - `priority` ngoài khoảng `1..3` (ví dụ `priority = 9`) → trả `400 Bad Request`.
-- `Grading.Worker` in rõ `priority=...` khi nhận và sau khi chấm xong.
+| Mã ca | Tình huống kiểm thử | Kết quả thực tế | Giải thích |
+| :--- | :--- | :--- | :--- |
+| **PT1** | Gửi JSON hỏng (`{ abc`) và gửi thiếu trường bắt buộc `answerText` | Cả 2 đều trả mã lỗi **`400`**. Log `Submission.Api` ghi nhận `InvalidJsonRequestBody` với JSON hỏng. | API chặn dữ liệu sai ngay ở đầu vào, không đẩy message lỗi vào hàng đợi (worker không nhận bài rác). |
+| **PT2** | Gửi `priority` không hợp lệ (`priority = 9`) | Trả mã lỗi **`400`**, worker không nhận thêm bài. | Hệ thống kiểm tra miền giá trị hợp lệ của `priority` trước khi publish vào RabbitMQ. |
+| **PT3** | Dừng (`Ctrl+C`) và bật lại `Grading.Worker` khi đang chạy | Worker dừng in `Da dung`, sau khi bật lại tiếp tục lắng nghe và chấm bình thường (`#1008`, `#1009`). | Đảm bảo thao tác dừng/khởi động lại worker an toàn, kết nối lại hàng đợi `edusubmit.grading.jobs`. |
+| **PT4** | Tắt dịch vụ `RabbitMQ` (`Stop-Service RabbitMQ`) rồi gửi `POST /api/submissions` | API trả mã lỗi **`500 Internal Server Error`**, log `Submission.Api` báo exception khi không publish được tới broker (`Program.cs`). | Khi message broker ngừng hoạt động, API không thể đưa job vào hàng đợi nên ném lỗi 500. |
 
-### BT2: Chạy 3 `Grading.Worker` cùng lúc, gửi 10 bài (Competing Consumers)
-```powershell
-$env:WORKER_NAME="W1"; dotnet run --project src/Grading.Worker
-$env:WORKER_NAME="W2"; dotnet run --project src/Grading.Worker
-$env:WORKER_NAME="W3"; dotnet run --project src/Grading.Worker
-```
-| Worker | Phân chia công việc (lý thuyết) | Số bài dự kiến |
-| --- | --- | --- |
-| **W1** | Nhận từng bài khi rảnh (`prefetch = 1`) | ~3 |
-| **W2** | Nhận từng bài khi rảnh (`prefetch = 1`) | ~3 |
-| **W3** | Nhận từng bài khi rảnh (`prefetch = 1`) | ~4 |
-| **Tổng** | Không trùng lặp, mỗi bài 1 worker chấm | **10** |
+#### Ảnh minh chứng các ca phá thử
 
-*Ghi chú: Chưa đo được ID bài thực tế trên máy do chưa bật được RabbitMQ.*
+**PT1 – JSON hỏng và thiếu `answerText` (trả `400`):**
 
-### BT3: Tắt worker trước khi ack và bật lại
-- Khi chạy W1 với `GRADING_DELAY_SECONDS=10` và gửi 1 bài, trên trang 15672 sẽ thấy `Ready = 0`, `Unacked = 1`.
-- Khi tắt W1 trước khi gọi `BasicAckAsync`, thông điệp quay lại `Ready = 1`.
-- Khi bật W2, W2 nhận lại bài đó với cờ `Redelivered = true` (`GIAO LAI`) và chấm xong (đảm bảo **at-least-once**).
+![Minh chứng PT1](../anh/PT1.png)
 
-### BT4: `Notification.Worker` nghe CÙNG hàng đợi `edusubmit.grading.jobs`
-- **Phân tích:** Cả hai **KHÔNG** cùng nhận một bài nộp. Vì nghe chung một hàng đợi, RabbitMQ chia thông điệp theo mô hình *competing consumers*. Do `Notification.Worker` không có độ trễ 2 giây, nó sẽ lấy mất phần lớn bài nộp khiến các bài đó không được chấm.
-- **Đề xuất cách sửa (Fanout Exchange – Bài 7):** Tạo một **`fanout` exchange** và gắn **mỗi dịch vụ một hàng đợi riêng** (`queue.grading`, `queue.notification`) bind vào exchange đó để mỗi thông điệp được sao chép tới cả hai dịch vụ.
+**PT2 – `priority` không hợp lệ (`priority = 9`, trả `400`):**
 
----
+![Minh chứng PT2](../anh/PT2.png)
 
-## 6. Bảng Phá thử
+**PT3 – Dừng và bật lại `Grading.Worker`:**
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-| --- | --- | --- | --- |
-| Chạy/kết nối khi chưa có Docker và RabbitMQ | Không kết nối được broker và không chạy được luồng hàng đợi thực tế | Chưa chạy được Docker/RabbitMQ trên máy do ổ `C:` chỉ còn `0.23 GB` trống (`exit code: 8` / `ERROR_DISK_FULL`) | Cần có broker RabbitMQ hoạt động tại cổng `5672` để publish và consume thông điệp qua AMQP |
-| POST thiếu `answerText` | Nếu API không kiểm tra sẽ lỗi ở worker/kẹt `Unacked`; đã sửa BT1 thì API trả `400 Bad Request` ngay | Đã cài đặt kiểm tra đầu vào ở `Submission.Api` (chưa test end-to-end với broker thật) | Kiểm tra dữ liệu đầu vào sớm ngay tại API giúp tránh đẩy dữ liệu thiếu vào hàng đợi |
-| POST JSON hỏng `{ abc` | API không đọc được thân JSON và trả lỗi `400 Bad Request` ngay | Chưa test trực tiếp với server/broker đang chạy | Minimal API tự từ chối ngay bước parse JSON body |
-| Đổi tên `GradingQueue` ở worker khác với API | Worker không báo lỗi nhưng không nhận được bài nào vì nghe nhầm hàng đợi | Chưa kiểm chứng trực tiếp trên trang quản trị `15672` | `QueueDeclareAsync` tự tạo hàng đợi mới nếu gõ khác tên |
-| Chạy `Notification.Worker` nghe chung hàng đợi với `Grading.Worker` | Hai worker tranh nhau thông điệp khiến nhiều bài không được chấm | Chưa chạy kiểm chứng trực tiếp do chưa có broker | Một hàng đợi = chia việc (competing consumers), muốn cùng nhận phải dùng `fanout` |
-| Tắt `Grading.Worker` giữa lúc đang chấm (chưa ack) | Bài đang chấm dở không mất mà quay lại hàng đợi (`Ready`) | Chưa chạy kiểm chứng trực tiếp do chưa có broker | Nhờ `autoAck: false` và chỉ gọi `BasicAckAsync` sau khi chấm xong |
+![Minh chứng PT3](../anh/PT3.png)
+
+**PT4 – Tắt dịch vụ RabbitMQ rồi gửi POST (trả `500 Internal Server Error`):**
+
+![Minh chứng PT4](../anh/PT4.png)
