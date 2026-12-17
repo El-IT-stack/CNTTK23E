@@ -1,0 +1,78 @@
+@host = http://localhost:5000
+
+### Ca 1: Kiem tra dich vu (200 OK)
+GET {{host}}/
+
+### Ca 2: Man hinh danh sach SV (200 OK)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 3: Bang dieu khien GV - co submissionCount va maxPoints (200 OK)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate maxPoints submissionCount } }"
+}
+
+### Pha thu 1: Truong khong ton tai - score (400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Pha thu 2: Phan biet hoa thuong - Title (400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Pha thu 3: Truy van long chua ho tro - submissions (400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Pha thu 4: Argument chua ho tro - assignment(id: 1) (400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Pha thu 5: Truong trung lap - id id (200 OK - Distinct loai bo trung)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Pha thu 6: Truong goc la dung cung assignments (200 OK - bo qua banana)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Pha thu 7: Thieu header Content-Type (415 Unsupported Media Type)
+POST {{host}}/graphql
+
+{
+  "query": "query { assignments { id } }"
+}
+
+### Pha thu 8: Goi nham phuong thuc GET (405 Method Not Allowed)
+GET {{host}}/graphql?query={assignments{id}}
