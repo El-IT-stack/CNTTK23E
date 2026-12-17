@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:5000
+
+### 0. Kiem tra trang chu va REST endpoint so sanh
+GET {{baseUrl}}/
+
+###
+GET {{baseUrl}}/api/assignments
+
+### 1. Truy van gon cho man hinh sinh vien (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 2. Truy van bang dieu khien giang vien - co truong tinh ra submissionCount (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 3. Pha thu Ca 1: Phan biet chu hoa/thuong (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 4. Pha thu Ca 2: Truy van long chua ho tro (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### 5. Pha thu Ca 3: Tham so argument chua ho tro (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### 6. Pha thu Ca 4: Truong trung lap tu dong loc Distinct (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### 7. Pha thu Ca 5: Nhieu root field - Regex chi bat assignments (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### 8. Pha thu Ca 6: POST thieu Content-Type (415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{"query": "{ assignments { id } }"}
+
+### 9. Pha thu Ca 7: Goi sai phuong thuc GET (405 Method Not Allowed)
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### 10. Pha thu Ca 8: Sai ten khoa JSON -> Query = null (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id } }"
+}
