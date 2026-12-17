@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:5200
+
+### 1. Thong tin dich vu - mong doi 200
+GET {{baseUrl}}/
+
+### 2. Query gon - mong doi 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### 3. Query du nam truong - mong doi 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### 4. Truong price khong ho tro - mong doi 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### 5. Query rong - mong doi 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Title sai chu hoa - mong doi 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### 7. Sai HTTP method - mong doi 405
+GET {{baseUrl}}/graphql
+
+### 8. Thieu Content-Type - mong doi 415
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { books { id } }"
+}
+
+### 9. Root book va argument chua ho tro - mong doi 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### 10. Trung truong duoc loai bo - mong doi 200, moi object chi co mot id
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id id title } }"
+}
+
+### 11. Kiem tra mat ket noi
+# Tat API, sau do chay:
+# dotnet run --project src/BookGraphql.Client -- http://localhost:5200
+# Client phai bao loi ket noi co kiem soat va tra exit code 1.
