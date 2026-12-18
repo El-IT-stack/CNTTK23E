@@ -28,10 +28,11 @@ Trong kiến trúc hàng đợi bất đồng bộ (Message Queue):
 
 ---
 
-### Câu 3. Sự khác nhau khi tắt `Grading.Worker` so với tắt RabbitMQ Broker? Khi Worker tắt giữa chừng lúc đang chấm thì điều gì xảy ra?
+## 3. Sự khác nhau khi tắt `Grading.Worker` so với tắt RabbitMQ Broker? Khi Worker tắt giữa chừng lúc đang chấm thì điều gì xảy ra?
 - **Tắt `Grading.Worker` (ca CD1/PT3):** `Submission.Api` vẫn hoạt động bình thường, nhận bài và trả **`202 Accepted`**; job nằm chờ an toàn trên hàng đợi `edusubmit.grading.jobs` (`Ready`). Khi bật lại Worker, các bài tồn đọng được tiếp tục nhận và chấm xong (`Ready = 0`).
 - **Tắt RabbitMQ Broker (PT4):** Mất thành phần trung chuyển tin nhắn nên `Submission.Api` không publish được và trả **`500 Internal Server Error`** (lỗi kết nối broker). Vì vậy trong thực tế, Broker là hạ tầng lõi cần có cơ chế dự phòng (cluster / HA).
 - **Tắt `Grading.Worker` giữa lúc đang chấm / nhiều worker cùng đọc một hàng đợi:** Khi Worker dừng trước khi hoàn tất xác nhận (`ack`) hoặc rớt kết nối, message chưa được xóa khỏi queue nên Broker giữ lại/đưa về trạng thái sẵn sàng để giao lại cho Worker khác (hoặc Worker sau khi khởi động lại), tránh mất bài. Khi có nhiều worker cùng lắng nghe một hàng đợi (với giới hạn `prefetch` phù hợp), tải chấm được chia đều và mỗi job chỉ do một worker xử lý tại một thời điểm. Nếu hệ thống có thêm luồng thông báo/sự kiện (ví dụ `Notification.Worker` hoặc kênh đẩy trạng thái), phần này tách riêng với luồng chấm để rớt kết nối thông báo không làm mất job chấm điểm — client vẫn đối chiếu lại trạng thái cuối qua REST (`GET`).
+
 ---
 
 ## 4. Hướng dẫn chạy
@@ -64,7 +65,7 @@ Giao diện quản trị RabbitMQ: `http://localhost:15672` (tài khoản `guest
 
 ### 5.2. Ca `CD2` – Bật Worker xử lý toàn bộ bài tồn đọng (`Ready = 0`)
 
-- Sau khi khởi động `Grading.Worker [W1]`, worker lần lượt nhận và chấm xong 3 bài `#1001`, `#1002`, `#1003` (`score=8`, tổng `3`).
+- Sau khi khởi động `Grading.Worker [W1]`, worker lần lượt nhận và chấm xong 3 bài `#1001`, `#1002`, `#1003` (`score=6`, tổng `3`).
 - Trên RabbitMQ Management, hàng đợi `edusubmit.grading.jobs` trở về **`Ready = 0`**, **`Unacked = 0`**.
 
 ![Minh chứng CD2 - Worker chấm xong và Ready = 0](../anh/CD2.png)
@@ -77,8 +78,8 @@ Giao diện quản trị RabbitMQ: `http://localhost:15672` (tài khoản `guest
 | :--- | :--- | :--- | :--- |
 | **PT1** | Gửi JSON hỏng (`{ abc`) và gửi thiếu trường bắt buộc `answerText` | Cả 2 đều trả mã lỗi **`400`**. Log `Submission.Api` ghi nhận `InvalidJsonRequestBody` với JSON hỏng. | API chặn dữ liệu sai ngay ở đầu vào, không đẩy message lỗi vào hàng đợi (worker không nhận bài rác). |
 | **PT2** | Gửi `priority` không hợp lệ (`priority = 9`) | Trả mã lỗi **`400`**, worker không nhận thêm bài. | Hệ thống kiểm tra miền giá trị hợp lệ của `priority` trước khi publish vào RabbitMQ. |
-| **PT3** | Dừng (`Ctrl+C`) và bật lại `Grading.Worker` khi đang chạy | Worker dừng in `Da dung`, sau khi bật lại tiếp tục lắng nghe và chấm bình thường (`#1008`, `#1009`). | Đảm bảo thao tác dừng/khởi động lại worker an toàn, kết nối lại hàng đợi `edusubmit.grading.jobs`. |
-| **PT4** | Tắt dịch vụ `RabbitMQ` (`Stop-Service RabbitMQ`) rồi gửi `POST /api/submissions` | API trả mã lỗi **`500 Internal Server Error`**, log `Submission.Api` báo exception khi không publish được tới broker (`Program.cs`). | Khi message broker ngừng hoạt động, API không thể đưa job vào hàng đợi nên ném lỗi 500. |
+| **PT3** | Dừng (`Ctrl+C`) và bật lại `Grading.Worker` khi đang chạy | Worker dừng in `Da dung`, sau khi bật lại tiếp tục lắng nghe và chấm bình thường các bài tồn đọng (PT3a gửi `#1005`; PT3b dùng ảnh cũ có đường dẫn MSSV). | Đảm bảo thao tác dừng/khởi động lại worker an toàn, kết nối lại hàng đợi `edusubmit.grading.jobs`. |
+| **PT4** | Tắt và bật lại dịch vụ `RabbitMQ` (`Stop-Service` / `Start-Service RabbitMQ`) rồi gửi `POST /api/submissions` | Khi tắt RabbitMQ, API trả mã lỗi **`500 Internal Server Error`** (PT4a). Khi bật lại RabbitMQ, gửi lại POST thành công trả **`202` / `Processing`** (`#1009`, PT4b). | Khi message broker ngừng hoạt động, API không thể đưa job vào hàng đợi nên ném lỗi 500; khi broker chạy lại thì luồng publish phục hồi. |
 
 #### Ảnh minh chứng các ca phá thử
 
@@ -95,8 +96,7 @@ Giao diện quản trị RabbitMQ: `http://localhost:15672` (tài khoản `guest
 ![Minh chứng PT3a](../anh/PT3a.png)
 ![Minh chứng PT3b](../anh/PT3b.png)
 
-
-**PT4 – Tắt và bật dịch vụ RabbitMQ rồi gửi POST (trả `500 Internal Server Error`):**
+**PT4 – Tắt và bật dịch vụ RabbitMQ rồi gửi POST:**
 
 ![Minh chứng PT4a](../anh/PT4a.png)
 ![Minh chứng PT4b](../anh/PT4b.png)
