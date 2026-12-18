@@ -28,11 +28,10 @@ Trong kiến trúc hàng đợi bất đồng bộ (Message Queue):
 
 ---
 
-## 3. Ý nghĩa trạng thái `Ready` và `Unacked` trên RabbitMQ Management
-
-- **`Ready`:** Số lượng message đang nằm chờ trong hàng đợi `edusubmit.grading.jobs`, chưa được worker nào nhận (ví dụ khi tắt `Grading.Worker` và gửi 3 bài nộp thì `Ready = 3`).
-- **`Unacked`:** Số lượng message đã được broker giao cho worker xử lý nhưng worker chưa gửi tín hiệu xác nhận (`ack`).
-
+### Câu 3. Sự khác nhau khi tắt `Grading.Worker` so với tắt RabbitMQ Broker? Khi Worker tắt giữa chừng lúc đang chấm thì điều gì xảy ra?
+- **Tắt `Grading.Worker` (ca CD1/PT3):** `Submission.Api` vẫn hoạt động bình thường, nhận bài và trả **`202 Accepted`**; job nằm chờ an toàn trên hàng đợi `edusubmit.grading.jobs` (`Ready`). Khi bật lại Worker, các bài tồn đọng được tiếp tục nhận và chấm xong (`Ready = 0`).
+- **Tắt RabbitMQ Broker (PT4):** Mất thành phần trung chuyển tin nhắn nên `Submission.Api` không publish được và trả **`500 Internal Server Error`** (lỗi kết nối broker). Vì vậy trong thực tế, Broker là hạ tầng lõi cần có cơ chế dự phòng (cluster / HA).
+- **Tắt `Grading.Worker` giữa lúc đang chấm / nhiều worker cùng đọc một hàng đợi:** Khi Worker dừng trước khi hoàn tất xác nhận (`ack`) hoặc rớt kết nối, message chưa được xóa khỏi queue nên Broker giữ lại/đưa về trạng thái sẵn sàng để giao lại cho Worker khác (hoặc Worker sau khi khởi động lại), tránh mất bài. Khi có nhiều worker cùng lắng nghe một hàng đợi (với giới hạn `prefetch` phù hợp), tải chấm được chia đều và mỗi job chỉ do một worker xử lý tại một thời điểm. Nếu hệ thống có thêm luồng thông báo/sự kiện (ví dụ `Notification.Worker` hoặc kênh đẩy trạng thái), phần này tách riêng với luồng chấm để rớt kết nối thông báo không làm mất job chấm điểm — client vẫn đối chiếu lại trạng thái cuối qua REST (`GET`).
 ---
 
 ## 4. Hướng dẫn chạy
