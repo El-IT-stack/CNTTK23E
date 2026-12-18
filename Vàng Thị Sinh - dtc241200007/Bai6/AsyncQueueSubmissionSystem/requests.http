@@ -1,9 +1,11 @@
 @baseUrl = http://localhost:5000
 
-### 1. Kiểm tra API đang chạy (200 OK)
+### 1. Kiểm tra API đang chạy
+# Mong đợi: 200 OK, trả về thông tin dịch vụ Submission.Api và tên hàng đợi edusubmit.grading.jobs.
 GET {{baseUrl}}/
 
-### 2. Nộp bài hợp lệ - mặc định priority = 1 (202 Accepted)
+### 2. Nộp bài hợp lệ - mặc định priority = 1
+# Mong đợi: 202 Accepted ngay lập tức, trả về submissionId (vd: 1001), status = Processing và đẩy job vào edusubmit.grading.jobs.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -13,7 +15,8 @@ Content-Type: application/json
   "answerText": "Hang doi RabbitMQ tach roi ben gui va ben nhan ve mat thoi gian, giup API tra 202 ngay."
 }
 
-### 3. Nộp bài hợp lệ với priority = 3 (khẩn) - BT1 (202 Accepted)
+### 3. Nộp bài hợp lệ với priority = 3 (khẩn) - BT1
+# Mong đợi: 202 Accepted với priority = 3; Grading.Worker ghi nhận mức ưu tiên 3 khi nhận bài.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,13 +27,16 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 4. Hỏi trạng thái bài nộp vừa tạo (200 OK -> Processing)
+### 4. Hỏi trạng thái bài nộp vừa tạo
+# Mong đợi: 200 OK, trả về thông tin bài nộp 1001 (in-memory demo giữ trạng thái Processing).
 GET {{baseUrl}}/api/submissions/1001
 
-### 5. Hỏi trạng thái mã bài nộp không tồn tại (404 Not Found)
+### 5. Hỏi trạng thái mã bài nộp không tồn tại
+# Mong đợi: 404 Not Found cho mã bài nộp không tồn tại (9999).
 GET {{baseUrl}}/api/submissions/9999
 
-### 6. BT1 - Nộp bài thiếu answerText (400 Bad Request, không vào hàng đợi)
+### 6. BT1 - Nộp bài thiếu answerText
+# Mong đợi: 400 Bad Request, bị từ chối ở đầu vào và không đẩy message vào hàng đợi.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -40,7 +46,8 @@ Content-Type: application/json
   "answerText": ""
 }
 
-### 7. BT1 - Nộp bài với priority = 9 ngoài phạm vi 1..3 (400 Bad Request)
+### 7. BT1 - Nộp bài với priority = 9 ngoài phạm vi 1..3
+# Mong đợi: 400 Bad Request do priority nằm ngoài miền hợp lệ 1..3, không vào hàng đợi.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -51,13 +58,15 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 8. Gửi JSON hỏng (400 Bad Request, Minimal API từ chối trước khi vào hàng đợi)
+### 8. Gửi JSON hỏng
+# Mong đợi: 400 Bad Request (InvalidJsonRequestBody), Minimal API chặn trước khi publish lên RabbitMQ.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 9. So sánh xử lý đồng bộ (200 OK sau ~2000 ms)
+### 9. So sánh xử lý đồng bộ
+# Mong đợi: 200 OK sau khoảng ~2000 ms (luồng bị chặn chờ xử lý xong mới phản hồi, khác với 202 Accepted).
 POST {{baseUrl}}/api/submissions/sync-demo
 Content-Type: application/json
 
@@ -68,6 +77,7 @@ Content-Type: application/json
 }
 
 ### 10. Ghi chú ca tắt RabbitMQ
+# Mong đợi: Khi tắt dịch vụ/container RabbitMQ rồi gửi POST /api/submissions, API không kết nối được broker và trả HTTP 500 (BrokerUnreachableException).
 # Tắt dịch vụ RabbitMQ (hoặc dừng container docker) rồi gửi lại ca số 2 (POST /api/submissions):
 # -> API không kết nối được tới broker và trả về HTTP 500 (RabbitMQ.Client.Exceptions.BrokerUnreachableException).
 # Điều này cho thấy phụ thuộc thời gian chuyển từ Grading.Worker sang Broker RabbitMQ.
