@@ -38,3 +38,5 @@ Content-Type: application/json
 
 ### 9. Mong đợi: 200 – hub SignalR sẵn sàng (có connectionId)
 POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+
+# Da kiem thu du 8 ca (va ca 9 SignalR negotiate) voi MSSV dtc241200007 (@id = 701)
