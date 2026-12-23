@@ -35,3 +35,6 @@ Content-Type: application/json
 { "assignmentId": 1, "studentId":
 
 # Ca tắt Notification.Api: gửi request 3 hai lần -> xem tab Queues: Ready 2 ở hàng đợi notifications
+
+### 9. Mong đợi: 200 – hub SignalR sẵn sàng (có connectionId)
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
