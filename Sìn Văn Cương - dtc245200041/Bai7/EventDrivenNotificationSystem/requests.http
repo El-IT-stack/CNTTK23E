@@ -30,4 +30,7 @@ GET {{api}}/api/submissions/99999
 POST {{api}}/api/submissions
 Content-Type: application/json
 
-{ "assignmentId": 1, "studentId":
+{ "assignmentId": 1, "studentId": }
+
+### 9. Mong đợi: 400 - JSON hỏng
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
