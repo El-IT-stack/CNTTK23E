@@ -249,22 +249,25 @@ dotnet run --project src/Submission.RealtimeClient
 
 ## 6. Danh mục ảnh minh chứng (`Bai7\anh\`)
 
-| Tên ảnh | Nội dung theo giáo trình | Ghi chú |
+| Tên ảnh | Nội dung theo giáo trình | Trạng thái |
 | :--- | :--- | :--- |
-| `B1.png` | Trang Overview RabbitMQ Management (`http://localhost:15672`) | Đã chụp từ RabbitMQ 4.4.2 |
-| `B2.png` | 4 cửa sổ Split Terminal `PubSubDemo`: publisher + `order.*` (3) + `user.*` (2) + `#` (5) | Chụp từ VS Code / Terminal |
-| `B3.png` | Tab Exchanges → `demo.events` → bảng Bindings 3 dòng (`#`, `order.*`, `user.*`) | Đã chụp từ RabbitMQ 4.4.2 |
-| `B4.png` | 4 cửa sổ `EduSubmit 7.3`: Submission.Api, Notification.Api, Grading.Worker, RealtimeClient | Chụp từ VS Code / Terminal |
-| `B5.png` | Tab Connections: `Grading.Worker-dtc241200007` & `Notification.Api-dtc241200007` | Đã chụp từ RabbitMQ 4.4.2 |
-| `B6.png` | VS Code: `requests.http` bên trái, phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Chụp từ VS Code REST Client |
-| `B7.png` | Cửa sổ `Analytics.Worker` in đủ `submission.received` và `submission.graded` (BT1 cộng điểm) | Chụp từ VS Code / Terminal |
-| `PT1.png` | 3 cửa sổ: publisher (`order.created.v2`), `order.*`, `order.#` | Chụp từ VS Code / Terminal |
-| `PT2a.png` | Tab Queues: `edusubmit.notifications.submission-graded` (`Ready = 2`, `Consumers = 0`) | Đã chụp từ RabbitMQ 4.4.2 |
-| `PT2b.png` | Cửa sổ `Notification.Api` vừa bật lại nhận 2 sự kiện tồn đọng | Chụp từ VS Code / Terminal |
-| `PT3.png` | Code sửa tạm `"submission.grade"` + cửa sổ worker + cửa sổ máy khách hết giờ 15s | Chụp từ VS Code / Terminal |
-| `PT4a.png` | Chạy `-- dup` khi có khối chống trùng (`Nhan` + `Bo qua trung lap`) | Chụp từ VS Code / Terminal |
-| `PT4b.png` | Chạy `-- dup` khi đã comment khối chống trùng (`Nhan` 2 lần cùng `EventId`) | Chụp từ VS Code / Terminal |
+| `B1.png` | Trang Overview RabbitMQ Management (`http://localhost:15672`) | Đã chụp |
+| `B2.png` | 4 cửa sổ Split Terminal `PubSubDemo`: publisher + `order.*` (3) + `user.*` (2) + `#` (5) | Đã chụp |
+| `B3.png` | Tab Exchanges → `demo.events` → bảng Bindings 3 dòng (`#`, `order.*`, `user.*`) | Đã chụp |
+| `B4.png` | 4 cửa sổ `EduSubmit 7.3`: Submission.Api, Notification.Api, Grading.Worker, RealtimeClient | Đã chụp |
+| `B5.png` | Tab Connections: `Grading.Worker-dtc241200007` & `Notification.Api-dtc241200007` | Đã chụp |
+| `B6.png` | VS Code: `requests.http` bên trái, phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Đã chụp |
+| `B7.png` | Cửa sổ `Analytics.Worker` in đủ `submission.received` và `submission.graded` (BT1 cộng điểm) | Đã chụp |
+| `PT1.png` | 3 cửa sổ: publisher (`order.created.v2`), `order.*`, `order.#` | Đã chụp |
+| `PT2a.png` | Tab Queues: `edusubmit.notifications.submission-graded` (`Ready = 2`, `Consumers = 0`) | Đã chụp |
+| `PT2b.png` | Cửa sổ `Notification.Api` vừa bật lại nhận 2 sự kiện tồn đọng | Đã chụp |
+| `PT3.png` | Code sửa tạm `"submission.grade"` + cửa sổ worker + cửa sổ máy khách hết giờ 15s | Đã chụp |
+| `PT4a.png` | Chạy `-- dup` khi có khối chống trùng (`Nhan` + `Bo qua trung lap`) | Đã chụp |
+| `PT4b.png` | Chạy `-- dup` khi đã comment khối chống trùng (`Nhan` 2 lần cùng `EventId`) | Đã chụp |
 
 ![B1 - RabbitMQ Management Overview](anh/B1.png)
+![B2 - 4 cửa sổ PubSubDemo](anh/B2.png)
 ![B3 - Exchange demo.events Bindings](anh/B3.png)
+![B4 - 4 cửa sổ EduSubmit 7.3 và SignalR](anh/B4.png)
 ![B5 - RabbitMQ Connections mang MSSV dtc241200007](anh/B5.png)
+![B6 - Kiểm thử requests.http phản hồi Ca 5 200 Graded](anh/B6.png)
