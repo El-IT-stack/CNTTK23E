@@ -1,6 +1,6 @@
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = dtc245200041
+@id = 4101
 
 ### 1. Mong đợi: 200 - Submission.Api chạy
 GET {{api}}/
