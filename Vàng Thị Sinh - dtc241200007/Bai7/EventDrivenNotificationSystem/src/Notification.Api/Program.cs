@@ -80,7 +80,7 @@ public sealed class NotificationStore
         _items.GetValueOrDefault(submissionId);
 }
 
-// ===== Mã nguồn 7.11: dịch vụ nền subscribe sự kiện chấm xong =====
+// ===== Mã nguồn 7.11: dịch vụ nền subscribe sự kiện chấm xong (+ BT3 ghi nhật ký notifications.jsonl) =====
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
@@ -88,6 +88,8 @@ public sealed class RabbitMqGradedEventSubscriber(
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly SemaphoreSlim _logLock = new(1, 1);
+    private const string NotificationLogFile = "notifications.jsonl";
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -138,6 +140,30 @@ public sealed class RabbitMqGradedEventSubscriber(
             }
 
             store.Save(gradedEvent);
+
+            // BT3: ghi thêm mỗi sự kiện nhận được thành một dòng JSON vào notifications.jsonl
+            // Nếu ghi tệp bị lỗi -> BasicNackAsync(..., requeue: false) để tránh vòng lặp vô hạn (poison message)
+            try
+            {
+                await _logLock.WaitAsync(stoppingToken);
+                try
+                {
+                    var line = JsonSerializer.Serialize(gradedEvent) + Environment.NewLine;
+                    await File.AppendAllTextAsync(NotificationLogFile, line, Encoding.UTF8, stoppingToken);
+                }
+                finally
+                {
+                    _logLock.Release();
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Tag} Loi ghi tep {File} cho submission {SubmissionId} -> Nack (requeue: false)",
+                    StudentInfo.Tag, NotificationLogFile, gradedEvent.SubmissionId);
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
 
             var notification = new SubmissionNotification(
                 gradedEvent.SubmissionId,
