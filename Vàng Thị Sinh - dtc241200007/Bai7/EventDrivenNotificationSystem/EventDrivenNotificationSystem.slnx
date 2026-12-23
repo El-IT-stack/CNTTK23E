@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Analytics.Worker/Analytics.Worker.csproj" />
     <Project Path="src/EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
     <Project Path="src/Grading.Worker/Grading.Worker.csproj" />
     <Project Path="src/Notification.Api/Notification.Api.csproj" />
