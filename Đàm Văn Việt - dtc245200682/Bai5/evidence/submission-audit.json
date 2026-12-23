@@ -1,0 +1,24 @@
+{
+  "source_commit": "0c8569abffeb6a39e4823249c4ed41b0cf3fb2c9",
+  "submission_commit": "dc5f7c0cdd270605158f2b48e6c9b64d876a4f9c",
+  "base_commit": "0423696b5d8e715883d220e5de8500d2e0055272",
+  "files": 58,
+  "commits": 13,
+  "all_blobs_identical": true,
+  "only_own_folder": true,
+  "email": [
+    "dtc245200682@ictu.edu.vn"
+  ],
+  "doc_links_valid": true,
+  "submitted_solutions_build": {
+    "CalcGrpc": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "GrpcSubmissionSystem": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "note": "Audit of the 58-file code/document snapshot used when opening PR #236; later commits add submission metadata only."
+}

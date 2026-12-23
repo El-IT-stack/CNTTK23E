@@ -1,0 +1,13 @@
+type Assignment {
+  id: ID!
+  title: String!
+  description: String!
+  dueDate: String!
+  isOpen: Boolean!
+  submissionCount: Int!
+  maxPoints: Int!
+}
+
+type Query {
+  assignments: [Assignment!]!
+}

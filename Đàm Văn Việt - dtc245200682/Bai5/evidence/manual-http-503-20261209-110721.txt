@@ -1,0 +1,8 @@
+﻿Manual HTTP evidence - 2026-12-09 11:07:17 +07:00
+
+=== R06 - Grading stopped; API still running ===
+POST http://localhost:5000/api/submissions
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+HTTP 503 Service Unavailable
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.4","title":"Dich vu cham bai khong phan hoi","status":503,"detail":"gRPC DeadlineExceeded: "}
+PASS: expected HTTP 503

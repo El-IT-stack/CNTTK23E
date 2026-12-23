@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:5000
+
+### Service information (200)
+GET {{baseUrl}}/
+
+### REST assignments with every property (200)
+GET {{baseUrl}}/api/assignments
+
+### Student list: only fields used by the student screen (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title isOpen } }"
+}
+
+### Teacher dashboard (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title dueDate submissionCount } }"
+}
+
+### Assignment description and max points (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id description maxPoints } }"
+}
+
+### Unsupported field (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title score } }"
+}
+
+### Empty query (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Field names are case-sensitive (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id Title } }"
+}
+
+### Invalid query shape (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments }"
+}
+
+### Missing Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{"query":"{ assignments { id title } }"}
+
+### GET is not supported on /graphql (405)
+GET {{baseUrl}}/graphql

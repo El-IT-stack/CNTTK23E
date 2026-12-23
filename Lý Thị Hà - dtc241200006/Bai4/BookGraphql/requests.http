@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5200
+
+### Ca 1: Kiem tra dich vu dang chay (200 OK)
+GET {{baseUrl}}/
+
+### Ca 2: Truy van rut gon - chi lay id va title (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Ca 3: Truy van day du - tat ca 5 truong (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Ca 4: Truy van truong khong ho tro - price (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### Ca 5: Truy van rong (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 6 (Pha thu): Sai hoa thuong - Title thay vi title (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### Ca 7 (Pha thu): Truy van co argument book(id: 3) chua ho tro (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### Ca 8 (Pha thu): Gui GET /graphql thay vi POST (405 Method Not Allowed)
+GET {{baseUrl}}/graphql
+
+### Ca 9 (Pha thu): Thieu header Content-Type (415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { books { id title } }"
+}

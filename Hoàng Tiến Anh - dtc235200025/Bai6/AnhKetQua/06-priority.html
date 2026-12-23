@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f3f5f8;font:19px Arial;color:#152336}header{padding:22px 32px;background:#133455;color:white}h1{font-size:25px;margin:0 0 8px}main{padding:22px 32px}pre{background:white;border:1px solid #ccd5df;padding:18px;font:17px Consolas,monospace;white-space:pre-wrap;line-height:1.45}p{margin:8px 0}small{font-size:15px}</style><header><h1>Hoàng Tiến Anh — dtc235200025 — Bài 6</h1><div>06. BT1: Priority 3 → 202; Priority 9 → 400</div></header><main><p>Minh chứng từ kết quả chạy thật, ngày 17/12/2026.</p><small>Trang báo cáo hiển thị log/phản hồi đã lưu; không phải ảnh cửa sổ terminal.</small><pre>POST /api/submissions
+Request: {&quot;assignmentId&quot;: 6, &quot;studentId&quot;: &quot;dtc235200025&quot;, &quot;answerText&quot;: &quot;Hoàng Tiến Anh kiểm chứng HTTP 202 và Priority trong bài 6.&quot;, &quot;priority&quot;: 3}
+HTTP 202
+{&quot;submissionId&quot;: 1001, &quot;status&quot;: &quot;Processing&quot;, &quot;statusUrl&quot;: &quot;/api/submissions/1001&quot;}
+
+POST /api/submissions
+Request: {&quot;assignmentId&quot;: 6, &quot;studentId&quot;: &quot;dtc235200025&quot;, &quot;answerText&quot;: &quot;Hoàng Tiến Anh kiểm chứng HTTP 202 và Priority trong bài 6.&quot;, &quot;priority&quot;: 9}
+HTTP 400
+{&quot;error&quot;: &quot;priority chi nhan 1 (thuong), 2 (cao), 3 (khan).&quot;}
+</pre></main>

@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API
+GET {{baseUrl}}/
+
+### 2. REST - danh sach day du
+GET {{baseUrl}}/api/assignments
+
+### 3. REST - chi tiet bai tap
+GET {{baseUrl}}/api/assignments/1
+
+### 4. GraphQL - chi lay truong cho man hinh danh sach
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title dueDate isOpen submissionCount } }"
+}
+
+### 5. GraphQL - chi tiet va cac luot nop
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { id title description dueDate isOpen maxPoints submissionCount submissions { studentCode status submittedAt } } }"
+}
+
+### 6. GraphQL - assignment khong ton tai tra null
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 999) { id title } }"
+}
+
+### 7. GraphQL - field khong ton tai tra HTTP 400 va errors
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id fieldKhongTonTai } }"
+}
+
+### 8. GraphQL - sai cu phap (selection set chua dong)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title }"
+}
+
+### 9. GraphQL - thieu query
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "operationName": "MissingQuery"
+}

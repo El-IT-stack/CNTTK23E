@@ -1,0 +1,52 @@
+@baseUrl = http://localhost:5200
+
+### Service information (200)
+GET {{baseUrl}}/
+
+### Compact book list (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title } }"
+}
+
+### All supported book fields (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title author year genre } }"
+}
+
+### Unsupported field (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title price } }"
+}
+
+### Empty query (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Invalid query shape (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books }"
+}
+
+### GET is not supported on /graphql (405)
+GET {{baseUrl}}/graphql
+
+### Missing Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{"query":"{ books { id title } }"}

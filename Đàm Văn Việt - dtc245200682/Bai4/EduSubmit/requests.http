@@ -1,0 +1,138 @@
+@baseUrl = http://localhost:5000
+
+### E01 - service=Submission.GraphqlApi, graphqlEndpoint=/graphql
+# Expected: 200
+GET {{baseUrl}}/
+
+### E02 - REST trả đầy đủ 3 bài + danh sách submissions; cùng kho với GraphQL
+# Expected: 200
+GET {{baseUrl}}/api/assignments
+
+### E03 - Màn hình SV, mỗi bài CHỈ có id,title,isOpen (true,true,false)
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### E04 - Màn hình GV, đúng id,title,dueDate,submissionCount (2,1,0)
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### E05 - data=null, errors chứa score; không hasErrors
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id score } }"}
+
+### E06 - errors chứa khong duoc rong
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"   "}
+
+### E07 - Phân biệt hoa thường; errors chứa Title
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### E08 - CỐ Ý thiếu Content-Type; body lỗi có thể rỗng
+# Expected: 415
+POST {{baseUrl}}/graphql
+
+{"query":"{ assignments { id } }"}
+
+### E09 - Chỉ ánh xạ POST; Allow: POST
+# Expected: 405
+GET {{baseUrl}}/graphql
+
+### E10 - Sai khóa q, errors chứa khong duoc rong
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id } }"}
+
+### E11 - BT1, chỉ id,title,maxPoints; điểm lần lượt 10,10,20
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title maxPoints } }"}
+
+### E12 - BT2, chỉ title,submissions; con CHỈ studentCode,status; bài 3 mảng rỗng
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { studentCode status } } }"}
+
+### E13 - Kiểm tra lược đồ con; errors chứa score và Submission
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions { score } } }"}
+
+### E14 - Không hỗ trợ Query.assignment/argument; lỗi kiểm tra hoặc cú pháp
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { title } }"}
+
+### E15 - Gộp trường trùng; chỉ một id,title
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### E16 - BT2 parser kiểm tra cả tài liệu, không bỏ qua banana như Regex mẫu
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } assignments { id } }"}
+
+### E17 - Thiếu dấu }, errors chứa ket thuc dot ngot
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id }"}
+
+### E18 - title là scalar, không có tập chọn con
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title { id } } }"}
+
+### E19 - submissions là object list, bắt buộc chọn con
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions } }"}
+
+### E20 - Tập chọn rỗng không hợp lệ
+# Expected: 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { } }"}
+
+### E21 - Gộp hai trường gốc giống nhau; submissions có cả studentCode,status
+# Expected: 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id submissions { studentCode } } assignments { title submissions { status } } }"}

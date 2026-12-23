@@ -1,0 +1,336 @@
+{
+  "started": "2026-12-17T10:22:36.241169",
+  "output": "D:\\Ky2_year3\\PTUD_PhanTan\\bai6\\evidence\\20261217-102236",
+  "http": [
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1001,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1001"
+      },
+      "elapsedMs": 302.72,
+      "priority": 3
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1002,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1002"
+      },
+      "elapsedMs": 65.72,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1003,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1003"
+      },
+      "elapsedMs": 71.3,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1004,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1004"
+      },
+      "elapsedMs": 64.42,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1005,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1005"
+      },
+      "elapsedMs": 59.55,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1006,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1006"
+      },
+      "elapsedMs": 58.96,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1007,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1007"
+      },
+      "elapsedMs": 59.31,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1008,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1008"
+      },
+      "elapsedMs": 85.58,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1009,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1009"
+      },
+      "elapsedMs": 76.83,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1010,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1010"
+      },
+      "elapsedMs": 57.71,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1011,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1011"
+      },
+      "elapsedMs": 60.24,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1012,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1012"
+      },
+      "elapsedMs": 59.04,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1013,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1013"
+      },
+      "elapsedMs": 77.03,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1014,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1014"
+      },
+      "elapsedMs": 74.67,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1015,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1015"
+      },
+      "elapsedMs": 76.07,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1016,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1016"
+      },
+      "elapsedMs": 65.23,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1017,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1017"
+      },
+      "elapsedMs": 57.54,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1018,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1018"
+      },
+      "elapsedMs": 55.78,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1019,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1019"
+      },
+      "elapsedMs": 60.61,
+      "priority": 1
+    },
+    {
+      "code": 202,
+      "body": {
+        "submissionId": 1020,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1020"
+      },
+      "elapsedMs": 60.15,
+      "priority": 1
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "demo-ready5",
+      "queue": "demo.task.queue",
+      "ready": 5,
+      "unacked": 0,
+      "consumers": 0,
+      "time": "2026-12-17T10:22:45.069859"
+    },
+    {
+      "label": "demo-complete",
+      "queue": "demo.task.queue",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 1,
+      "time": "2026-12-17T10:23:10.465843"
+    },
+    {
+      "label": "worker-off-ready3",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 3,
+      "unacked": 0,
+      "consumers": 0,
+      "time": "2026-12-17T10:23:19.948318"
+    },
+    {
+      "label": "backlog-complete",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 1,
+      "time": "2026-12-17T10:23:34.899076"
+    },
+    {
+      "label": "bt2-complete",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 3,
+      "time": "2026-12-17T10:23:58.141634"
+    },
+    {
+      "label": "bt3-before-kill",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 0,
+      "unacked": 1,
+      "consumers": 1,
+      "time": "2026-12-17T10:24:15.088269"
+    },
+    {
+      "label": "bt3-after-kill",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 1,
+      "unacked": 0,
+      "consumers": 0,
+      "time": "2026-12-17T10:24:24.942249"
+    },
+    {
+      "label": "bt3-complete",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 1,
+      "time": "2026-12-17T10:24:35.146377"
+    },
+    {
+      "label": "bt4-complete",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 2,
+      "time": "2026-12-17T10:25:01.514136"
+    },
+    {
+      "label": "invalid-http-no-messages",
+      "queue": "edusubmit.grading.jobs",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "time": "2026-12-17T10:25:09.873545"
+    }
+  ],
+  "backlog": [
+    1001,
+    1002,
+    1003
+  ],
+  "bt2ElapsedSeconds": 8.21,
+  "bt2": {
+    "W1": [
+      1004,
+      1007,
+      1010,
+      1013
+    ],
+    "W2": [
+      1005,
+      1008,
+      1011
+    ],
+    "W3": [
+      1006,
+      1009,
+      1012
+    ]
+  },
+  "bt3": {
+    "submissionId": 1014,
+    "redelivered": true
+  },
+  "bt4": {
+    "graded": [
+      1015,
+      1017,
+      1019
+    ],
+    "notifiedOnly": [
+      1016,
+      1018,
+      1020
+    ]
+  },
+  "conflictingDeclaration": {
+    "httpStatus": 400,
+    "response": {
+      "error": "bad_request",
+      "reason": "inequivalent arg 'durable' for queue 'edusubmit.grading.jobs' in vhost '/': received 'false' but current is 'true'"
+    }
+  },
+  "passed": true
+}

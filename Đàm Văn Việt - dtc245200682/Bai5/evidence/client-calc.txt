@@ -1,0 +1,41 @@
+Time: 2026-12-09T09:45:17.198368+07:00
+Command: dotnet D:\ptudpt\bai5\CalcGrpc\src\CalcGrpcClient\bin\Debug\net10.0\CalcGrpcClient.dll
+Exit: 0
+
+CalcGrpc -> http://localhost:5200
+PASS 1: Add(10,20) = 30
+PASS 2: Subtract(10,3) = 7
+PASS 3: Multiply(7,8) = 56
+PASS 4: Divide(100,4) = 25
+PASS 5: Chia cho 0: InvalidArgument - Khong the chia cho 0.
+PASS 6: Sqrt(16) = 4
+PASS 7: Sqrt(-4): InvalidArgument - So am khong co can bac hai.
+PASS 8: Deadline da qua: DeadlineExceeded - 
+PASS 9: Token da huy: Cancelled - Call canceled by the client.
+Bang 7: 7 x 1 = 7
+Bang 7: 7 x 2 = 14
+Bang 7: 7 x 3 = 21
+Bang 7: 7 x 4 = 28
+Bang 7: 7 x 5 = 35
+Bang 7: 7 x 6 = 42
+Bang 7: 7 x 7 = 49
+Bang 7: 7 x 8 = 56
+Bang 7: 7 x 9 = 63
+Bang 7: 7 x 10 = 70
+PASS 10: Streaming: du 10 dong, dung thu tu va gia tri
+PASS 11: Bang sai Number=10, DelayMs=0: InvalidArgument - So phai tu 1 den 9.
+PASS 12: Bang sai Number=7, DelayMs=-1: InvalidArgument - DelayMs khong duoc am.
+PASS 13: Bang 9 deadline 700 ms: DeadlineExceeded - 
+PASS 14: Bang 9 nhan 4 dong truoc deadline
+Countdown: 5
+Countdown: 4
+Countdown: 3
+PASS 15: Countdown deadline 2,5 s: DeadlineExceeded - 
+PASS 16: Countdown nhan [5,4,3], dung thu tu, bi ngat giua luong
+Truoc huy: 5
+PASS 17: Countdown huy sau 100 ms: Cancelled - Call canceled by the client.
+PASS 18: Countdown(0) ket thuc binh thuong
+PASS 19: Doi field number: Subtract(10,3) = -7
+PASS 20: Doi field number: Divide(100,4) = 0.04
+PASS 21: Doi ten, giu field number: Subtract(10,3) = 7
+CALC RESULT: 21 checks passed.

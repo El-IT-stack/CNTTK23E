@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra thông tin dịch vụ
+GET {{baseUrl}}/
+
+### 2. REST - Lấy toàn bộ danh sách bài tập (để so sánh dung lượng với GraphQL)
+GET {{baseUrl}}/api/assignments
+
+### 3. GraphQL - Màn hình danh sách Sinh viên (id, title, isOpen)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title isOpen } }"
+}
+
+### 4. GraphQL - Bảng điều khiển Giảng viên (id, title, dueDate, submissionCount, maxPoints)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title dueDate submissionCount maxPoints } }"
+}
+
+### 4b. GraphQL - Đầy đủ các trường hợp lệ (id, title, description, dueDate, isOpen, submissionCount, maxPoints)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title description dueDate isOpen submissionCount maxPoints } }"
+}
+
+### 5. GraphQL - Truy vấn trường lạ không hỗ trợ (score -> 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title score } }"
+}
+
+### 6. GraphQL - Truy vấn rỗng (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "   "
+}
+
+### 7. GraphQL - Sai hoa thường tên trường (Title -> 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id Title } }"
+}
+
+### 8. GraphQL - Thiếu header Content-Type (415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "{ assignments { id title } }"
+}
+

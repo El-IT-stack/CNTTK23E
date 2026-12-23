@@ -1,0 +1,29 @@
+@host = http://localhost:5200
+@json = application/json
+
+### Health check
+GET {{host}}/
+
+### BookGraphQL - ca 1: danh sach sach
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { books { id title author year genre } }"}
+
+### BookGraphQL - ca 2: argument genre
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { books(genre: \"Web\") { id title } }"}
+
+### BookGraphQL - ca 3: variable va field selection
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query ChiTiet($id: ID!) { book(id: $id) { title author year } }","variables":{"id":"3"}}
+
+### BookGraphQL - ca 4: loi field khong ton tai, du kien 400 + errors
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { books { id price } }"}

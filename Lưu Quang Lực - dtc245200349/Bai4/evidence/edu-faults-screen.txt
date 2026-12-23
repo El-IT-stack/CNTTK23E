@@ -1,0 +1,26 @@
+BAI4 - EduSubmit - 8 CA PHA THU - 02/12/2026
+Du doan: predictions.json; HTTP thuc te: results.json
+Sai hoa thuong: { assignments { Title } }
+Du doan HTTP 400; thuc te HTTP 400
+So sanh truong Ordinal
+Truy van long: { assignments { title submissions { status } } }
+Du doan HTTP 400; thuc te HTTP 400
+Regex khong hieu selection long
+Argument chua ho tro: { assignment(id: 1) { title } }
+Du doan HTTP 400; thuc te HTTP 400
+Khong co resolver assignment(id)
+Truong trung: { assignments { id id title } }
+Du doan HTTP 200; thuc te HTTP 200
+Distinct loai trung
+Truong goc banana: query { banana { id } assignments { id } }
+Du doan HTTP 200; thuc te HTTP 200
+Regex chi tim assignments va bo qua goc khac; gioi han ban hoc tap
+Thieu Content-Type
+Du doan HTTP 415; thuc te HTTP 415
+Model binding can JSON
+GET graphql
+Du doan HTTP 405; thuc te HTTP 405
+Chi MapPost
+Sai khoa q
+Du doan HTTP 400; thuc te HTTP 400
+Query null khi khong co khoa query

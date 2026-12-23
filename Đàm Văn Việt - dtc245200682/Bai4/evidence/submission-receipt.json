@@ -1,0 +1,23 @@
+{
+  "number": 193,
+  "url": "https://github.com/PTUDPTK23/CNTTK23E/pull/193",
+  "state": "open",
+  "created_at": "2026-12-02T04:09:29Z",
+  "title": "Bai4 - dtc245200682 - Đàm Văn Việt",
+  "author": "Viet0810",
+  "head_ref": "bai4-dtc245200682",
+  "head_repo": "Viet0810/CNTTK23E",
+  "base_ref": "main",
+  "base_repo": "PTUDPTK23/CNTTK23E",
+  "draft": false,
+  "labels": [],
+  "initialPushCommit": "655cb0921e819424d73e72e8c792c4a4d8409f64",
+  "created_at_local": "2026-12-02T11:09:29+07:00",
+  "commitEmail": "dtc245200682@ictu.edu.vn",
+  "initiallySubmittedParts": [
+    "BookGraphql",
+    "EduSubmit"
+  ],
+  "singlePullRequest": true,
+  "runtimeChecksPassed": 145
+}

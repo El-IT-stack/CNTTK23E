@@ -1,0 +1,17 @@
+$ dotnet "D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.dll" http://127.0.0.1:63679
+exit=1
+
+Truy van rut gon - chi can id va title
+--------------------------------------------------
+POST /graphql -> HTTP 200; 2 byte UTF-8
+Loi phan hoi JSON (HTTP 200): Phong bi phan hoi phai la object.
+
+Truy van day du - tat ca cac truong
+--------------------------------------------------
+POST /graphql -> HTTP 200; 2 byte UTF-8
+Loi phan hoi JSON (HTTP 200): Phong bi phan hoi phai la object.
+
+Truy van loi - yeu cau truong khong ho tro
+--------------------------------------------------
+POST /graphql -> HTTP 200; 2 byte UTF-8
+Loi phan hoi JSON (HTTP 200): Phong bi phan hoi phai la object.

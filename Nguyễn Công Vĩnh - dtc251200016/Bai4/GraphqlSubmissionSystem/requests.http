@@ -1,0 +1,103 @@
+###
+GET http://localhost:5000/
+
+###
+GET http://localhost:5000/api/assignments
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id title } }"
+}
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id score } }"
+}
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": ""
+}
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id title dueDate submissionCount } }"
+}
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id title maxPoints } }"
+}
+
+### 8. Pha thu: sai hoa thuong (Title)
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { Title } }"
+}
+
+### 9. Pha thu: truy van long
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { title submissions { status } } }"
+}
+
+### 10. Pha thu: co tham so id
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignment(id: 1) { title } }"
+}
+
+### 11. Pha thu: truong lap (id id)
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id id title } }"
+}
+
+### 12. Pha thu: co phan la banana
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "query { banana { id } assignments { id } }"
+}
+
+### 13. Pha thu: thieu Content-Type
+POST http://localhost:5000/graphql
+
+{
+    "query": "{ assignments { id } }"
+}
+
+### 14. Pha thu: GET thay vi POST
+GET http://localhost:5000/graphql?query=%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### 15. Pha thu: sai ten khoa (q thay vi query)
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "q": "{ assignments { id } }"
+}

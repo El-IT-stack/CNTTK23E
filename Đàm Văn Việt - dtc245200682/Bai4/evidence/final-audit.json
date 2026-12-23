@@ -1,0 +1,77 @@
+{
+  "checkedAt": "2026-12-02T10:56:31.489621+07:00",
+  "runtimeVerification": "evidence/results.json",
+  "runtimeChecksPassed": 145,
+  "runtimeSourceUnchangedSince": "b4ce28d",
+  "requestCasesChecked": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E20",
+    "E21"
+  ],
+  "localMarkdownLinksValid": true,
+  "images": [
+    {
+      "path": "BookGraphql/anh/Screenshot 2026-12-02 101449.png",
+      "bytes": 74936,
+      "sha256": "d370c2909ad9f27fe1d0cad4c23a716a53381294a4e91776f09c3a839aa4ec12"
+    },
+    {
+      "path": "BookGraphql/anh/Screenshot 2026-12-02 101501.png",
+      "bytes": 80537,
+      "sha256": "d790bf9d2aa99329fce79b1f3520be37cf89f99efe9d28a8e6704a4555c1b61e"
+    },
+    {
+      "path": "BookGraphql/anh/Screenshot 2026-12-02 101513.png",
+      "bytes": 65365,
+      "sha256": "6aa0b82e9bbb7f40dc9fd9525dc5942f5dc87e2b3a9ef883fd7f22ae9791410d"
+    },
+    {
+      "path": "exercises/anh/viettay.jpg",
+      "bytes": 160803,
+      "sha256": "bfecaa192f716af873d2c2c95def0d46e2f5d7a11a32381144f539d4976db6d4"
+    }
+  ],
+  "originalImagesModified": false,
+  "submissionFolders": [
+    "BookGraphql",
+    "EduSubmit"
+  ],
+  "gitBranch": "bai4-dtc245200682",
+  "commitEmail": "dtc245200682@ictu.edu.vn",
+  "trackedBuildArtifacts": false,
+  "remaining": [],
+  "pushed": true,
+  "pullRequest": "https://github.com/PTUDPTK23/CNTTK23E/pull/193",
+  "submissionVerifiedAt": "2026-12-02T11:10:58.020296+07:00"
+}

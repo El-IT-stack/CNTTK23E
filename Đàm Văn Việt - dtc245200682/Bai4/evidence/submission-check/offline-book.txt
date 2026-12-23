@@ -1,0 +1,6 @@
+$ dotnet "D:\ptudpt\bai4\submission\repo\Đàm Văn Việt - dtc245200682\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.dll" http://localhost:15320
+exit=1
+
+Truy van rut gon - chi can id va title
+--------------------------------------------------
+Loi ket noi/HTTP: No connection could be made because the target machine actively refused it. (localhost:15320)

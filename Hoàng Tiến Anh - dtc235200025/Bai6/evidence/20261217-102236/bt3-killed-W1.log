@@ -1,0 +1,10 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Ky2_year3\PTUD_PhanTan\bai6
+info: QueuePractice.QueueWorker[0]
+      [W1] Dang lang nghe edusubmit.grading.jobs; Ctrl+C de dung
+info: QueuePractice.QueueWorker[0]
+      [W1] Nhan 1014 (priority=1) 

@@ -1,0 +1,44 @@
+@host = http://localhost:5000
+
+### 1. GET trang chu -> 200
+GET {{host}}/
+
+### 2. Nop hop le -> 200, score 8, grader Grading.GrpcService
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 3. Cau tra loi ngan -> 200, score 3
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 4. Thieu answerText -> 400 (da sua loi null trong code giao trinh)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 5. JSON hong -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+### 6. Tat Grading.GrpcService o cong 5101, giu API 5000 -> 503
+# Chay lai dich vu cham sau khi thu.
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 7. Sai Content-Type -> 415
+POST {{host}}/api/submissions
+Content-Type: text/plain
+
+hello
+
+### 8. Sai HTTP method -> 405
+GET {{host}}/api/submissions

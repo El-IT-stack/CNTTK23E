@@ -1,0 +1,29 @@
+BAI5 - EduSubmit - REST -> gRPC - dtc245200349
+LOG THAT 09/12/2026; khong phai anh terminal truc tiep.
+
+SERVER:
+Now listening on: http://localhost:5101
+[Grading] cham bai 2000 cua TEST-6fe73802c31e4818840fb0472878c8c2: 3 diem
+[Grading] cham bai 2012 cua TEST-6fe73802c31e4818840fb0472878c8c2: 6 diem
+[Grading] cham bai 2040 cua TEST-6fe73802c31e4818840fb0472878c8c2: 8 diem
+[Grading] cham bai 2080 cua TEST-6fe73802c31e4818840fb0472878c8c2: 10 diem
+[Grading] cham bai 1001 cua REST001: 8 diem
+[Grading] cham bai 1002 cua REST001: 3 diem
+
+REST CLIENT:
+GET / -> HTTP 200
+{"service":"Submission.GrpcApi","gradingUrl":"http://localhost:5101"}
+answer 40 -> HTTP 200
+{"submissionId":1001,"score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","grader":"Grading.GrpcService"}
+short answer -> HTTP 200
+{"submissionId":1002,"score":3,"feedback":"Bai nop can bo sung lap luan va vi du cu the hon.","grader":"Grading.GrpcService"}
+missing answerText -> HTTP 400
+{"error":"Can assignmentId > 0, studentId va answerText."}
+malformed JSON -> HTTP 400
+
+missing Content-Type -> HTTP 415
+
+GET submissions -> HTTP 405
+
+grading stopped -> HTTP 503
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.4","title":"Dich vu cham bai khong phan hoi","status":503,"detail":"gRPC DeadlineExceeded: "}

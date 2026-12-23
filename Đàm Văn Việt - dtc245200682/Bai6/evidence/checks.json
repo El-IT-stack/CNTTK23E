@@ -1,0 +1,485 @@
+[
+  {
+    "name": "broker management ready",
+    "passed": true,
+    "details": null
+  },
+  {
+    "name": "initial queue empty demo.task.queue",
+    "passed": true,
+    "details": {
+      "consumer_details": [],
+      "arguments": {},
+      "auto_delete": false,
+      "consumer_capacity": 0,
+      "consumer_utilisation": 0,
+      "consumers": 0,
+      "deliveries": [],
+      "durable": true,
+      "effective_policy_definition": {},
+      "exclusive": false,
+      "exclusive_consumer_tag": null,
+      "garbage_collection": {
+        "fullsweep_after": 65535,
+        "max_heap_size": 0,
+        "min_bin_vheap_size": 46422,
+        "min_heap_size": 233,
+        "minor_gcs": 9
+      },
+      "head_message_timestamp": null,
+      "idle_since": "2026-12-17T02:11:20.716+00:00",
+      "incoming": [],
+      "memory": 11792,
+      "message_bytes": 0,
+      "message_bytes_paged_out": 0,
+      "message_bytes_persistent": 0,
+      "message_bytes_ram": 0,
+      "message_bytes_ready": 0,
+      "message_bytes_unacknowledged": 0,
+      "messages": 0,
+      "messages_details": {
+        "rate": 0.0
+      },
+      "messages_paged_out": 0,
+      "messages_persistent": 0,
+      "messages_ram": 0,
+      "messages_ready": 0,
+      "messages_ready_details": {
+        "rate": 0.0
+      },
+      "messages_ready_ram": 0,
+      "messages_unacknowledged": 0,
+      "messages_unacknowledged_details": {
+        "rate": 0.0
+      },
+      "messages_unacknowledged_ram": 0,
+      "name": "demo.task.queue",
+      "node": "rabbit@5ebc0a065c8d",
+      "operator_policy": null,
+      "policy": null,
+      "recoverable_slaves": null,
+      "reductions": 10642,
+      "reductions_details": {
+        "rate": 0.0
+      },
+      "single_active_consumer_tag": null,
+      "state": "running",
+      "storage_version": 1,
+      "type": "classic",
+      "vhost": "/"
+    }
+  },
+  {
+    "name": "initial queue empty edusubmit.grading.jobs",
+    "passed": true,
+    "details": {
+      "consumer_details": [],
+      "arguments": {},
+      "auto_delete": false,
+      "consumer_capacity": 0,
+      "consumer_utilisation": 0,
+      "consumers": 0,
+      "deliveries": [],
+      "durable": true,
+      "effective_policy_definition": {},
+      "exclusive": false,
+      "exclusive_consumer_tag": null,
+      "garbage_collection": {
+        "fullsweep_after": 65535,
+        "max_heap_size": 0,
+        "min_bin_vheap_size": 46422,
+        "min_heap_size": 233,
+        "minor_gcs": 6
+      },
+      "head_message_timestamp": null,
+      "idle_since": "2026-12-17T02:11:53.127+00:00",
+      "incoming": [],
+      "memory": 9640,
+      "message_bytes": 0,
+      "message_bytes_paged_out": 0,
+      "message_bytes_persistent": 0,
+      "message_bytes_ram": 0,
+      "message_bytes_ready": 0,
+      "message_bytes_unacknowledged": 0,
+      "message_stats": {
+        "ack": 3,
+        "ack_details": {
+          "rate": 0.0
+        },
+        "deliver": 3,
+        "deliver_details": {
+          "rate": 0.0
+        },
+        "deliver_get": 3,
+        "deliver_get_details": {
+          "rate": 0.0
+        },
+        "deliver_no_ack": 0,
+        "deliver_no_ack_details": {
+          "rate": 0.0
+        },
+        "get": 0,
+        "get_details": {
+          "rate": 0.0
+        },
+        "get_empty": 0,
+        "get_empty_details": {
+          "rate": 0.0
+        },
+        "get_no_ack": 0,
+        "get_no_ack_details": {
+          "rate": 0.0
+        },
+        "redeliver": 1,
+        "redeliver_details": {
+          "rate": 0.0
+        }
+      },
+      "messages": 0,
+      "messages_details": {
+        "rate": 0.0
+      },
+      "messages_paged_out": 0,
+      "messages_persistent": 0,
+      "messages_ram": 0,
+      "messages_ready": 0,
+      "messages_ready_details": {
+        "rate": 0.0
+      },
+      "messages_ready_ram": 0,
+      "messages_unacknowledged": 0,
+      "messages_unacknowledged_details": {
+        "rate": 0.0
+      },
+      "messages_unacknowledged_ram": 0,
+      "name": "edusubmit.grading.jobs",
+      "node": "rabbit@5ebc0a065c8d",
+      "operator_policy": null,
+      "policy": null,
+      "recoverable_slaves": null,
+      "reductions": 24391,
+      "reductions_details": {
+        "rate": 0.0
+      },
+      "single_active_consumer_tag": null,
+      "state": "running",
+      "storage_version": 1,
+      "type": "classic",
+      "vhost": "/"
+    }
+  },
+  {
+    "name": "sender stores five tasks with no consumer",
+    "passed": true,
+    "details": {
+      "consumer_details": [],
+      "arguments": {},
+      "auto_delete": false,
+      "consumer_capacity": 0,
+      "consumer_utilisation": 0,
+      "consumers": 0,
+      "deliveries": [],
+      "durable": true,
+      "effective_policy_definition": {},
+      "exclusive": false,
+      "exclusive_consumer_tag": null,
+      "garbage_collection": {
+        "fullsweep_after": 65535,
+        "max_heap_size": 0,
+        "min_bin_vheap_size": 46422,
+        "min_heap_size": 233,
+        "minor_gcs": 3
+      },
+      "head_message_timestamp": null,
+      "idle_since": "2026-12-17T02:12:05.423+00:00",
+      "incoming": [],
+      "memory": 12592,
+      "message_bytes": 699,
+      "message_bytes_paged_out": 0,
+      "message_bytes_persistent": 699,
+      "message_bytes_ram": 140,
+      "message_bytes_ready": 699,
+      "message_bytes_unacknowledged": 0,
+      "message_stats": {
+        "publish": 5,
+        "publish_details": {
+          "rate": 0.0
+        }
+      },
+      "messages": 5,
+      "messages_details": {
+        "rate": 1.0
+      },
+      "messages_paged_out": 0,
+      "messages_persistent": 5,
+      "messages_ram": 1,
+      "messages_ready": 5,
+      "messages_ready_details": {
+        "rate": 1.0
+      },
+      "messages_ready_ram": 1,
+      "messages_unacknowledged": 0,
+      "messages_unacknowledged_details": {
+        "rate": 0.0
+      },
+      "messages_unacknowledged_ram": 0,
+      "name": "demo.task.queue",
+      "node": "rabbit@5ebc0a065c8d",
+      "operator_policy": null,
+      "policy": null,
+      "recoverable_slaves": null,
+      "reductions": 21002,
+      "reductions_details": {
+        "rate": 2072.0
+      },
+      "single_active_consumer_tag": null,
+      "state": "running",
+      "storage_version": 1,
+      "type": "classic",
+      "vhost": "/"
+    }
+  },
+  {
+    "name": "two TaskProcessor workers share five",
+    "passed": true,
+    "details": {
+      "W1": "info: Microsoft.Hosting.Lifetime[0]\n      Application started. Press Ctrl+C to shut down.\ninfo: Microsoft.Hosting.Lifetime[0]\n      Hosting environment: Production\ninfo: Microsoft.Hosting.Lifetime[0]\n      Content root path: D:\\ptudpt\\bai6\\TaskQueueDemo\\src\\TaskProcessor\ninfo: QueueWorker[0]\n      [W1] Listening demo.task.queue\ninfo: QueueWorker[0]\n      [W1] Nhan TASK-319e375c3b304b4e95097e83eb86d97b-0001 (uu tien 1) \ninfo: QueueWorker[0]\n      [W1] Xong TASK-319e375c3b304b4e95097e83eb86d97b-0001 -> ack. Tong 1\ninfo: QueueWorker[0]\n      [W1] Nhan TASK-a3cb9723290b4986993258d38810b6ae-0003 (uu tien 1) \ninfo: QueueWorker[0]\n      [W1] Xong TASK-a3cb9723290b4986993258d38810b6ae-0003 -> ack. Tong 2\ninfo: QueueWorker[0]\n      [W1] Nhan TASK-cc2fed8dc0fd4164b97e8b3eba5c9b79-0005 (uu tien 1) \ninfo: QueueWorker[0]\n      [W1] Xong TASK-cc2fed8dc0fd4164b97e8b3eba5c9b79-0005 -> ack. Tong 3\n",
+      "W2": "info: Microsoft.Hosting.Lifetime[0]\n      Application started. Press Ctrl+C to shut down.\ninfo: Microsoft.Hosting.Lifetime[0]\n      Hosting environment: Production\ninfo: Microsoft.Hosting.Lifetime[0]\n      Content root path: D:\\ptudpt\\bai6\\TaskQueueDemo\\src\\TaskProcessor\ninfo: QueueWorker[0]\n      [W2] Listening demo.task.queue\ninfo: QueueWorker[0]\n      [W2] Nhan TASK-c6f58ec4ed484795b48846a0c018cc0a-0002 (uu tien 1) \ninfo: QueueWorker[0]\n      [W2] Xong TASK-c6f58ec4ed484795b48846a0c018cc0a-0002 -> ack. Tong 1\ninfo: QueueWorker[0]\n      [W2] Nhan TASK-8e0869fab64d48dead99fc4a663fe8bf-0004 (uu tien 1) \ninfo: QueueWorker[0]\n      [W2] Xong TASK-8e0869fab64d48dead99fc4a663fe8bf-0004 -> ack. Tong 2\n"
+    }
+  },
+  {
+    "name": "temporary NACK redelivered; malformed rejected; priority 3 processed",
+    "passed": true,
+    "details": null
+  },
+  {
+    "name": "missing answer -> 400",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": {
+        "error": "assignmentId > 0; studentId va answerText la bat buoc."
+      },
+      "location": null,
+      "elapsedMs": 25.04
+    }
+  },
+  {
+    "name": "priority 9 -> 400",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": {
+        "error": "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."
+      },
+      "location": null,
+      "elapsedMs": 4.56
+    }
+  },
+  {
+    "name": "blank student -> 400",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": {
+        "error": "assignmentId > 0; studentId va answerText la bat buoc."
+      },
+      "location": null,
+      "elapsedMs": 3.53
+    }
+  },
+  {
+    "name": "assignment zero -> 400",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": {
+        "error": "assignmentId > 0; studentId va answerText la bat buoc."
+      },
+      "location": null,
+      "elapsedMs": 24.93
+    }
+  },
+  {
+    "name": "malformed JSON -> 400",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": "",
+      "location": null,
+      "elapsedMs": 10.35
+    }
+  },
+  {
+    "name": "GET missing -> 404",
+    "passed": true,
+    "details": null
+  },
+  {
+    "name": "invalid input never queued",
+    "passed": true,
+    "details": null
+  },
+  {
+    "name": "worker offline three POST -> 202 Ready=3",
+    "passed": true,
+    "details": {
+      "consumer_details": [],
+      "arguments": {},
+      "auto_delete": false,
+      "consumer_capacity": 0,
+      "consumer_utilisation": 0,
+      "consumers": 0,
+      "deliveries": [],
+      "durable": true,
+      "effective_policy_definition": {},
+      "exclusive": false,
+      "exclusive_consumer_tag": null,
+      "garbage_collection": {
+        "fullsweep_after": 65535,
+        "max_heap_size": 0,
+        "min_bin_vheap_size": 46422,
+        "min_heap_size": 233,
+        "minor_gcs": 1
+      },
+      "head_message_timestamp": null,
+      "idle_since": "2026-12-17T02:12:47.603+00:00",
+      "incoming": [],
+      "memory": 12680,
+      "message_bytes": 603,
+      "message_bytes_paged_out": 0,
+      "message_bytes_persistent": 603,
+      "message_bytes_ram": 201,
+      "message_bytes_ready": 603,
+      "message_bytes_unacknowledged": 0,
+      "message_stats": {
+        "ack": 3,
+        "ack_details": {
+          "rate": 0.0
+        },
+        "deliver": 3,
+        "deliver_details": {
+          "rate": 0.0
+        },
+        "deliver_get": 3,
+        "deliver_get_details": {
+          "rate": 0.0
+        },
+        "deliver_no_ack": 0,
+        "deliver_no_ack_details": {
+          "rate": 0.0
+        },
+        "get": 0,
+        "get_details": {
+          "rate": 0.0
+        },
+        "get_empty": 0,
+        "get_empty_details": {
+          "rate": 0.0
+        },
+        "get_no_ack": 0,
+        "get_no_ack_details": {
+          "rate": 0.0
+        },
+        "publish": 3,
+        "publish_details": {
+          "rate": 0.0
+        },
+        "redeliver": 1,
+        "redeliver_details": {
+          "rate": 0.0
+        }
+      },
+      "messages": 3,
+      "messages_details": {
+        "rate": 0.6
+      },
+      "messages_paged_out": 0,
+      "messages_persistent": 3,
+      "messages_ram": 1,
+      "messages_ready": 3,
+      "messages_ready_details": {
+        "rate": 0.6
+      },
+      "messages_ready_ram": 1,
+      "messages_unacknowledged": 0,
+      "messages_unacknowledged_details": {
+        "rate": 0.0
+      },
+      "messages_unacknowledged_ram": 0,
+      "name": "edusubmit.grading.jobs",
+      "node": "rabbit@5ebc0a065c8d",
+      "operator_policy": null,
+      "policy": null,
+      "recoverable_slaves": null,
+      "reductions": 33387,
+      "reductions_details": {
+        "rate": 1799.2
+      },
+      "single_active_consumer_tag": null,
+      "state": "running",
+      "storage_version": 1,
+      "type": "classic",
+      "vhost": "/"
+    }
+  },
+  {
+    "name": "poll Processing",
+    "passed": true,
+    "details": {
+      "status": 200,
+      "body": {
+        "submissionId": 1001,
+        "status": "Processing"
+      },
+      "location": null,
+      "elapsedMs": 8.98
+    }
+  },
+  {
+    "name": "backlog three graded with priority",
+    "passed": true,
+    "details": "[Backlog] Listening edusubmit.grading.jobs\n[09:13:00.068] [Backlog] Nhan #1001 (priority=3) \n[Backlog] Da cham submission 1001: score=8, student=dtc245200682, priority=3\n[09:13:02.107] [Backlog] Nhan #1002 (priority=1) \n[Backlog] Da cham submission 1002: score=8, student=dtc245200682, priority=1\n[09:13:04.117] [Backlog] Nhan #1003 (priority=1) \n[Backlog] Da cham submission 1003: score=8, student=dtc245200682, priority=1\n"
+  },
+  {
+    "name": "BT2 three workers ten unique submissions",
+    "passed": true,
+    "details": {
+      "W1": [
+        1004,
+        1007,
+        1010,
+        1013
+      ],
+      "W2": [
+        1005,
+        1008,
+        1011
+      ],
+      "W3": [
+        1006,
+        1009,
+        1012
+      ]
+    }
+  },
+  {
+    "name": "BT3 killed before ACK -> redelivered",
+    "passed": true,
+    "details": "[Replacement] Listening edusubmit.grading.jobs\n[09:14:21.302] [Replacement] Nhan #1014 (priority=1) GIAO LAI\n[Replacement] Da cham submission 1014: score=8, student=dtc245200682, priority=1\n"
+  },
+  {
+    "name": "BT4 one queue splits work, does not broadcast",
+    "passed": true,
+    "details": {
+      "graded": [
+        1015,
+        1017
+      ],
+      "notified": [
+        1016,
+        1018
+      ]
+    }
+  }
+]

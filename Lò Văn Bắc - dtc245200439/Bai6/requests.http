@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5000
+
+### 1. Thong tin service
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le, priority 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam cua toi voi du day du noi dung va du do dai de duoc cham tu dong.",
+  "priority": 1
+}
+
+### 3. Nop bai priority 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "Bai lam uu tien cao voi noi dung rat day du.",
+  "priority": 3
+}
+
+### 4. Hoi trang thai bai 1001
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. Bai khong ton tai
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. Thieu answerText
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "priority": 2
+}
+
+### 7. Priority sai
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Bai lam thu nghiem.",
+  "priority": 9
+}
+
+### 8. JSON hong
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Tra ket qua tu worker
+PUT {{baseUrl}}/api/submissions/1001/result
+Content-Type: application/json
+
+{
+  "submissionId": 1001,
+  "score": 8,
+  "gradedBy": "W1"
+}

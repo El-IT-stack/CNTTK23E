@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:5000
+
+### 1. [200 OK] Kiểm tra Submission.Api đang chạy
+GET {{baseUrl}}/
+
+### 2. [202 Accepted] Nộp bài hợp lệ (ưu tiên mặc định = 1) -> nhận 202 + statusUrl ngay (~10 ms)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi tach viec nhan bai va viec cham bai theo thoi gian giup API phan hoi 202 ngay."
+}
+
+### 3. [202 Accepted] BT1: Nộp bài với priority = 3 (khẩn)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "Bai nop uu tien khan cap voi do dai du thong tin de dat diem cao.",
+  "priority": 3
+}
+
+### 4. [400 Bad Request] BT1: Nộp bài với priority = 9 (ngoài 1..3) -> bị từ chối ở cửa vào
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "Thu nghiem priority sai.",
+  "priority": 9
+}
+
+### 5. [200 OK] Hỏi trạng thái bài nộp vừa gửi (submissionId = 1001)
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. [404 Not Found] Hỏi mã bài nộp không tồn tại
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. [400 Bad Request] Thiếu answerText -> chặn ngay tại API (tránh làm kẹt worker)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 8. [400 Bad Request] JSON hỏng cú pháp -> không đưa vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. [500 BrokerUnreachableException - Ghi chú kiểm thử] Tắt RabbitMQ rồi gọi lại ca #2 -> API báo 500
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Thu nghiem khi RabbitMQ broker dang tat."
+}

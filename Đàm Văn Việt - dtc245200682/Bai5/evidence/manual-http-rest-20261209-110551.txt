@@ -1,0 +1,41 @@
+﻿Manual HTTP evidence - 2026-12-09 11:05:51 +07:00
+
+=== R01 - API running ===
+GET http://localhost:5000/
+HTTP 200 OK
+Submission.GrpcApi dang chay. POST /api/submissions -> gRPC http://localhost:5101
+PASS: expected HTTP 200
+
+=== R02 - Valid submission, expect score 8 ===
+POST http://localhost:5000/api/submissions
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+HTTP 200 OK
+{"submissionId":1005,"score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","grader":"Grading.GrpcService"}
+PASS: expected HTTP 200
+
+=== R03 - Short answer, expect score 3 ===
+POST http://localhost:5000/api/submissions
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+HTTP 200 OK
+{"submissionId":1006,"score":3,"feedback":"Bai nop can bo sung lap luan va vi du cu the hon.","grader":"Grading.GrpcService"}
+PASS: expected HTTP 200
+
+=== R04 - Missing answerText ===
+POST http://localhost:5000/api/submissions
+{"assignmentId":1,"studentId":"SV001"}
+HTTP 400 Bad Request
+{"code":"INVALID_SUBMISSION","message":"Can assignmentId duong, studentId va answerText khong rong."}
+PASS: expected HTTP 400
+
+=== R05 - Malformed JSON ===
+POST http://localhost:5000/api/submissions
+{"assignmentId":1,
+HTTP 400 Bad Request
+
+PASS: expected HTTP 400
+
+=== R13 - BT1 history of SV001 ===
+GET http://localhost:5000/api/submissions/history/SV001
+HTTP 200 OK
+{"studentId":"SV001","records":[{"submissionId":1001,"assignmentId":1,"studentId":"SV001","score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","gradedAt":"2026-12-09T04:01:56.8510445+00:00"},{"submissionId":1005,"assignmentId":1,"studentId":"SV001","score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","gradedAt":"2026-12-09T04:05:51.4700621+00:00"},{"submissionId":1006,"assignmentId":1,"studentId":"SV001","score":3,"feedback":"Bai nop can bo sung lap luan va vi du cu the hon.","gradedAt":"2026-12-09T04:05:51.4863371+00:00"}]}
+PASS: expected HTTP 200

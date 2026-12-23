@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+option csharp_namespace = "EduSubmit.Grpc";
+package edusubmit.notification;
+
+service NotificationService {
+  rpc SendNotification (SendNotificationRequest) returns (SendNotificationReply);
+  rpc WatchNotifications (WatchNotificationsRequest) returns (stream Notification);
+}
+
+enum NotificationKind {
+  NOTIFICATION_KIND_UNSPECIFIED = 0;
+  NOTIFICATION_KIND_GRADED = 1;
+  NOTIFICATION_KIND_DEADLINE = 2;
+  NOTIFICATION_KIND_ANNOUNCEMENT = 3;
+}
+
+message SendNotificationRequest {
+  string student_id = 1;
+  NotificationKind kind = 2;
+  string message = 3;
+}
+message SendNotificationReply {
+  int32 notification_id = 1;
+  bool accepted = 2;
+}
+message WatchNotificationsRequest { string student_id = 1; }
+message Notification {
+  int32 notification_id = 1;
+  string student_id = 2;
+  NotificationKind kind = 3;
+  string message = 4;
+  string created_at = 5;
+}

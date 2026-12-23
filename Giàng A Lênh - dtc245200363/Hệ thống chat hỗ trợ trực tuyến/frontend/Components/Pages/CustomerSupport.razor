@@ -1,0 +1,174 @@
+@page "/tro-chuyen"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@using System.ComponentModel.DataAnnotations
+@inject IHttpClientFactory HttpClientFactory
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+<PageTitle>Yêu cầu hỗ trợ | Chat hỗ trợ</PageTitle>
+
+<main class="customer-support-page">
+    <header class="customer-support-header"><a href="/" class="admin-brand"><span class="admin-brand-mark">C</span><span><b>Chat hỗ trợ</b><small>HỖ TRỢ KHÁCH HÀNG TRỰC TUYẾN</small></span></a><a href="/nhan-vien">Đăng nhập nhân viên</a></header>
+    @if (!hasConversation)
+    {
+        <section class="customer-request-card">
+            <span class="welcome-label">CHÚNG TÔI SẴN SÀNG HỖ TRỢ</span><h1>Bạn cần giúp gì?</h1><p>Để lại thông tin và nội dung cần hỗ trợ. Nhân viên sẽ tiếp nhận yêu cầu của bạn.</p>
+            <EditForm Model="request" OnValidSubmit="CreateRequestAsync" class="customer-request-form">
+                <DataAnnotationsValidator />
+                <label>Họ và tên<InputText @bind-Value="request.CustomerName" autocomplete="name" /></label><ValidationMessage For="@(() => request.CustomerName)" />
+                <label>Email<InputText @bind-Value="request.Email" type="email" autocomplete="email" /></label><ValidationMessage For="@(() => request.Email)" />
+                <label>Số điện thoại<InputText @bind-Value="request.Phone" type="tel" autocomplete="tel" /></label>
+                <label>Nội dung cần hỗ trợ<InputTextArea @bind-Value="request.Message" rows="5" /></label><ValidationMessage For="@(() => request.Message)" />
+                <button class="primary-button" type="submit">Gửi yêu cầu hỗ trợ</button>
+            </EditForm>
+        </section>
+    }
+    else
+    {
+        <section class="customer-chat-card">
+            <header><div><span class="welcome-label">YÊU CẦU #@conversationId.ToString("N")[..8].ToUpperInvariant()</span><h1>Trao đổi với nhân viên hỗ trợ</h1></div><button class="secondary-button" @onclick="CloseChatAsync">Kết thúc phiên trên thiết bị này</button></header>
+            <div class="customer-chat-messages">
+                @if (messages.Count == 0) { <p>Đang tải tin nhắn...</p> }
+                @foreach (var item in messages)
+                {
+                    <article class="customer-chat-message @(item.Sender == "Khách hàng" ? "mine" : "theirs")"><b>@item.Sender</b><p>@item.Text</p>@if (!string.IsNullOrWhiteSpace(item.AttachmentName)) { <button class="text-button" @onclick="() => DownloadAttachmentAsync(item)">📎 @item.AttachmentName</button> }<small>@item.SentAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></article>
+                }
+            </div>
+            <div class="customer-chat-composer"><textarea @bind="replyText" rows="3" placeholder="Nhập tin nhắn của bạn..."></textarea><button class="primary-button" @onclick="SendMessageAsync">Gửi</button></div>
+        </section>
+    }
+    @if (!string.IsNullOrWhiteSpace(statusMessage)) { <p class="customer-support-status">@statusMessage</p> }
+</main>
+
+@code {
+    private readonly SupportRequestForm request = new();
+    private bool initialized;
+    private bool hasConversation;
+    private Guid conversationId;
+    private string? statusMessage;
+    private string replyText = "";
+    private List<SupportMessage> messages = [];
+    private CancellationTokenSource? refreshCancellation;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || initialized) return;
+        initialized = true;
+        var storedId = await JS.InvokeAsync<string?>("sessionStorage.getItem", "chat-support-conversation");
+        if (Guid.TryParse(storedId, out conversationId))
+        {
+            hasConversation = true;
+            await LoadMessagesAsync();
+            StartRefreshLoop();
+            StateHasChanged();
+        }
+    }
+
+    private HttpClient Client() => HttpClientFactory.CreateClient("ChatSupportBackend");
+
+    private async Task CreateRequestAsync()
+    {
+        statusMessage = null;
+        try
+        {
+            using var response = await Client().PostAsJsonAsync("api/support/requests", request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadFromJsonAsync<ApiMessage>();
+                statusMessage = error?.Message ?? "Không gửi được yêu cầu. Kiểm tra thông tin và thử lại.";
+                return;
+            }
+            var created = await response.Content.ReadFromJsonAsync<CreatedConversation>();
+            if (created is null) { statusMessage = "Máy chủ chưa trả về mã yêu cầu."; return; }
+            conversationId = created.Id;
+            hasConversation = true;
+            await JS.InvokeVoidAsync("sessionStorage.setItem", "chat-support-conversation", conversationId.ToString());
+            await LoadMessagesAsync();
+            StartRefreshLoop();
+        }
+        catch (HttpRequestException) { statusMessage = "Không kết nối được máy chủ hỗ trợ."; }
+    }
+
+    private async Task LoadMessagesAsync()
+    {
+        try { messages = await Client().GetFromJsonAsync<List<SupportMessage>>($"api/support/conversations/{conversationId}/messages") ?? []; }
+        catch (HttpRequestException) { statusMessage = "Chưa tải được tin nhắn. Hãy thử làm mới sau."; }
+    }
+
+    private async Task SendMessageAsync()
+    {
+        if (string.IsNullOrWhiteSpace(replyText)) return;
+        try
+        {
+            using var response = await Client().PostAsJsonAsync($"api/support/conversations/{conversationId}/messages", new { Text = replyText });
+            if (!response.IsSuccessStatusCode) { statusMessage = "Không gửi được tin nhắn. Yêu cầu có thể đã kết thúc."; return; }
+            replyText = "";
+            await LoadMessagesAsync();
+        }
+        catch (HttpRequestException) { statusMessage = "Không kết nối được máy chủ hỗ trợ."; }
+    }
+
+    private async Task DownloadAttachmentAsync(SupportMessage message)
+    {
+        try
+        {
+            using var response = await Client().GetAsync($"api/support/messages/{message.Id}/attachment");
+            if (!response.IsSuccessStatusCode) { statusMessage = "Không tải được tệp đính kèm."; return; }
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+            await JS.InvokeVoidAsync("downloadSupportFile", message.AttachmentName ?? "attachment", "application/octet-stream", Convert.ToBase64String(bytes));
+        }
+        catch (HttpRequestException) { statusMessage = "Không kết nối được máy chủ hỗ trợ."; }
+    }
+
+    private async Task CloseChatAsync()
+    {
+        refreshCancellation?.Cancel();
+        await JS.InvokeVoidAsync("sessionStorage.removeItem", "chat-support-conversation");
+        hasConversation = false;
+        messages = [];
+        statusMessage = "Đã xóa phiên trò chuyện khỏi thiết bị này.";
+    }
+
+    private void StartRefreshLoop()
+    {
+        refreshCancellation?.Cancel();
+        refreshCancellation = new CancellationTokenSource();
+        _ = RefreshLoopAsync(refreshCancellation.Token);
+    }
+
+    private async Task RefreshLoopAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+                await InvokeAsync(async () => { if (hasConversation) await LoadMessagesAsync(); StateHasChanged(); });
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        refreshCancellation?.Cancel();
+        refreshCancellation?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private sealed class SupportRequestForm
+    {
+        [Required(ErrorMessage = "Nhập họ tên.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Họ tên cần từ 2 đến 100 ký tự.")]
+        public string CustomerName { get; set; } = "";
+        [Required(ErrorMessage = "Nhập email.")]
+        [EmailAddress(ErrorMessage = "Email chưa đúng định dạng.")]
+        public string Email { get; set; } = "";
+        public string Phone { get; set; } = "";
+        [Required(ErrorMessage = "Nhập nội dung cần hỗ trợ.")]
+        [StringLength(5000, MinimumLength = 2, ErrorMessage = "Nội dung cần từ 2 đến 5.000 ký tự.")]
+        public string Message { get; set; } = "";
+    }
+    private sealed record CreatedConversation(Guid Id, string CustomerName, string Status, DateTimeOffset UpdatedAt);
+    private sealed record SupportMessage(Guid Id, string Sender, string Text, DateTimeOffset SentAt, string? AttachmentName = null);
+    private sealed record ApiMessage(string Message);
+}

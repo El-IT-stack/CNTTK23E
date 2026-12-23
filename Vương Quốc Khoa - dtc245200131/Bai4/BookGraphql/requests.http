@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:5200
+
+### Ca 1: Kiểm tra dịch vụ gốc (GET /) -> 200 OK
+GET {{baseUrl}}/
+
+### Ca 2: Truy vấn rút gọn - chỉ lấy id và title -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Ca 3: Truy vấn đầy đủ 5 trường -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Ca 4: Trường lạ (price) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title price } }"
+}
+
+### Ca 5: Truy vấn rỗng -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 6: Sai hoa thường tên trường (Title thay vì title) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### Ca 7: Chưa hỗ trợ argument (book(id: 3)) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### Ca 8: Sai phương thức HTTP (GET /graphql) -> 405 Method Not Allowed
+GET {{baseUrl}}/graphql
+
+### Ca 9: Thiếu/sai header Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+Content-Type: text/plain
+
+{ "query": "query { books { id } }" }

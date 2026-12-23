@@ -1,0 +1,13 @@
+$ dotnet build EduSubmit/GraphqlSubmissionSystem.slnx --nologo --ignore-failed-sources
+exit=0
+  Determining projects to restore...
+  Restored D:\ptudpt\bai4\EduSubmit\src\Submission.GraphqlClient\Submission.GraphqlClient.csproj (in 131 ms).
+  Restored D:\ptudpt\bai4\EduSubmit\src\Submission.GraphqlApi\Submission.GraphqlApi.csproj (in 131 ms).
+  Submission.GraphqlClient -> D:\ptudpt\bai4\EduSubmit\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.dll
+  Submission.GraphqlApi -> D:\ptudpt\bai4\EduSubmit\src\Submission.GraphqlApi\bin\Debug\net10.0\Submission.GraphqlApi.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.36

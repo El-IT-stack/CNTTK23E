@@ -1,0 +1,80 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra Submission.GrpcApi dang chay
+GET {{baseUrl}}/
+
+### 2. Nop bai dung (cau tra loi >= 40 ky tu -> du kien 200 OK, score = 8)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai day du chi tiet (>= 80 ky tu -> du kien 200 OK, score = 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers nhi phan de giao tiep giua cac dich vu noi bo nhanh gon va kiem tra kieu luc bien dich."
+}
+
+### 4. Cau tra loi ngan (< 12 ky tu -> du kien 200 OK, score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 5. Thieu answerText (da sua loi ArgumentNullException bang request.AnswerText ?? "" -> 200 OK, score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. JSON hong (sai cu phap JSON -> 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac
+}
+
+### 7. Lay lich su cham bai cua SV001 qua gRPC (BT1 - GetSubmissionHistory)
+GET {{baseUrl}}/api/submissions/SV001/history
+
+### 8. Cham truc tiep bang REST (BT3 - endpoint so sanh hieu nang voi gRPC)
+POST {{baseUrl}}/api/grading
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 9. Ca tat dich vu cham Grading.GrpcService (cong 5101)
+# Cach thu: dung tien trinh Grading.GrpcService (Ctrl+C o cua so 1), sau do gui lai request nay.
+# Ket qua mong doi: 503 Service Unavailable voi thong bao
+#   title: "Dich vu cham bai khong phan hoi"
+#   detail: "gRPC Unavailable: Error connecting to subchannel."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem tra xu ly loi khi dich vu cham bai noi bo bi tat."
+}

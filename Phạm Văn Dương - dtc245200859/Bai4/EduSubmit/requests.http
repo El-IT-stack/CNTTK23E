@@ -1,0 +1,47 @@
+@host = http://localhost:5000
+@json = application/json
+
+### Ca 1: health check
+GET {{host}}/
+
+### Ca 2: danh sach gon cho sinh vien
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### Ca 3: bang dieu khien cho giang vien - resolver tinh submissionCount
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### Ca 4: loc bai dang mo
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { assignments(isOpen: true) { id title } }"}
+
+### Ca 5: alias cho hai man hinh trong cung mot request
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { dangMo: assignments(isOpen: true) { id title } daDong: assignments(isOpen: false) { id title } }"}
+
+### Ca 6: field khong ho tro - du kien 400 + errors
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { assignments { id score } }"}
+
+### Ca 7: sai cu phap - du kien 400 + errors
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { assignments { id title }"}
+
+### Ca 8: sai root field - du kien 400 + errors
+POST {{host}}/graphql
+Content-Type: {{json}}
+
+{"query":"query { banana { id } }"}

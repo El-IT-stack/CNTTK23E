@@ -27,6 +27,17 @@ Bài thực hành số 5 tập trung vào cơ chế **giao tiếp nội bộ gi�
 
 ```text
 Bai5/
+├── anh/
+│   ├── 01-calc-build.png
+│   ├── 02-calc-2cuaso.png
+│   ├── 03-edusubmit-rest.png
+│   ├── 04-edusubmit-client.png
+│   ├── 05-requests-get.png
+│   ├── 06-requests-hople.png
+│   ├── 07-requests-ngan.png
+│   ├── 08-requests-thieu-answer.png
+│   ├── 09-requests-json-hong.png
+│   └── 10-phathu-503.png
 ├── CalcGrpc/
 │   ├── src/
 │   │   ├── CalcGrpcService/
@@ -132,6 +143,12 @@ Luyen tap Bai B (Countdown tu 5, deadline 2500 ms):
 
 Phía `CalcGrpcService` ghi nhận log xen kẽ `[Server] da gui dong 1..10`, `[Server] Countdown: 5..3` và tự dừng luồng kèm thông báo `Service method 'MultiplicationTable' canceled.` / `Service method 'Countdown' canceled.` khi `context.CancellationToken` kích hoạt do hết deadline.
 
+**Minh chứng chạy `CalcGrpc`:**
+
+![Build CalcGrpc thành công](anh/01-calc-build.png)
+
+![Hai cửa sổ CalcGrpcService và CalcGrpcClient](anh/02-calc-2cuaso.png)
+
 ---
 
 ### 4.2. Phần 3: `GrpcSubmissionSystem` (Cổng `5101` & `5000`)
@@ -179,6 +196,12 @@ student_id rong -> Loi RPC: InvalidArgument - Thieu student_id.
 => luong nhan 2 su kien (chi bai cua SV_WATCH), da huy luong.
 ```
 
+**Minh chứng chạy `GrpcSubmissionSystem` (REST → gRPC & `Submission.GrpcClient`):**
+
+![Nộp bài qua REST cổng 5000 gọi dịch vụ chấm gRPC](anh/03-edusubmit-rest.png)
+
+![Kết quả Submission.GrpcClient gồm đo JSON/Protobuf và BT1-BT3](anh/04-edusubmit-client.png)
+
 ---
 
 ### 4.3. Tổng hợp các ca kiểm thử REST trong `requests.http` (Cổng `5000`)
@@ -197,6 +220,20 @@ student_id rong -> Loi RPC: InvalidArgument - Thieu student_id.
 | **10** | Xem lịch sử qua REST (BT1) | `GET /api/submissions/history/SV001` | `200 OK` | API cổng gọi `GetSubmissionHistoryAsync` trả về danh sách `records` |
 | **11** | Chấm điểm trực tiếp qua REST (BT3) | `POST /api/grading` | `200 OK` | Trả `score: 8`, `grader: "Submission.GrpcApi.Rest"` |
 | **12** | Tắt `Grading.GrpcService` (`:5101`) | `POST /api/submissions` | `503 Service Unavailable` | `title: "Dich vu cham bai khong phan hoi"`, `detail: "gRPC DeadlineExceeded: "` |
+
+**Minh chứng kết quả chạy `requests.http` (REST Client):**
+
+| Ca 1 (`GET / -> 200`) | Ca 2 (Bài hợp lệ `-> 200`, 8 điểm) |
+|---|---|
+| ![Ca 1 GET trang chủ](anh/05-requests-get.png) | ![Ca 2 nộp bài hợp lệ](anh/06-requests-hople.png) |
+
+| Ca 4 (Câu trả lời ngắn `-> 200`, 3 điểm) | Ca 5 (Thiếu `answerText -> 400`) |
+|---|---|
+| ![Ca 4 câu trả lời ngắn](anh/07-requests-ngan.png) | ![Ca 5 thiếu answerText](anh/08-requests-thieu-answer.png) |
+
+**Ca 7 (`POST /api/submissions` JSON hỏng -> `400 Bad Request`):**
+
+![Ca 7 JSON hỏng](anh/09-requests-json-hong.png)
 
 ---
 
@@ -298,6 +335,10 @@ Tệp [notification.proto](GrpcSubmissionSystem/src/Grading.GrpcService/Protos/n
 | **4** | Gọi `MultiplicationTable(9, DelayMs = 200)` với `deadline = 700 ms` | Chỉ nhận được tối đa 4 dòng đầu (~0, 200, 400, 600 ms) rồi bị cắt bởi `DeadlineExceeded` | Client nhận đúng 4 dòng rồi báo `-> Loi RPC: DeadlineExceeded sau 4 dong`; Server log `Service method 'MultiplicationTable' canceled.` | Deadline lan truyền sang `context.CancellationToken` giúp `Task.Delay` bên server tự hủy đúng hạn, tránh chạy dư |
 | **5** | Tắt `Grading.GrpcService` (`:5101`), giữ `Submission.GrpcApi` (`:5000`), gửi `POST /api/submissions` | `Submission.GrpcApi` bắt `RpcException` (`Unavailable` hoặc `DeadlineExceeded` sau hạn 3s) và đổi thành HTTP `503` | Trả về HTTP **`503`**: `{"title":"Dich vu cham bai khong phan hoi","status":503,"detail":"gRPC DeadlineExceeded: "}` | Trên Windows `localhost` thử kết nối song song `::1` và `127.0.0.1`, quá hạn 3s trước khi hết retry nên phát `DeadlineExceeded`; API cổng vẫn bắt `RpcException` và trả `503` chuẩn |
 | **6** | Gửi `POST /api/submissions` thiếu `answerText` (sau khi sửa lỗi code giáo trình) | Thay vì lỗi `500 ArgumentNullException`, API cổng chặn trước và trả `400 Bad Request` | Trả về HTTP **`400`**: `{"title":"Du lieu khong hop le","status":400,"detail":"Thieu truong answerText."}` | Biên REST kiểm tra dữ liệu rỗng/null trước khi đóng gói vào chuỗi `proto3` |
+
+**Minh chứng phá thử ca tắt `Grading.GrpcService` (`:5101`) → API cổng trả `503`:**
+
+![Phá thử tắt dịch vụ chấm trả về 503](anh/10-phathu-503.png)
 
 **Lưu ý thêm về hợp đồng `.proto` và gỡ lỗi luồng (BT2):**
 - Nếu đổi **số thứ tự** trường ở một phía (ví dụ đảo `a = 2; b = 1`), gRPC **không báo lỗi** mà tính sai âm thầm (`Subtract(10, 3) = -7`) vì chỉ số thứ tự đi trên dây; ngược lại, nếu đổi **tên trường** mà giữ nguyên số thứ tự thì kết quả vẫn đúng.

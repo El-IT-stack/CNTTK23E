@@ -1,0 +1,82 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra trang thai Submission.Api (200 OK)
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Nop bai hop le - Muc uu tien mac dinh priority=1 (202 Accepted + Location header, ~10ms)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "RabbitMQ giup tach Submission.Api va Grading.Worker xu ly bat dong bo an toan qua hang doi durable."
+}
+
+### 3. Nop bai hop le - BT1 muc uu tien khan priority=3 (202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "Bai nop uu tien khan cap truoc gio khoa so de kiem tra truong Priority=3 tren GradingJobMessage.",
+  "priority": 3
+}
+
+### 4. BT1: Nop bai voi priority=9 ngoai khoang 1..3 (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "Thu gui priority khong hop le.",
+  "priority": 9
+}
+
+### 5. Tra cuu trang thai bai nop vua nhan (200 OK - Status: Processing)
+GET {{baseUrl}}/api/submissions/1001
+Accept: application/json
+
+### 6. Tra cuu submissionId khong ton tai (404 Not Found)
+GET {{baseUrl}}/api/submissions/9999
+Accept: application/json
+
+### 7. Pha thu: POST thieu truong answerText (400 Bad Request - chan ngay tai cong API)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250"
+}
+
+### 8. Pha thu: POST JSON sai cu phap (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. So sanh voi xu ly dong bo (200 OK nhung client phai cho ~2000ms)
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "So sanh do tre giua xu ly dong bo 200 OK (~2000ms) va bat dong bo qua hang doi 202 Accepted (~10ms)."
+}
+
+### 10. Ghi chu Pha thu khi tat RabbitMQ (docker stop edusubmit-rabbitmq)
+# Khi RabbitMQ dang tat, gui POST se nhan HTTP 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
+# vi Submission.Api khong the mo ket noi TCP 5672 de dua cong viec vao hang doi.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "Thu gui khi broker RabbitMQ dang dung."
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
+  <Project Path="src/Submission.Api/Submission.Api.csproj" />
+  <Project Path="src/Grading.Worker/Grading.Worker.csproj" />
+</Solution>

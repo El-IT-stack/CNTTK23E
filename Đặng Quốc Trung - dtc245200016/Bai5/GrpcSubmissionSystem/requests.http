@@ -1,0 +1,73 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay - mong doi 200
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - mong doi 200, score 8
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan - mong doi 200, score 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 4. Thieu answerText - mong doi 200, chuan hoa thanh chuoi rong va score 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV003"
+}
+
+### 5. JSON hong - mong doi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV004", bad-json }
+
+### 6. Thieu Content-Type - mong doi 415
+POST {{baseUrl}}/api/submissions
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "ok"
+}
+
+### 7. Sai HTTP method - mong doi 405
+GET {{baseUrl}}/api/submissions
+
+### 8. Kiem tra nguong 80 ky tu - mong doi 200, score 10
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "SV006",
+  "answerText": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+
+### 9. Dich vu cham bai tat - mong doi 503
+# Truoc khi gui ca nay: dung Grading.GrpcService o cong 5101,
+# nhung giu Submission.GrpcApi o cong 5000 dang chay.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 4,
+  "studentId": "SV007",
+  "answerText": "Kiem tra API tra 503 khi dich vu cham bai khong san sang."
+}

@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:5001
+
+### 1. Kiem tra API - 200
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - 202
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200211",
+  "answerText": "Day la bai lam mon phat trien ung dung phan tan cua Trinh Ngoc Tuong."
+}
+
+### 3. Kiem tra trang thai - 200
+GET {{baseUrl}}/api/submissions/1001
+
+### 4. Ma bai khong ton tai - 404
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. Thieu answerText - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200211"
+}
+
+### 6. JSON hong - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. Priority hop le - 202
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "dtc245200211",
+  "answerText": "Day la bai nop co muc do uu tien cao.",
+  "priority": 3
+}
+
+### 8. Priority khong hop le - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "dtc245200211",
+  "answerText": "Kiem tra muc do uu tien khong hop le.",
+  "priority": 9
+}
+
+### 9. Tat RabbitMQ truoc khi gui - du kien 500
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 4,
+  "studentId": "dtc245200211",
+  "answerText": "Kiem tra khi RabbitMQ ngung hoat dong."
+}

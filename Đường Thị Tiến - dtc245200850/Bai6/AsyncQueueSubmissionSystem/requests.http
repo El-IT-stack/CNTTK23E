@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay (200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la cau tra loi du dai de he thong cham diem tu dong dat 8 diem tro len."
+}
+
+### 3. Nop bai voi priority = 3 - Khan (BT1 -> 202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop khan cap voi muc uu tien 3.",
+  "priority": 3
+}
+
+### 4. Nop bai voi priority = 9 - Khong hop le (BT1 -> 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop sai muc uu tien.",
+  "priority": 9
+}
+
+### 5. Hoi trang thai bai nop (200 OK)
+GET {{baseUrl}}/api/submissions/1
+
+### 6. Hoi trang thai khong ton tai (404 Not Found)
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. Thieu answerText (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 8. JSON hong (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Ghi chu ca tat RabbitMQ (500 BrokerUnreachableException)
+# Khi tat container RabbitMQ (docker stop edusubmit-rabbitmq) roi gui POST {{baseUrl}}/api/submissions:
+# API khong ket noi duoc toi broker cong 5672 -> tra ve HTTP 500 Internal Server Error (BrokerUnreachableException).

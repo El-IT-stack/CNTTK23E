@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:5000
+
+### Service health
+GET {{baseUrl}}/
+
+### Valid submission (fresh API process assigns submissionId 1001)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200287",
+  "answerText": "Bai lam hop le de worker cham diem.",
+  "priority": 1
+}
+
+### Valid submission with priority 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200287",
+  "answerText": "Bai lam uu tien cao.",
+  "priority": 3
+}
+
+### Invalid priority
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200287",
+  "answerText": "Priority nam ngoai khoang.",
+  "priority": 9
+}
+
+### Existing submission (run after the first valid POST in a fresh API process)
+GET {{baseUrl}}/api/submissions/1001
+
+### Unknown submission
+GET {{baseUrl}}/api/submissions/9999
+
+### Missing answerText
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200287"
+}
+
+### Malformed JSON
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId": 6, "studentId": "dtc245200287", "answerText":
+
+# RabbitMQ off: a valid POST returns 500 (BrokerUnreachableException is logged).
+# Grading.Worker off: a valid POST still returns 202 and messages_ready increases.

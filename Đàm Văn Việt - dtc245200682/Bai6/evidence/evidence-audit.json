@@ -1,0 +1,138 @@
+{
+  "checkedAt": "2026-12-17T09:25:24.763632+07:00",
+  "checks": {
+    "checks.json": 19,
+    "broker-checks.json": 4,
+    "green-checks.json": 4,
+    "priority-checks.json": 1
+  },
+  "images": [
+    {
+      "file": "bon-bai-dang-cho.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a7ae3057e1650a4564852932cfe15bf6f8c7ce75b38eab9a5efdc06894a31ebd"
+    },
+    {
+      "file": "bt1-kiem-tra-dau-vao.png",
+      "width": 1500,
+      "height": 1454,
+      "sha256": "3505eb72cde6cc2e9e07b8c33a9d53514133a02b2f69e4edce099708bf086ce8"
+    },
+    {
+      "file": "bt2-ba-worker.png",
+      "width": 1500,
+      "height": 1396,
+      "sha256": "28541a7da3146a2913acce83ebe3d486cb29002eee58b4955f78da06507a2316"
+    },
+    {
+      "file": "bt3-after-kill.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "293cf7ddc3bf2acb4a89a7a32586f6c4931c1bd1907d3fe127cc5097df3de223"
+    },
+    {
+      "file": "bt3-before-kill.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "8a95f59e42fa34a90cb27e86f314a7b91dc842636e3e7e21f88a9d2318070573"
+    },
+    {
+      "file": "bt3-giao-lai.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "73da952eba61d9e18076a4d0124ccda9694e3b2a6119777d06966c148fbb0ded"
+    },
+    {
+      "file": "bt4-chung-hang-doi.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "70b2a0e52c3eda7e7fe7974a841c5b713fcfe11630691a2baf4366c125cb0276"
+    },
+    {
+      "file": "build-edusubmit.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "9f65a866824d75ffa7e24884b50e3988457ba35302f5aedeebd57abead437968"
+    },
+    {
+      "file": "build-taskqueue.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "3a1fa28837c15e776a2db3617a199c6da95c746146cacbe858a3ed8cdc1c1bf0"
+    },
+    {
+      "file": "cham-xong-bon-bai.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "34669cccae7b8c1c852583832f858ac182cb759edc6b7a74a46b94f73de0c15a"
+    },
+    {
+      "file": "docker-hoat-dong.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "bf1da9efd804bd503ed18df04a79721b18ee2a70075cd8acb88152888e89a0f3"
+    },
+    {
+      "file": "edusubmit-ready3.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "07d496f8a197e2358c2240f3e5dbdfa2c2ccd28eb055d3fbade370ec549d690c"
+    },
+    {
+      "file": "nop-bai-202.png",
+      "width": 1500,
+      "height": 1375,
+      "sha256": "6caab321a8a92c30e8839c608f0faa21425df703405f5b9538d84f3c444f58f6"
+    },
+    {
+      "file": "queue-sau-khi-cham.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "bc35fa0b816e29ecb0b2f5d413129cba38a3234a44528eceaffbf9a425ad8d47"
+    },
+    {
+      "file": "rabbitmq-quan-tri.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "1d11c4e0ef23a6381f11e9968f31e4ef78a39446e1a97b1599690521fd5659e8"
+    },
+    {
+      "file": "task-priority3.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "9f7d197e59b658b7acb960859ed966f23b8e706d559a027d498d7a63f18d612f"
+    },
+    {
+      "file": "task-queue-da-xu-ly.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "d4c09173c0ba8b787ab810f4dc612466072d2d8342f25462a905bdee8ccb1054"
+    },
+    {
+      "file": "task-ready5.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "9913d1c54b9d78f717721f0c85733f3af49e7fa476e48fe411aa7be5f6a24980"
+    },
+    {
+      "file": "task-worker-ack-nack.png",
+      "width": 1500,
+      "height": 1574,
+      "sha256": "8f73fb20ceefb7c599083549bd4d0c14612717370d93605956b00e2cd40293f5"
+    },
+    {
+      "file": "tong-ket-thuc-hanh.png",
+      "width": 1500,
+      "height": 1050,
+      "sha256": "0b613582b4557177f8351df155c5b44a65f032cd849b5a39f207dc6bed20cd91"
+    }
+  ],
+  "prioritySeconds": [
+    1.015,
+    1.006,
+    1.013
+  ],
+  "missingLinks": [],
+  "pageNumbersInCaptions": false
+}

@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET / - Kiem tra API dang chay
+GET {{baseUrl}}/
+
+### 2. POST /api/submissions - Nop bai dung (>= 40 ky tu -> 8 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. POST /api/submissions - Cau tra loi chi tiet (>= 80 ky tu -> 10 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 de ghep kenh va Protocol Buffers de tuan tu hoa nhi phan dua tren hop dong .proto chung giua cac dich vu."
+}
+
+### 4. POST /api/submissions - Cau tra loi ngan (< 12 ky tu -> 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 5. POST /api/submissions - Thieu answerText (da sua loi ArgumentNullException -> tra 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### 6. POST /api/submissions - JSON hong (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "thieu dau ngoac"
+
+### 7. GET /api/submissions/history/SV001 - Xem lich su cham bai qua REST (BT1)
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### 8. POST /api/submissions - Ca tat dich vu cham Grading.GrpcService (ky vong 503)
+# Cach thu: dung tien trinh Grading.GrpcService o cong 5101 roi gui lai request duoi day.
+# Ket qua mong doi: HTTP/1.1 503 Service Unavailable
+# title: "Dich vu cham bai khong phan hoi"
+# detail: "gRPC Unavailable: Error connecting to subchannel."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Kiem tra xu ly khi dich vu cham bai bi tat."
+}

@@ -1,0 +1,13 @@
+# Luyện tập PI 4.2 trang 47; hợp đồng mở rộng trên giấy, không phải API Book cơ bản.
+# A: kệ sách Web, chỉ tên
+query KeSachWeb {
+  books(genre: "Web") { title }
+}
+# B: chi tiết theo id nhập; gửi riêng variables: { "id": "3" }, operationName: "ChiTiet"
+query ChiTiet($id: ID!) {
+  book(id: $id) { title author year }
+}
+# C: thêm sách và chỉ nhận id, title
+mutation ThemSach {
+  addBook(title: "Clean Architecture", author: "Robert C. Martin") { id title }
+}

@@ -5,11 +5,23 @@
 Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển ứng dụng phân tán** (K23.K1.D2.2627.CNTT K23E).
 ## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
-Hạn nộp đúng hạn Bài 6: **trước 11h25 ngày 17/12/2026**.
+**Hạn nộp (lớp CNTT K23E): đến 21h00 ngày 17/12/2026.** Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
 
-Cách nộp: đặt bài trong thư mục `Bai6/` của mình (`<Họ tên> - <MSSV>/Bai6/`, gồm `TaskQueueDemo/` và `AsyncQueueSubmissionSystem/`), mở một Pull Request duy nhất, tiêu đề `Bai6 - MSSV - Họ tên`. Không nộp thư mục `bin/` và `obj/`.
+Bài nộp trước 21h00 ngày 17/12/2026 được tối đa 10 điểm. Bài nộp sau 21h00 (kể cả nộp lại) bị trừ 2 điểm, tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm.
 
-Bắt buộc có ảnh chụp kết quả chạy trong `Bai6/AnhKetQua/` và chèn vào `README.md` của Bài 6 (ảnh chụp toàn cửa sổ, rõ chữ, có MSSV): 01 build 0 lỗi; 02 MessageSender và TaskProcessor; 03 POST trả 202; 04 Grading.Worker in "Da cham"; 05 trang RabbitMQ Queues (Ready/Unacked); 06 BT1 priority 9 trả 400, priority 3 trả 202; 07 kết quả requests.http đủ 6 ca; 08 các ca phá thử.
+**Cách nộp**
+- Tạo Pull Request mới, tiêu đề: `Bai6 - MSSV - Họ tên`. Bài nộp lại: đóng PR cũ.
+- Bài nằm trong `<Họ tên> - dtc<MSSV>/Bai6/`, chỉ sửa thư mục của mình, KHÔNG có `bin/`, `obj/`, `.vs/` (thêm `.gitignore` .NET).
+- Đủ 4 project: MessageSender, TaskProcessor, Submission.Api, Grading.Worker. `requests.http` từ 6 ca (mỗi request có dòng `# Mong đợi: ...`). `README.md` trả lời 3 câu giải thích kèm bảng phá thử. Từ 8 commit.
+
+**Ảnh minh chứng (căn cứ chấm điểm)** – đặt trong `Bai6/anh/`, nhúng vào cột Ảnh của bảng phá thử: `![PT1](anh/PT1.png)`
+- Ảnh chạy đúng: `CD1.png`, `CD2.png` (terminal API và worker, trang quản trị RabbitMQ http://localhost:15672 tab Queues thấy Ready, Unacked).
+- 4 ca phá thử, mỗi ca ít nhất 1 ảnh `PT1.png` … `PT4.png` (ca so sánh: `PT3a/PT3b`, `PT4a/PT4b`): PT1 gửi thiếu answerText (API vẫn 202, worker lỗi, Unacked 1); PT2 tắt RabbitMQ rồi POST (500 BrokerUnreachableException); PT3 tắt Grading.Worker giữa lúc chấm, bật worker khác (Unacked 1 sang Ready 1, in GIAO LAI); PT4 tắt worker, nộp 3 bài, bật lại (Ready 3 về 0).
+- Mỗi ảnh phải thấy: thao tác, kết quả, đường dẫn thư mục có MSSV của em, và mã commit ngắn (`git rev-parse --short HEAD`). Chụp cả cửa sổ (Win+Shift+S), chữ đọc được, PNG/JPG ≤ 1 MB, không chụp bằng điện thoại. Kết quả trong bảng phải khớp ảnh.
+
+**Thang điểm (tối đa 10):** Chạy được 4 (chấm theo ảnh, giảng viên chạy thử một số bài để đối chiếu) · Phá thử có ảnh 2 (4 ca × 0,5) · Giải thích 2 · requests.http 1 · Git & PR 1 · bài nâng cao đúng cộng tối đa 0,5.
+
+Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớp bảng: 0 điểm ca đó. Dùng ảnh của bạn khác, ảnh trong slide hoặc tài liệu giảng viên: 0 điểm tiêu chí phá thử. Giảng viên có thể yêu cầu chạy lại hoặc quay video ngắn để đối chiếu. Phúc khảo trong 3 ngày sau khi công bố điểm, bằng bình luận trên PR.
 
 
 ## 📢 Thông báo – Bài 4: BookGraphql và EduSubmit (cập nhật 02/12/2026)

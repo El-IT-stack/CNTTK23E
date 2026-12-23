@@ -1,0 +1,46 @@
+Started: 2026-12-09T09:45:11.752946+07:00
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5102
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai5\GrpcSubmissionSystem\src\Grading.GrpcService
+[Grading] cham bai 9001 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 3 diem
+[Grading] cham bai 9002 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 3 diem
+[Grading] cham bai 9003 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 6 diem
+[Grading] cham bai 9004 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 6 diem
+[Grading] cham bai 9005 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 8 diem
+[Grading] cham bai 9006 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 8 diem
+[Grading] cham bai 9007 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 10 diem
+[Grading] cham bai 9008 cua DIRECT-6da7f73f7f6242f18429e7ca114b6dcb: 3 diem
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Can submission_id, assignment_id duong, student_id va answer_text khong rong.' raised.
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Can submission_id, assignment_id duong, student_id va answer_text khong rong.' raised.
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Thieu student_id.' raised.
+[Grading] cham bai 1001 cua WATCH-562744b9b79643ac9412cb510d816fc5: 6 diem
+[Grading] cham bai 1002 cua OTHER-6ae70252f51e43b49d673098b2831f77: 8 diem
+[Grading] cham bai 1003 cua WATCH-562744b9b79643ac9412cb510d816fc5: 10 diem
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Thieu student_id.' raised.
+[Grading] cham bai 1004 cua SV001: 8 diem
+[Grading] cham bai 1005 cua SV001: 3 diem
+[Grading] cham bai 1006 cua SV001: 6 diem
+[Grading] cham bai 1007 cua SV001: 10 diem
+[Grading] cham bai 1009 cua CONCURRENT: 6 diem
+[Grading] cham bai 1008 cua CONCURRENT: 6 diem
+[Grading] cham bai 1011 cua CONCURRENT: 6 diem
+[Grading] cham bai 1012 cua CONCURRENT: 6 diem
+[Grading] cham bai 1010 cua CONCURRENT: 6 diem
+[Grading] cham bai 1015 cua CONCURRENT: 6 diem
+[Grading] cham bai 1014 cua CONCURRENT: 6 diem
+[Grading] cham bai 1013 cua CONCURRENT: 6 diem
+[Grading] cham bai 1018 cua CONCURRENT: 6 diem
+[Grading] cham bai 1017 cua CONCURRENT: 6 diem
+[Grading] cham bai 1016 cua CONCURRENT: 6 diem
+[Grading] cham bai 1019 cua CONCURRENT: 6 diem

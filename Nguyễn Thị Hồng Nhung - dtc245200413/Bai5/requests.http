@@ -1,0 +1,43 @@
+### 1. Kiem tra API dang chay
+GET http://localhost:5000/
+
+### 2. Nop bai hop le (dat 8 diem)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai ngan (dat 3 diem)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Thieu answerText (da xu ly mac dinh chuoi rong, khong con loi 500)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 5. JSON hong cu phap (tra 400 Bad Request)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001"
+
+### 6. Xem lich su cham diem qua BT1 GetSubmissionHistory
+GET http://localhost:5000/api/students/SV001/history
+
+### 7. Ghi chu ca tat dich vu cham (Grading.GrpcService port 5101 dung hoat dong)
+# Khi tat Grading.GrpcService va goi POST /api/submissions, API bat RpcException va tra ve HTTP 503 Service Unavailable.

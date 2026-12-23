@@ -1,0 +1,8 @@
+{
+  "editor.fontFamily": "Consolas, monospace",
+  "editor.fontSize": 18,
+  "editor.lineHeight": 26,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "zenMode.centerLayout": false
+}

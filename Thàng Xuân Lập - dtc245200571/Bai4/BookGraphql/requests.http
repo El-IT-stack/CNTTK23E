@@ -1,0 +1,60 @@
+@host = http://localhost:5200
+
+### Ca 1: GET / - Kiem tra thong tin dich vu GraphQL (Ky vong: 200 OK)
+GET {{host}}/
+
+### Ca 2: POST /graphql - Lay 2 truong id, title (Ky vong: 200 OK)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Ca 3: POST /graphql - Lay day du 5 truong (Ky vong: 200 OK)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Ca 4: POST /graphql - Yeu cau truong price khong ton tai (Ky vong: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title price } }"
+}
+
+### Ca 5: POST /graphql - Truy van rong (Ky vong: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 6: POST /graphql - Truy van sai dinh dang (Ky vong: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { authors { id name } }"
+}
+
+### Ca 7: POST /graphql - Truong viet sai chu hoa/thuong (Ky vong: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Id Title } }"
+}
+
+### Ca 8: POST /graphql - Truy van co truong trung lap (Ky vong: 200 OK, da loai bo trung)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id id title title } }"
+}

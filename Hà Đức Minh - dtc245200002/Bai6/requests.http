@@ -1,0 +1,12 @@
+### Gửi bài – API trả 202 Accepted
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ worker"
+}
+
+### Kiểm tra trạng thái
+GET http://localhost:5000/api/submissions/1001

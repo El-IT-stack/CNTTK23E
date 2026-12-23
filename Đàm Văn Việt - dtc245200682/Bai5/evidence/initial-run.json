@@ -1,0 +1,554 @@
+{
+  "started_at": "2026-12-09T09:43:23.233230+07:00",
+  "checks": [
+    {
+      "label": "build-calc: exit 0",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "label": "build-edu: exit 0",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "label": "client-calc: exit 0",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "label": "client-edu: exit 0",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "label": "R01 API health",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "text/plain; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "Submission.GrpcApi dang chay. POST /api/submissions -> gRPC http://localhost:5101"
+      }
+    },
+    {
+      "label": "R02 normal answer",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"submissionId\":1004,\"score\":8,\"feedback\":\"Bai nop co cau tra loi ro rang, du thong tin chinh.\",\"grader\":\"Grading.GrpcService\"}"
+      }
+    },
+    {
+      "label": "R02 score=8 from actual grading service",
+      "passed": true,
+      "actual": {
+        "submissionId": 1004,
+        "score": 8,
+        "feedback": "Bai nop co cau tra loi ro rang, du thong tin chinh.",
+        "grader": "Grading.GrpcService"
+      }
+    },
+    {
+      "label": "R03 short answer",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"submissionId\":1005,\"score\":3,\"feedback\":\"Bai nop can bo sung lap luan va vi du cu the hon.\",\"grader\":\"Grading.GrpcService\"}"
+      }
+    },
+    {
+      "label": "R03 score=3, unique increasing ID",
+      "passed": true,
+      "actual": {
+        "submissionId": 1005,
+        "score": 3,
+        "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+        "grader": "Grading.GrpcService"
+      }
+    },
+    {
+      "label": "R04 missing answerText",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"code\":\"INVALID_SUBMISSION\",\"message\":\"Can assignmentId duong, studentId va answerText khong rong.\"}"
+      }
+    },
+    {
+      "label": "R04 business validation code",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "label": "R05 malformed JSON",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Content-Length": "0",
+          "Connection": "close",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel"
+        },
+        "body": ""
+      }
+    },
+    {
+      "label": "R07 missing media type",
+      "passed": true,
+      "actual": {
+        "status": 415,
+        "headers": {
+          "Content-Length": "0",
+          "Connection": "close",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel"
+        },
+        "body": ""
+      }
+    },
+    {
+      "label": "R08 wrong method",
+      "passed": true,
+      "actual": {
+        "status": 405,
+        "headers": {
+          "Content-Length": "0",
+          "Connection": "close",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Allow": "POST"
+        },
+        "body": ""
+      }
+    },
+    {
+      "label": "R08 Allow POST",
+      "passed": true,
+      "actual": {
+        "Content-Length": "0",
+        "Connection": "close",
+        "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+        "Server": "Kestrel",
+        "Allow": "POST"
+      }
+    },
+    {
+      "label": "R09 null answer",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"code\":\"INVALID_SUBMISSION\",\"message\":\"Can assignmentId duong, studentId va answerText khong rong.\"}"
+      }
+    },
+    {
+      "label": "R10 whitespace answer",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"code\":\"INVALID_SUBMISSION\",\"message\":\"Can assignmentId duong, studentId va answerText khong rong.\"}"
+      }
+    },
+    {
+      "label": "R11 missing student",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"code\":\"INVALID_SUBMISSION\",\"message\":\"Can assignmentId duong, studentId va answerText khong rong.\"}"
+      }
+    },
+    {
+      "label": "R12 invalid assignment",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"code\":\"INVALID_SUBMISSION\",\"message\":\"Can assignmentId duong, studentId va answerText khong rong.\"}"
+      }
+    },
+    {
+      "label": "R13 REST history",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"studentId\":\"SV001\",\"records\":[{\"submissionId\":1004,\"assignmentId\":1,\"studentId\":\"SV001\",\"score\":8,\"feedback\":\"Bai nop co cau tra loi ro rang, du thong tin chinh.\",\"gradedAt\":\"2026-12-09T02:43:40.9658505+00:00\"},{\"submissionId\":1005,\"assignmentId\":1,\"studentId\":\"SV001\",\"score\":3,\"feedback\":\"Bai nop can bo sung lap luan va vi du cu the hon.\",\"gradedAt\":\"2026-12-09T02:43:40.9694939+00:00\"}]}"
+      }
+    },
+    {
+      "label": "R13 history only SV001 and includes submitted IDs",
+      "passed": true,
+      "actual": [
+        {
+          "submissionId": 1004,
+          "assignmentId": 1,
+          "studentId": "SV001",
+          "score": 8,
+          "feedback": "Bai nop co cau tra loi ro rang, du thong tin chinh.",
+          "gradedAt": "2026-12-09T02:43:40.9658505+00:00"
+        },
+        {
+          "submissionId": 1005,
+          "assignmentId": 1,
+          "studentId": "SV001",
+          "score": 3,
+          "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+          "gradedAt": "2026-12-09T02:43:40.9694939+00:00"
+        }
+      ]
+    },
+    {
+      "label": "R14 empty history",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"studentId\":\"CHUA-NOP-BAI\",\"records\":[]}"
+      }
+    },
+    {
+      "label": "R14 records=[]",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "label": "R15/R16 length 12",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"submissionId\":1006,\"score\":6,\"feedback\":\"Bai nop can bo sung lap luan va vi du cu the hon.\",\"grader\":\"Grading.GrpcService\"}"
+      }
+    },
+    {
+      "label": "Length 12 score 6",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "label": "R15/R16 length 80",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/json; charset=utf-8",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"submissionId\":1007,\"score\":10,\"feedback\":\"Bai nop co cau tra loi ro rang, du thong tin chinh.\",\"grader\":\"Grading.GrpcService\"}"
+      }
+    },
+    {
+      "label": "Length 80 score 10",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "label": "JSON null body",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Content-Length": "0",
+          "Connection": "close",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel"
+        },
+        "body": ""
+      }
+    },
+    {
+      "label": "Wrong JSON type",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Content-Length": "0",
+          "Connection": "close",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel"
+        },
+        "body": ""
+      }
+    },
+    {
+      "label": "Unknown route",
+      "passed": true,
+      "actual": {
+        "status": 404,
+        "headers": {
+          "Content-Length": "0",
+          "Connection": "close",
+          "Date": "Wed, 09 Dec 2026 02:43:40 GMT",
+          "Server": "Kestrel"
+        },
+        "body": ""
+      }
+    },
+    {
+      "label": "HTTP1 to gRPC 5101",
+      "passed": true,
+      "actual": {
+        "status": 400,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "text/plain",
+          "Content-Length": "56"
+        },
+        "body": "An HTTP/1.x request was sent to an HTTP/2 only endpoint."
+      }
+    },
+    {
+      "label": "HTTP2 only diagnostic",
+      "passed": true,
+      "actual": "An HTTP/1.x request was sent to an HTTP/2 only endpoint."
+    },
+    {
+      "label": "12 concurrent REST calls return 200 and score=6",
+      "passed": true,
+      "actual": [
+        [
+          200,
+          {
+            "submissionId": 1008,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1009,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1010,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1011,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1019,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1012,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1013,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1014,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1015,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1017,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1016,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ],
+        [
+          200,
+          {
+            "submissionId": 1018,
+            "score": 6,
+            "feedback": "Bai nop can bo sung lap luan va vi du cu the hon.",
+            "grader": "Grading.GrpcService"
+          }
+        ]
+      ]
+    },
+    {
+      "label": "Concurrent IDs are unique",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "label": "Concurrent history retains all 12 records",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "label": "R06 grading service stopped",
+      "passed": true,
+      "actual": {
+        "status": 503,
+        "headers": {
+          "Connection": "close",
+          "Content-Type": "application/problem+json",
+          "Date": "Wed, 09 Dec 2026 02:43:43 GMT",
+          "Server": "Kestrel",
+          "Transfer-Encoding": "chunked"
+        },
+        "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.4\",\"title\":\"Dich vu cham bai khong phan hoi\",\"status\":503,\"detail\":\"gRPC DeadlineExceeded: \"}"
+      }
+    },
+    {
+      "label": "Offline reports Unavailable",
+      "passed": false,
+      "actual": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.4\",\"title\":\"Dich vu cham bai khong phan hoi\",\"status\":503,\"detail\":\"gRPC DeadlineExceeded: \"}"
+    }
+  ],
+  "calc_checks": 21,
+  "edu_checks": 22,
+  "payload": {
+    "jsonRequest": 134,
+    "protobufRequest": 74,
+    "grpcRequestWithFrame": 79,
+    "jsonReply": 127,
+    "protobufReply": 79,
+    "grpcReplyWithFrame": 84
+  },
+  "benchmark": {
+    "rest": {
+      "calls": 100,
+      "sent": 27200,
+      "received": 28600,
+      "milliseconds": 53.4881
+    },
+    "grpc": {
+      "calls": 100,
+      "sent": 34090,
+      "received": 11651,
+      "milliseconds": 175.8636
+    }
+  },
+  "passed": false,
+  "error": "Offline reports Unavailable: '{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.4\",\"title\":\"Dich vu cham bai khong phan hoi\",\"status\":503,\"detail\":\"gRPC DeadlineExceeded: \"}'",
+  "finished_at": "2026-12-09T09:43:44.275721+07:00",
+  "python_checks": 37,
+  "total_checks": 80
+}

@@ -1,0 +1,88 @@
+﻿@baseUrl = http://localhost:5000
+
+### Health
+GET {{baseUrl}}/
+
+### Valid submission: should return 202 Accepted (default priority 1)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "This answer is long enough to receive a score of eight points."
+}
+
+### Priority 3: accepted; the worker logs priority=3 (BT1)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "answerText": "Urgent answer with enough content to grade.",
+  "priority": 3
+}
+
+### Additional jobs for the Ready=4 observation
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "A third valid answer for the queue."
+}
+
+### Fourth valid job
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": "A fourth valid answer for the queue."
+}
+
+### Status: replace 1001 with a submissionId from a 202 response
+GET {{baseUrl}}/api/submissions/1001
+
+### Unknown submission: 404
+GET {{baseUrl}}/api/submissions/999999
+
+### BT1: priority 9 is rejected with 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV005",
+  "answerText": "Priority is invalid.",
+  "priority": 9
+}
+
+### Required failure case: blank answerText is rejected with 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV006",
+  "answerText": "   "
+}
+
+### Malformed JSON: expected 400, not enqueued
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Broker stopped: stop RabbitMQ, then send a valid POST; publish fails with 500
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV007",
+  "answerText": "This submission cannot be published while RabbitMQ is down."
+}

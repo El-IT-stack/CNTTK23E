@@ -1,0 +1,25 @@
+BAI4 - EduSubmit - Luu Quang Luc - dtc245200349
+02/12/2026 - Tom tat HTTP that; day du: results.json / edu-client.txt
+
+EduSubmit id title isOpen -> HTTP 200
+{"id": 1, "title": "Bai tap REST API", "isOpen": true}
+{"id": 2, "title": "Bai tap SignalR", "isOpen": true}
+{"id": 3, "title": "Bai tap GraphQL", "isOpen": false}
+
+EduSubmit id title dueDate submissionCount -> HTTP 200
+{"id": 1, "title": "Bai tap REST API", "dueDate": "2026-03-15", "submissionCount": 2}
+{"id": 2, "title": "Bai tap SignalR", "dueDate": "2026-03-22", "submissionCount": 1}
+{"id": 3, "title": "Bai tap GraphQL", "dueDate": "2026-03-29", "submissionCount": 0}
+
+EduSubmit unknown field -> HTTP 400
+{"data": null, "errors": ["Truong khong ho tro: score."]}
+
+So sanh 1 lan, truong: id title isOpen
+REST: 624 byte; 35.87 ms
+GraphQL: 189 byte; 2.09 ms
+Giam 69.71% byte than phan hoi; so do localhost, khong ket luan GraphQL luon nhanh hon.
+
+So sanh 10 lan, truong: id title
+REST: 6240 byte; 13.35 ms
+GraphQL: 1460 byte; 14.72 ms
+Giam 76.60% byte than phan hoi; so do localhost, khong ket luan GraphQL luon nhanh hon.

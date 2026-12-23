@@ -1,0 +1,13 @@
+# BT4: thiết kế SDL, chưa cài resolver cho dashboard/lateStudents.
+type Student { code: String! fullName: String! }
+type AssignmentDashboard {
+  id: ID!
+  title: String!
+  dueDate: String!
+  submissionCount: Int!
+  gradedRate: Float! # Số lượt graded / tổng lượt; bằng 0 khi chưa có lượt nộp.
+  lateStudents: [Student!]!
+}
+type Query { dashboard(courseId: ID!): [AssignmentDashboard!]! }
+# Để tính lateStudents đúng cần danh sách đăng ký học phần và thời gian nộp;
+# dữ liệu mẫu StudentCode/Status của bản cơ bản chưa đủ.

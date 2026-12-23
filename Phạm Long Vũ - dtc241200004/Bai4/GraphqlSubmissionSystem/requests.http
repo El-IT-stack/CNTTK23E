@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiem tra thong tin dich vu (200 OK)
+GET {{baseUrl}}/
+
+### Ca 2: Goi REST GET /api/assignments de doi chieu over-fetching (200 OK)
+GET {{baseUrl}}/api/assignments
+
+### Ca 3: Truy van hop le 1 - Danh sach gon cho sinh vien (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: Truy van hop le 2 - Bang dieu khien giang vien co submissionCount (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Ca 5: Truy van hop le 3 - BT1 kiem tra truong maxPoints (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Ca 6: Loi truong khong ho tro - score (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Ca 7: Loi truy van rong (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 8: Loi sai hoa thuong - Title viet hoa (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Ca 9: Loi truy van long chua ho tro (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Ca 10: Loi truy van co argument chua ho tro (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Ca 11: Truy van trung ten truong - Distinct tu loai trung (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Ca 12: Loi thieu header Content-Type application/json (415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{"query": "{ assignments { id title } }"}
+
+### Ca 13: Goi sai phuong thuc GET /graphql (405 Method Not Allowed)
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### Ca 14: Sai ten khoa JSON q thay vi query (400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id title } }"
+}

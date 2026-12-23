@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra Submission.GrpcApi dang chay
+GET {{baseUrl}}/
+
+### 2. Nop bai diem cao (answerText >= 80 ky tu -> 10 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "BT01",
+  "studentId": "SV001",
+  "answerText": "gRPC su dung giao thuc HTTP/2 va Protocol Buffers de ma hoa du lieu nhi phan, giup tang hieu nang va giam kich thuoc goi tin so voi REST JSON."
+}
+
+### 3. Nop bai cau tra loi ngan (answerText < 12 ky tu -> 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "BT01",
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Nop bai thieu answerText (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "BT01",
+  "studentId": "SV001"
+}
+
+### 5. Gui JSON hong (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "BT01",
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac
+}
+
+### 6. Kiem tra khi tat Grading.GrpcService (503 Service Unavailable)
+# Ghi chu: Dung tien trinh Grading.GrpcService (cong 5101) truoc khi gui request nay de kiem tra HTTP 503.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "BT01",
+  "studentId": "SV001",
+  "answerText": "Kiem tra xu ly loi khi dich vu cham bai gRPC ngung hoat dong."
+}
+
+### (BT1) Xem lich su cham bai cua sinh vien SV001
+GET {{baseUrl}}/api/submissions/history/SV001
+

@@ -1,0 +1,60 @@
+﻿@baseUrl = http://localhost:5000
+
+### 1. Kiem tra REST gateway
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - du kien diem 8 va grader Grading.GrpcService
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub sinh ma tu dong"
+}
+
+### 3. Cau tra loi ngan - du kien diem 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Thieu answerText - API tu choi voi HTTP 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 5. StudentId trong - API tu choi voi HTTP 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": " ",
+  "answerText": "Bai lam hop le"
+}
+
+### 6. JSON sai cu phap - ASP.NET Core tu choi voi HTTP 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001",
+
+### 7. Tat Grading.GrpcService, gui lai request hop le - du kien HTTP 503
+# Bat lai Grading.GrpcService sau khi thu xong.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem tra dich vu grading dang tam dung"
+}

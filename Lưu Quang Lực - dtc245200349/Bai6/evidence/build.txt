@@ -1,0 +1,9 @@
+  Messaging.Contracts -> D:\HocTap\detai11\Bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.dll
+  MessageSender -> D:\HocTap\detai11\Bai6\TaskQueueDemo\src\MessageSender\bin\Debug\net10.0\MessageSender.dll
+  TaskProcessor -> D:\HocTap\detai11\Bai6\TaskQueueDemo\src\TaskProcessor\bin\Debug\net10.0\TaskProcessor.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.05

@@ -1,0 +1,65 @@
+
+GET http://localhost:5000/
+
+
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001",
+    "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV002",
+    "answerText": "ok"
+}
+
+
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV003",
+    "answerText": "gRPC dung HTTP/2 va Protocol Buffers; hop dong .proto sinh ra client stub va server stub tu dong."
+}
+
+
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001"
+}
+
+
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001",
+
+
+POST http://localhost:5000/api/submissions
+
+{
+    "assignmentId": 1,
+    "studentId": "SV001",
+    "answerText": "ok"
+}
+
+
+GET http://localhost:5000/api/submissions
+
+### 9. Ghi chú: tắt dịch vụ chấm (Ctrl+C ở cửa sổ cổng 5101) rồi gửi lại ca 2
+# Kết quả thật đã thấy: 503, "Dich vu cham bai khong phan hoi"
+# detail: "gRPC Unavailable: Error connecting to subchannel." hoặc "gRPC DeadlineExceeded"
