@@ -1,0 +1,22 @@
+﻿
+> dt15-autograder-week2@2.0.0 test:lifecycle
+> node tests/lifecycle-integration.js
+
+{
+  "passed": true,
+  "postgresql": true,
+  "rest": [
+    "POST 201 + Location",
+    "PUT repeat 200",
+    "PATCH 200",
+    "DELETE 204",
+    "GET 404",
+    "conflict 409"
+  ],
+  "graphql": [
+    "createAssignment",
+    "setAssignmentOpen",
+    "deleteAssignment"
+  ],
+  "temporaryAssignmentsRemoved": true
+}

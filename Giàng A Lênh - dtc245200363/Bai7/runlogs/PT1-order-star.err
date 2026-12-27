@@ -1,0 +1,7 @@
+Unhandled exception. RabbitMQ.Client.Exceptions.OperationInterruptedException: The AMQP operation was interrupted: AMQP close-reason, initiated by Peer, code=405, text='RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star' in vhost '/'. It could be originally declared on another connection or the exclusive property value does not match that of the original declaration.', classId=50, methodId=10
+   at RabbitMQ.Client.Impl.Channel.QueueDeclareAsync(String queue, Boolean durable, Boolean exclusive, Boolean autoDelete, IDictionary`2 arguments, Boolean passive, Boolean noWait, CancellationToken cancellationToken)
+   at RabbitMQ.Client.Impl.AutorecoveringChannel.QueueDeclareAsync(String queue, Boolean durable, Boolean exclusive, Boolean autoDelete, IDictionary`2 arguments, Boolean passive, Boolean noWait, CancellationToken cancellationToken)
+   at Program.<Main>$(String[] args) in D:\Bai7\PubSubDemo\src\EventSubscriber\Program.cs:line 15
+   at Program.<Main>$(String[] args) in D:\Bai7\PubSubDemo\src\EventSubscriber\Program.cs:line 48
+   at Program.<Main>$(String[] args) in D:\Bai7\PubSubDemo\src\EventSubscriber\Program.cs:line 48
+   at Program.<Main>(String[] args)

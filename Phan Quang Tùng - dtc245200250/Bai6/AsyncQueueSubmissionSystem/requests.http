@@ -1,0 +1,90 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra trang thai Submission.Api
+# Mong đợi: 200 OK, tra ve JSON thong tin dich vu Submission.Api va ten hang doi edusubmit.grading.jobs.
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Nop bai hop le - Muc uu tien mac dinh priority=1
+# Mong đợi: 202 Accepted (~100ms), co header Location: /api/submissions/{id}, body status="Processing", tin duoc day vao edusubmit.grading.jobs.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "RabbitMQ giup tach Submission.Api va Grading.Worker xu ly bat dong bo an toan qua hang doi durable."
+}
+
+### 3. Nop bai hop le - BT1 muc uu tien khan priority=3
+# Mong đợi: 202 Accepted, GradingJobMessage mang priority=3 va Grading.Worker in ra priority=3 khi cham xong.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "Bai nop uu tien khan cap truoc gio khoa so de kiem tra truong Priority=3 tren GradingJobMessage.",
+  "priority": 3
+}
+
+### 4. BT1: Nop bai voi priority=9 ngoai khoang 1..3
+# Mong đợi: 400 Bad Request, thong bao "priority chi nhan 1 (thuong), 2 (cao), 3 (khan).", khong day tin vao RabbitMQ.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "Thu gui priority khong hop le.",
+  "priority": 9
+}
+
+### 5. Tra cuu trang thai bai nop vua nhan
+# Mong đợi: 200 OK, body {"submissionId": 1001, "status": "Processing"}.
+GET {{baseUrl}}/api/submissions/1001
+Accept: application/json
+
+### 6. Tra cuu submissionId khong ton tai
+# Mong đợi: 404 Not Found, body {"error": "Khong tim thay submission 9999."}.
+GET {{baseUrl}}/api/submissions/9999
+Accept: application/json
+
+### 7. PT1: POST thieu truong answerText (co validate tai API)
+# Mong đợi: 400 Bad Request ("assignmentId > 0, studentId va answerText la bat buoc."). Neu bo qua validate (X-Skip-Validation: true), API tra 202 nhung Grading.Worker vang NullReferenceException lam ket Unacked=1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250"
+}
+
+### 8. Pha thu: POST JSON sai cu phap
+# Mong đợi: 400 Bad Request (BadHttpRequestException / JsonException), khong co thong diep nao lot vao hang doi.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. So sanh voi xu ly dong bo (sync-demo)
+# Mong đợi: 200 OK nhung client bi chan cho ~2000ms (so voi ~100ms khi tra 202 Accepted qua RabbitMQ).
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "So sanh do tre giua xu ly dong bo 200 OK (~2000ms) va bat dong bo qua hang doi 202 Accepted (~100ms)."
+}
+
+### 10. PT2: POST khi da tat container RabbitMQ (docker stop edusubmit-rabbitmq)
+# Mong đợi: 500 Internal Server Error kem ngoai le RabbitMQ.Client.Exceptions.BrokerUnreachableException.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200250",
+  "answerText": "Thu gui khi broker RabbitMQ dang dung."
+}

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MessageSender/MessageSender.csproj" />
+  <Project Path="TaskProcessor/TaskProcessor.csproj" />
+  <Project Path="Submission.Api/Submission.Api.csproj" />
+  <Project Path="Grading.Worker/Grading.Worker.csproj" />
+</Solution>

@@ -1,0 +1,37 @@
+# Bai 7 - PI 7.3. Run Submission.Api (5200), Notification.Api (5300), and Grading.Worker first.
+# Submission IDs use the last four MSSV digits * 100 + 1.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 22601
+
+### 1. Expect 200 - Submission.Api is running
+GET {{api}}/
+
+### 2. Expect 200 - Notification.Api is running
+GET {{noti}}/
+
+### 3. Expect 202 Processing - submit an assignment
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200226", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Expect 200 Processing - API does not receive the grading result here
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Wait about 3 seconds after request 3, then expect 200 Graded + score
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Expect 404 - no notification for this submission
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Expect 404 - submission does not exist in the API
+GET {{api}}/api/submissions/99999
+
+### 8. Expect 400 - malformed JSON
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+# Stop Notification.Api and send request 3 three times to see Ready 3 in its queue.

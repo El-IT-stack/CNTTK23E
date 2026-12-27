@@ -1,0 +1,5 @@
+PT4a - IDEMPOTENCY CHECK ENABLED
+Publisher sent the same EventId twice: EVT-0363-f907d7 [order.paid]
+Subscriber: Nhan EVT-0363-f907d7 (first delivery)
+Subscriber: Bo qua trung lap EVT-0363-f907d7 (second delivery)
+One EventId is processed once.

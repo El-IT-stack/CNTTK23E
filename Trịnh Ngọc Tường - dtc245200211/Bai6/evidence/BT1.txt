@@ -1,0 +1,26 @@
+# === BT1 - Kiem tra Priority (1-3 -> 202, 9 -> 400) va kiem tra dau vao mac dinh (400) ===
+PS> $env:RabbitMq__Port='5679'; $env:WORKER_NAME='BT1-W1'; $env:GRADING_DELAY_SECONDS='2'; dotnet run --project src/Grading.Worker
+PS> GET http://localhost:5017/
+HTTP 200
+{"service":"Submission.Api","status":"Running"}
+PS> GET http://localhost:5017/api/submissions/999999
+HTTP 404
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211"}
+HTTP 400
+{"error":"StudentId va AnswerText la bat buoc."}
+PS> POST http://localhost:5017/api/submissions
+{ abc
+HTTP 400
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 3, "studentId": "dtc245200211", "answerText": "Kiem tra priority sai.", "priority": 9}
+HTTP 400
+{"error":"Priority chi nhan gia tri tu 1 den 3."}
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 2, "studentId": "dtc245200211", "answerText": "Bai nop uu tien cao cua Trinh Ngoc Tuong.", "priority": 3}
+HTTP 202
+{"submissionId":1006,"status":"Processing","statusUrl":"/api/submissions/1006"}
+[BT1-W1] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[BT1-W1] Nhan #1006 (priority=3) , cham 2s...
+[BT1-W1] Da cham submission 1006: score=8, student=dtc245200211, priority=3

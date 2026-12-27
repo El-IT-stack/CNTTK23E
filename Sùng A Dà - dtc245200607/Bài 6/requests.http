@@ -1,0 +1,80 @@
+﻿@baseUrl = http://localhost:5000
+
+### Mong đợi: API hoạt động, HTTP 200
+GET {{baseUrl}}/
+
+### Mong đợi: HTTP 202; lưu submissionId từ phản hồi để kiểm tra trạng thái
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200607",
+  "answerText": "Bài làm hợp lệ để worker chấm điểm.",
+  "priority": 1
+}
+
+### Mong đợi: HTTP 202; priority=3 được chấp nhận
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200607",
+  "answerText": "Bài làm ưu tiên cao hợp lệ.",
+  "priority": 3
+}
+
+### Mong đợi: HTTP 202; gửi thêm bài để quan sát worker xử lý
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200607",
+  "answerText": "Bài làm thứ ba trong hàng đợi.",
+  "priority": 2
+}
+
+### Mong đợi: HTTP 200 nếu thay 1001 bằng submissionId hợp lệ đã nhận
+GET {{baseUrl}}/api/submissions/1001
+
+### Mong đợi: HTTP 404 vì không tồn tại submissionId này
+GET {{baseUrl}}/api/submissions/999999
+
+### Mong đợi: HTTP 400 vì priority ngoài khoảng 1–3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200607",
+  "answerText": "Priority không hợp lệ.",
+  "priority": 9
+}
+
+### Mong đợi: HTTP 400 vì answerText rỗng
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200607",
+  "answerText": "   "
+}
+
+### Mong đợi: HTTP 400 vì JSON sai cú pháp
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Mong đợi: HTTP 500 nếu đã dừng RabbitMQ; bật lại broker sau khi thử
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200607",
+  "answerText": "Thử gửi bài khi RabbitMQ đã dừng."
+}

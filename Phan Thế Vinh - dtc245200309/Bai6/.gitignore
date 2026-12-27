@@ -1,0 +1,19 @@
+# .NET build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VS Code / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs & packages
+*.log
+packages/
+TestResults/

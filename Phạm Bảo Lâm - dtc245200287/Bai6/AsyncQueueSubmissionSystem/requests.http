@@ -1,0 +1,70 @@
+@baseUrl = http://localhost:5000
+
+### Health check
+GET {{baseUrl}}/
+
+### Submit a valid assignment (default priority 1)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "This is a valid answer with enough text to receive a passing score.",
+  "priority": 1
+}
+
+### Submit with urgent priority 3 (BT1)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "Priority three answer, urgent grading requested.",
+  "priority": 3
+}
+
+### Invalid priority: expected 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV009",
+  "answerText": "Priority out of range.",
+  "priority": 9
+}
+
+### Missing answerText: expected 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "priority": 1
+}
+
+### Malformed JSON: expected 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Query a real submission ID (replace 1001 with returned ID)
+GET {{baseUrl}}/api/submissions/1001
+
+### Query a missing ID: expected 404
+GET {{baseUrl}}/api/submissions/9999
+
+### Broker down: expected 503 (start RabbitMQ again before continuing)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": "This request documents the unavailable broker case.",
+  "priority": 1
+}

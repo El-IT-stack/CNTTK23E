@@ -1,0 +1,12 @@
+﻿**/bin/
+**/obj/
+.vs/
+.vscode/
+.uvcache/
+*.user
+*.suo
+.env
+payload.json
+malformed.json
+blank-answer.json
+priority-9.json

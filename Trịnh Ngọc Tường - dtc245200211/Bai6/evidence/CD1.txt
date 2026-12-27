@@ -1,0 +1,19 @@
+# === CD1 - Chay dung: Submission.Api tra 202, Grading.Worker cham roi ACK ===
+PS> $env:RabbitMq__Port='5679'; $env:Lab__LegacyMissingAnswer='false'; dotnet run --project src/Submission.Api -- --urls http://localhost:5017
+PS> $env:RabbitMq__Port='5679'; $env:WORKER_NAME='CD-W1'; $env:GRADING_DELAY_SECONDS='2'; dotnet run --project src/Grading.Worker
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "Bai lam RabbitMQ cua Trinh Ngoc Tuong.", "priority": 3}
+HTTP 202
+{"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+PS> GET http://localhost:5017/api/submissions/1001
+HTTP 200
+{"submissionId":1001,"status":"Processing"}
+[CD-W1] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[CD-W1] Nhan #1001 (priority=3) , cham 2s...
+[CD-W1] Da cham submission 1001: score=6, student=dtc245200211, priority=3
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	0	0	1
