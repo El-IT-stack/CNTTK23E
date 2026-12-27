@@ -1,0 +1,2 @@
+obj\Debug\net10.0/Calculator.cs \
+obj\Debug\net10.0/CalculatorGrpc.cs: ../CalcGrpcService/Protos/calculator.proto

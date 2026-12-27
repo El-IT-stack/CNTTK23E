@@ -1,14 +1,60 @@
 @baseUrl = http://localhost:5000
 
-### Nop bai: API tra 202 sau khi dua viec vao RabbitMQ
+### CA 1 - Bai hop le: API tra 202 sau khi dua viec vao RabbitMQ
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "assignmentId": 6,
-  "studentId": "SV001",
+  "studentId": "dtc245200615",
   "answerText": "Bai lam mau de worker cham o nen."
 }
 
-### Xem trang thai do API dang luu
+### CA 2 - Xem trang thai ngay sau khi API nhan bai
 GET {{baseUrl}}/api/submissions/1001
+
+### CA 3 - assignmentId bang 0: API tu choi voi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 0,
+  "studentId": "dtc245200615",
+  "answerText": "Bai thu assignmentId khong hop le."
+}
+
+### CA 4 - studentId rong: API tu choi voi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": " ",
+  "answerText": "Bai thu studentId rong."
+}
+
+### CA 5 - answerText rong: API tu choi voi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200615",
+  "answerText": ""
+}
+
+### CA 6 - ID khong ton tai: API tra 404
+GET {{baseUrl}}/api/submissions/999999
+
+### CA 7 - Bai hop le thu hai: kiem tra nhieu job
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "dtc245200615",
+  "answerText": "Bai nop thu hai de kiem tra queue nhan nhieu job."
+}
+
+### CA 8 - ID am: API tra 404
+GET {{baseUrl}}/api/submissions/-1

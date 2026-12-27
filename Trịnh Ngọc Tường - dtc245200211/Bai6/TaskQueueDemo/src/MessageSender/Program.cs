@@ -17,9 +17,19 @@ var hostName =
     Environment.GetEnvironmentVariable("RabbitMQ__HostName")
     ?? "localhost";
 
+var port = int.TryParse(
+    Environment.GetEnvironmentVariable("RabbitMQ__Port"),
+    out var parsedPort
+) ? parsedPort : 5672;
+
+var queueName =
+    Environment.GetEnvironmentVariable("RabbitMQ__QueueName")
+    ?? QueueNames.TaskQueue;
+
 var factory = new ConnectionFactory
 {
-    HostName = hostName
+    HostName = hostName,
+    Port = port
 };
 
 await using var connection =
@@ -29,7 +39,7 @@ await using var channel =
     await connection.CreateChannelAsync();
 
 await channel.QueueDeclareAsync(
-    queue: QueueNames.TaskQueue,
+    queue: queueName,
     durable: true,
     exclusive: false,
     autoDelete: false,
@@ -57,7 +67,7 @@ for (int i = 1; i <= count; i++)
 
     await channel.BasicPublishAsync(
         exchange: string.Empty,
-        routingKey: QueueNames.TaskQueue,
+        routingKey: queueName,
         mandatory: false,
         basicProperties: properties,
         body: body
@@ -70,5 +80,5 @@ for (int i = 1; i <= count; i++)
 }
 
 Console.WriteLine(
-    $"Xong. Da gui {count} cong viec vao {QueueNames.TaskQueue}."
+    $"Xong. Da gui {count} cong viec vao {queueName}."
 );

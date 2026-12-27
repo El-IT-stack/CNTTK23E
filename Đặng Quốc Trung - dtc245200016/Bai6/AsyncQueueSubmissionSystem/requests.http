@@ -1,10 +1,12 @@
 @baseUrl = http://localhost:5000
 
-### 1. API health - mong doi 200
+### 1. API health
+# Mong đợi: HTTP 200 và JSON cho biết service đang Running.
 GET {{baseUrl}}/
 Accept: application/json
 
-### 2. Nop bai hop le - mong doi 202 va Location
+### 2. Nộp bài hợp lệ
+# Mong đợi: HTTP 202 Accepted, có Location và submissionId.
 # @name createSubmission
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
@@ -15,15 +17,18 @@ Content-Type: application/json
   "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
 }
 
-### 3. Lay trang thai cua bai vua tao - mong doi 200 Processing
+### 3. Lấy trạng thái của bài vừa tạo
+# Mong đợi: HTTP 200 và status=Processing.
 GET {{baseUrl}}/api/submissions/{{createSubmission.response.body.$.submissionId}}
 Accept: application/json
 
-### 4. ID khong ton tai - mong doi 404
+### 4. ID không tồn tại
+# Mong đợi: HTTP 404.
 GET {{baseUrl}}/api/submissions/999999
 Accept: application/json
 
-### 5. Thieu answerText - mong doi 400, khong vao queue
+### 5. PT1 - Thiếu answerText
+# Mong đợi: HTTP 202; worker báo lỗi và queue có Unacked=1.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -32,7 +37,8 @@ Content-Type: application/json
   "studentId": "SV002"
 }
 
-### 6. JSON hong - mong doi 400
+### 6. JSON hỏng
+# Mong đợi: HTTP 400 do body không hợp lệ.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -41,10 +47,11 @@ Content-Type: application/json
   "studentId": "SV003",
   "answerText": "thieu dau ngoac"
 
-### 7. RabbitMQ tat - mong doi 503, tuyet doi khong 202
+### 7. PT2 - RabbitMQ tắt
+# Mong đợi: HTTP 500 và terminal API ghi BrokerUnreachableException.
 # Chay: docker stop edusubmit-rabbitmq (giu API dang hoat dong), gui request nay,
 # sau do chay lai: docker start edusubmit-rabbitmq.
-# Neu container duoc tao voi --rm, khoi dong lai bang lenh docker run trong README.
+# Nếu container được tạo với --rm, khởi động lại bằng lệnh docker run trong README.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -54,7 +61,8 @@ Content-Type: application/json
   "answerText": "Broker dang tat nen lan nop nay phai bi tu choi ro rang."
 }
 
-### 8. Priority=3 - mong doi 202, worker in priority=3
+### 8. Priority=3
+# Mong đợi: HTTP 202, worker in priority=3.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -65,7 +73,8 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 9. Priority=9 - mong doi 400, khong vao queue
+### 9. Priority=9
+# Mong đợi: HTTP 400, không vào queue.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -76,7 +85,8 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 10. Khong truyen Priority - mong doi 202, priority mac dinh 1
+### 10. Không truyền Priority
+# Mong đợi: HTTP 202, worker nhận priority mặc định 1.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -86,7 +96,8 @@ Content-Type: application/json
   "answerText": "Khong truyen priority thi hop dong su dung gia tri mac dinh mot."
 }
 
-### 11. Priority=2 - mong doi 202
+### 11. Priority=2
+# Mong đợi: HTTP 202, worker nhận priority=2.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -97,7 +108,8 @@ Content-Type: application/json
   "priority": 2
 }
 
-### 12. Thieu studentId - mong doi 400
+### 12. Thiếu studentId
+# Mong đợi: HTTP 400.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -106,7 +118,8 @@ Content-Type: application/json
   "answerText": "Khong co ma sinh vien nen request phai bi tu choi."
 }
 
-### 13. Nguong diem 3 - worker cham 3
+### 13. Ngưỡng điểm 3
+# Mong đợi: HTTP 202, worker chấm score=3.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -116,7 +129,8 @@ Content-Type: application/json
   "answerText": "duoi 12"
 }
 
-### 14. Nguong diem 6 - worker cham 6
+### 14. Ngưỡng điểm 6
+# Mong đợi: HTTP 202, worker chấm score=6.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -126,7 +140,8 @@ Content-Type: application/json
   "answerText": "Muoi hai ky tu"
 }
 
-### 15. Nguong diem 8 - worker cham 8
+### 15. Ngưỡng điểm 8
+# Mong đợi: HTTP 202, worker chấm score=8.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -136,7 +151,8 @@ Content-Type: application/json
   "answerText": "Cau tra loi nay dai hon bon muoi ky tu nhung van chua dat den tam muoi ky tu."
 }
 
-### 16. Nguong diem 10 - worker cham 10
+### 16. Ngưỡng điểm 10
+# Mong đợi: HTTP 202, worker chấm score=10.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 

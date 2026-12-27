@@ -1,0 +1,47 @@
+@submissionUrl = http://localhost:5200
+@notificationUrl = http://localhost:5300
+@studentId = dtc245200767
+# 4 so cuoi MSSV la 0767 -> SubmissionIdBase = 76700 -> bai nop dau tien la 76701
+@id = 76701
+
+### Ca 1: Kiem tra Submission.Api dang chay (mong doi 200 OK)
+GET {{submissionUrl}}/
+
+### Ca 2: Kiem tra Notification.Api dang chay (mong doi 200 OK)
+GET {{notificationUrl}}/
+
+### Ca 3: Nop bai hop le >= 80 ky tu (mong doi 202 Accepted, sau ~2s cham duoc 10 diem)
+POST {{submissionUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "assignmentCode": "BAI7-RMQ",
+  "answerText": "Day la bai lam day du ve kien truc Event-driven va Pub/Sub su dung RabbitMQ ket hop ASP.NET Core SignalR cho bai thuc hanh so 7."
+}
+
+### Ca 4: Xem trang thai bai nop tai Submission.Api (mong doi 200 OK, status = Processing)
+GET {{submissionUrl}}/api/submissions/{{id}}
+
+### Ca 5: Xem thong bao ket qua cham tai Notification.Api (mong doi 200 OK, status = Graded)
+GET {{notificationUrl}}/api/submissions/{{id}}/notifications
+
+### Ca 6: Nop bai thieu du lieu / answerText rong (mong doi 400 Bad Request)
+POST {{submissionUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "assignmentCode": "BAI7-RMQ",
+  "answerText": ""
+}
+
+### Ca 7: Xem bai nop khong ton tai (mong doi 404 Not Found)
+GET {{submissionUrl}}/api/submissions/999999
+
+### Ca 8: Xem thong bao khong ton tai (mong doi 404 Not Found)
+GET {{notificationUrl}}/api/submissions/999999/notifications
+
+### Ca 9: SignalR negotiate (mong doi 200 OK)
+POST {{notificationUrl}}/hubs/submissions/negotiate?negotiateVersion=1
+Content-Type: application/json

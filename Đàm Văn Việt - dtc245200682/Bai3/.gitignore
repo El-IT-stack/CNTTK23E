@@ -1,9 +1,0 @@
-**/bin/
-**/obj/
-.artifacts/
-.vs/
-__pycache__/
-*.user
-*.pdf
-de-bai-trich-xuat.txt
-submission/

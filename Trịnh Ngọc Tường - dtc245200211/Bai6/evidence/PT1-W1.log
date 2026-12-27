@@ -1,0 +1,4 @@
+[PT1-W1] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[PT1-W1] Nhan #1001 (priority=1) , cham 2s...
+[LAB PT1] NullReferenceException: AnswerText null; chua ACK. Tat Lab__LegacyMissingAnswer sau thi nghiem.

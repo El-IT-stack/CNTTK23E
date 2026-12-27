@@ -34,7 +34,10 @@ for (var index = 1; index <= count; index++)
         Priority: 1,
         CreatedAt: DateTimeOffset.UtcNow);
 
-    var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
+    // The json-loi mode intentionally publishes invalid JSON for the PT2 experiment.
+    var body = taskName.Equals("json-loi", StringComparison.OrdinalIgnoreCase)
+        ? Encoding.UTF8.GetBytes("{")
+        : Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
     var properties = new BasicProperties
     {
         ContentType = "application/json",

@@ -34,7 +34,7 @@ app.MapPost("/api/submissions", async (
 
     if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
     {
-        return Results.BadRequest(new { error = "Thieu hoac sai assignmentId, studentId, answerText." });
+       return Results.BadRequest(new { error = "Thieu hoac sai assignmentId, studentId, answerText." });
     }
 
     var priority = request.Priority == 0 ? 1 : request.Priority;

@@ -1,0 +1,5 @@
+[W2] Dang cho bai... autoAck=False
+[W2] Da cham submission 1001: score=6, student=SV01, priority=1
+[W2] Da cham submission 1004: score=6, student=SV04, priority=1
+[W2] Da cham submission 1007: score=6, student=SV07, priority=1
+[W2] Da cham submission 1010: score=6, student=SV10, priority=1

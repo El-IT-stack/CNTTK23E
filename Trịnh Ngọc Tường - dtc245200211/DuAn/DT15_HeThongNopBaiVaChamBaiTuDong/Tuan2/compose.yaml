@@ -1,0 +1,77 @@
+name: dt15-tuan2
+x-config: &config
+  DATABASE_URL: postgres://autograder:local-demo-password@postgres:5432/autograder
+  RABBITMQ_URL: amqp://autograder:local-demo-password@rabbitmq:5672
+  JWT_SECRET: ${JWT_SECRET:-local-demo-change-this-secret-at-least-32-chars}
+  INTERNAL_KEY: ${INTERNAL_KEY:-local-demo-internal-key-change-me}
+  GRADER_ADDRESS: grader:5101
+  REALTIME_URL: http://realtime:5102
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: autograder
+      POSTGRES_PASSWORD: local-demo-password
+      POSTGRES_DB: autograder
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autograder -d autograder"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: autograder
+      RABBITMQ_DEFAULT_PASS: local-demo-password
+    ports: ["127.0.0.1:55672:5672", "127.0.0.1:15682:15672"]
+    volumes: ["rabbitdata:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  init:
+    build: { context: ., target: base }
+    environment: *config
+    command: ["node", "scripts/seed.js"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  api:
+    build: { context: ., target: base }
+    environment: *config
+    ports: ["127.0.0.1:${APP_PORT:-5080}:5000"]
+    depends_on:
+      init: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+  worker:
+    build: { context: ., target: base }
+    environment: *config
+    command: ["node", "src/worker.js"]
+    depends_on:
+      init: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+  grader:
+    build: { context: ., target: grader }
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    restart: unless-stopped
+  event-worker:
+    build: { context: ., target: base }
+    environment: *config
+    command: ["node", "src/event-worker.js"]
+    depends_on:
+      init: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+  realtime:
+    build: ./realtime
+    environment:
+      API_URL: http://api:5000
+      INTERNAL_KEY: ${INTERNAL_KEY:-local-demo-internal-key-change-me}
+    restart: unless-stopped
+volumes:
+  pgdata:
+  rabbitdata:

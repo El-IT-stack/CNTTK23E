@@ -2,6 +2,7 @@ using RabbitMQ.Client;
 using TaskProcessor;
 
 var builder = Host.CreateApplicationBuilder(args);
+
 builder.Services.AddSingleton<IConnection>(_ =>
 {
     var factory = new ConnectionFactory
@@ -10,9 +11,8 @@ builder.Services.AddSingleton<IConnection>(_ =>
         AutomaticRecoveryEnabled = true,
         NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
     };
-
-    return factory.CreateConnectionAsync("TaskProcessor").GetAwaiter().GetResult();
+    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
 });
-builder.Services.AddHostedService<QueueWorker>();
 
-await builder.Build().RunAsync();
+builder.Services.AddHostedService<QueueWorker>();
+builder.Build().Run();

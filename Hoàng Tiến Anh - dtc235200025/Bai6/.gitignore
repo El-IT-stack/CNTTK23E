@@ -1,7 +1,8 @@
 **/bin/
 **/obj/
+**/.vs/
 .tools/
 .submission/
-.vs/
 artifacts/
 *.user
+*.suo

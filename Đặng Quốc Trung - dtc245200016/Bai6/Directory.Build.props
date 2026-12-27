@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Bài thực hành chạy cục bộ; tránh cảnh báo NU1900 khi máy chấm không truy cập NuGet audit. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

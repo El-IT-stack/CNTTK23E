@@ -1,0 +1,16 @@
+Using launch settings from src\Notification.Api\Properties\launchSettings.json...
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5300
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Bai7\EventDrivenNotificationSystem\src\Notification.Api
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200363] Notification.Api dang nghe event submission.graded
+[dtc245200363] Ket noi kLo7dIi9ns9_eKD-FbBW3A theo doi submission:36301
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200363] Nhan event submission.graded: submission 36301 score=8 -> da gui SignalR nhom submission:36301
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200363] Nhan event submission.graded: submission 36302 score=8 -> da gui SignalR nhom submission:36302

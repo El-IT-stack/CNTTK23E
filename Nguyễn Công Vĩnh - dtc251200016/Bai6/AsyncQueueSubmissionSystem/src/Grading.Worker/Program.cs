@@ -5,6 +5,8 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var hostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
+var workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
+var delaySeconds = int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var d) ? d : 2;
 var factory = new ConnectionFactory { HostName = hostName };
 
 await using var connection = await factory.CreateConnectionAsync("Grading.Worker");
@@ -31,16 +33,16 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Nhan submission {job.SubmissionId} (priority={job.Priority}){(ea.Redelivered ? " (GIAO LAI)" : "")} -> dang cham...");
-    await Task.Delay(TimeSpan.FromSeconds(2));
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan submission {job.SubmissionId} (priority={job.Priority}){(ea.Redelivered ? " (GIAO LAI)" : "")} -> dang cham {delaySeconds}s...");
+    await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
 
     var score = Grade(job.AnswerText);
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
 
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 };
 
-Console.WriteLine($"Grading.Worker lang nghe '{MessagingNames.GradingQueue}' tai {hostName}. Nhan Enter de thoat.");
+Console.WriteLine($"Grading.Worker {workerName} lang nghe '{MessagingNames.GradingQueue}' tai {hostName}, cham moi bai {delaySeconds}s. Nhan Enter de thoat.");
 await channel.BasicConsumeAsync(queue: MessagingNames.GradingQueue, autoAck: false, consumer: consumer);
 
 Console.ReadLine();

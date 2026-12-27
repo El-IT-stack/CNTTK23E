@@ -87,28 +87,16 @@ dotnet run --project src/Grading.Worker
 
 ---
 
-## 4. Ảnh minh chứng kết quả (chụp trực tiếp trong Terminal IDE)
+## 4. Ảnh minh chứng kết quả (`../anh/`)
 
-### Ảnh 01: Build 0 lỗi
-![Build 0 loi](../AnhKetQua/01-build-0-loi.png)
-
-### Ảnh 03: Thí nghiệm 1 — Tắt `Grading.Worker`, gửi 3 bài `POST /api/submissions` → `202 Accepted`, hàng đợi `edusubmit.grading.jobs` có `Ready = 3`
-![EduSubmit Ready 3](../AnhKetQua/03-post-202-ready-3.png)
-
-### Ảnh 04, 06, 07: Kiểm thử REST API, **BT1** (`priority=3` → `202`, `priority=9` → `400`), `requests.http` đủ ca và `Grading.Worker` in `"Da cham ... priority=3"`
-![EduSubmit REST & BT1 Tests](../AnhKetQua/06-07-bt1-priority-va-requests-http.png)
-![EduSubmit Grading Worker BT1](../AnhKetQua/04-grading-worker-da-cham.png)
-
-### Ảnh 05: **BT3** — `Unacked = 1` → tắt đột ngột `W1` → quay lại `Ready = 1` → `W2` nhận `GIAO LAI` và chấm xong (`Ready = 0, Unacked = 0`)
-![EduSubmit BT3 Ready Unacked GIAO LAI](../AnhKetQua/05-rabbitmq-queues-ready-unacked-bt3.png)
-
-### Ảnh 08: Các ca phá thử (thiếu `answerText` → `400`, `priority=9` → `400`, JSON hỏng → `400`, `404`, tắt RabbitMQ → `500`)
-![EduSubmit Pha thu](../AnhKetQua/08-cac-ca-pha-thu.png)
-
-### Ảnh 09: **BT2** — 3 worker `W1` (4 bài), `W2` (3 bài), `W3` (3 bài) chấm song song 10 bài trong `8,59 giây` không trùng lặp
-![EduSubmit BT2 Worker W1](../AnhKetQua/09a-bt2-3-worker-w1.png)
-![EduSubmit BT2 Worker W2](../AnhKetQua/09b-bt2-3-worker-w2.png)
-![EduSubmit BT2 Worker W3](../AnhKetQua/09c-bt2-3-worker-w3.png)
+- **Chạy đúng (`CD1`, `CD2`):**
+  - ![CD1](../anh/CD1.png)
+  - ![CD2](../anh/CD2.png)
+- **4 ca phá thử (`PT1`, `PT2`, `PT3a/PT3b`, `PT4a/PT4b`):**
+  - **PT1 (thiếu `answerText` → API `202`, worker lỗi `NullReferenceException`, `Unacked = 1`):** ![PT1](../anh/PT1.png)
+  - **PT2 (tắt RabbitMQ → `500 BrokerUnreachableException`):** ![PT2](../anh/PT2.png)
+  - **PT3 (tắt `W1` giữa lúc chấm → `Unacked 1` về `Ready 1` → `W2` in `GIAO LAI`):** ![PT3a](../anh/PT3a.png) ![PT3b](../anh/PT3b.png)
+  - **PT4 (tắt worker, nộp 3 bài `Ready = 3` → bật lại về `Ready = 0`):** ![PT4a](../anh/PT4a.png) ![PT4b](../anh/PT4b.png)
 
 ---
 
@@ -116,7 +104,7 @@ dotnet run --project src/Grading.Worker
 
 | Thao tác | Dự đoán trước khi chạy | Kết quả thật / Đối chiếu | Giải thích |
 |---|---|---|---|
-| `POST /api/submissions` **thiếu `answerText`** *(bắt buộc)* | Bản chưa kiểm tra đầu vào: API vẫn trả `202`, worker lỗi trước khi ACK làm `Unacked = 1` kẹt mãi. Bản đã thêm kiểm tra BT1: API chặn và trả `400`. | Bản có kiểm tra cửa vào trả `400 Bad Request` (`"studentId va answerText la bat buoc."`), không đẩy việc lỗi vào hàng đợi; phía worker cũng có lớp bảo vệ `BasicNackAsync(requeue: false)` nếu gặp thông điệp hỏng. | Kiểm tra đầu vào ngay ở API biên giúp ngăn thông điệp hỏng làm tắc worker (`Unacked` kẹt mãi). |
+| `POST /api/submissions` **thiếu `answerText`** *(PT1 — bắt buộc)* | API vẫn trả `202`, `Grading.Worker` lỗi `NullReferenceException` trước khi ACK làm `Unacked = 1` kẹt mãi. | API trả **`202 Accepted`** (`submissionId: 1002`), worker `[W1]` log **`NullReferenceException`** trước khi ACK, RabbitMQ giữ **`Ready = 0, Unacked = 1`** (khớp ảnh `PT1.png`). | Không validate đầu vào ở API biên khiến thông điệp hỏng lọt vào hàng đợi và làm tắc worker (`Unacked = 1`). |
 | `POST /api/submissions` với JSON hỏng `{ abc` | Minimal API từ chối đọc body, trả `400`, hàng đợi không tăng | `400 Bad Request`; `Ready` trong RabbitMQ không đổi | ASP.NET Core từ chối JSON sai cú pháp trước khi gọi `PublishAsync`. |
 | `POST /api/submissions` với `priority: 9` (BT1) | API kiểm tra miền `1..3` và trả `400` | `400 Bad Request` (`"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."`) | Validation hợp đồng ở cửa vào giúp chỉ công việc hợp lệ mới đi vào hàng đợi. |
 | Tắt RabbitMQ rồi gọi `POST /api/submissions` | API không nối được broker → trả `500` | `500 Internal Server Error` (`BrokerUnreachableException`) | Dù tách rời với worker, hệ thống chuyển phụ thuộc sẵn sàng sang broker RabbitMQ nên phải vận hành broker ổn định. |

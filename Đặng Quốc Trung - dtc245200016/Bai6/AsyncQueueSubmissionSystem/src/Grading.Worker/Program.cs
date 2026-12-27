@@ -4,6 +4,16 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
+var workerRole = (Environment.GetEnvironmentVariable("WORKER_ROLE") ?? "grading")
+    .Trim()
+    .ToLowerInvariant();
+if (workerRole is not ("grading" or "notification"))
+{
+    throw new InvalidOperationException(
+        "WORKER_ROLE chi nhan 'grading' hoac 'notification'.");
+}
+
+var isNotificationWorker = workerRole == "notification";
 var rabbitHost = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
 var delaySeconds = ReadPositiveInt("GRADING_DELAY_SECONDS", 2);
 var prefetchCount = (ushort)Math.Clamp(ReadPositiveInt("PREFETCH_COUNT", 1), 1, ushort.MaxValue);
@@ -47,10 +57,29 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         }
 
         if (string.IsNullOrWhiteSpace(message.StudentId) ||
-            string.IsNullOrWhiteSpace(message.AnswerText) ||
             message.Priority is < 1 or > 3)
         {
             throw new JsonException("Noi dung GradingJobMessage khong hop le.");
+        }
+
+        if (isNotificationWorker)
+        {
+            await channel.BasicAckAsync(eventArgs.DeliveryTag, false, shutdown.Token);
+            Interlocked.Increment(ref completedCount);
+            Console.WriteLine(
+                $"[{workerName}] Notification.Worker da nhan va ACK submission {message.SubmissionId}, " +
+                $"student={message.StudentId}, priority={message.Priority}. " +
+                "Message nay khong den Grading.Worker vi hai consumer dang chia cung mot queue.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(message.AnswerText))
+        {
+            Console.Error.WriteLine(
+                $"[{workerName}] LOI PT1 submission {message.SubmissionId}: thieu answerText; " +
+                "GIU Unacked=1 (khong ACK/NACK)."
+            );
+            return;
         }
 
         var redeliveryText = eventArgs.Redelivered ? " GIAO LAI" : string.Empty;
@@ -92,7 +121,8 @@ await channel.BasicConsumeAsync(
     shutdown.Token);
 
 Console.WriteLine(
-    $"[{workerName}] Dang nghe {MessagingNames.GradingQueue}; delay={delaySeconds}s; prefetch={prefetchCount}. Ctrl+C de dung.");
+    $"[{workerName}] role={workerRole}; dang nghe CHUNG queue {MessagingNames.GradingQueue}; " +
+    $"delay={delaySeconds}s; prefetch={prefetchCount}. Ctrl+C de dung.");
 
 try
 {
@@ -103,7 +133,8 @@ catch (OperationCanceledException)
     // Graceful shutdown requested.
 }
 
-Console.WriteLine($"[{workerName}] Thong ke: da cham={completedCount}, NACK={nackCount}.");
+var completedLabel = isNotificationWorker ? "da thong bao" : "da cham";
+Console.WriteLine($"[{workerName}] Thong ke: {completedLabel}={completedCount}, NACK={nackCount}.");
 
 static int Score(string answerText)
 {
