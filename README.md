@@ -1,116 +1,185 @@
-# Bài 6: Xử lý bất đồng bộ với hàng đợi và Worker Service (RabbitMQ + EduSubmit)
+# CNTT K23E
 
-## 1. Cấu trúc thư mục
+**Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên**
 
-- `TaskQueueDemo/`: Demo cơ bản với RabbitMQ và .NET Worker Service
-  - `src/Messaging.Contracts`: Hợp đồng dùng chung (`QueueNames.TaskQueue`, `TaskMessage`)
-  - `src/MessageSender`: Console Producer gửi thông điệp JSON, hỗ trợ gửi nhiều việc, ca `tam-thoi`, ca `hong` (JSON lỗi) và đối số mức ưu tiên `priority` (1–3)
-  - `src/TaskProcessor`: Worker Service (`BackgroundService`) dùng `BasicQosAsync` (`prefetchCount: 1`), `autoAck: false`, xử lý 3 nhánh `ack` / `nack(requeue: true)` / `nack(requeue: false)` và thống kê số việc hoàn thành / `nack` khi dừng
-- `AsyncQueueSubmissionSystem/`: Hệ thống EduSubmit chấm bài bất đồng bộ
-  - `src/EduSubmit.Contracts`: `MessagingNames.GradingQueue` (`edusubmit.grading.jobs`) và 4 record hợp đồng (`SubmitAssignmentRequest`, `GradingJobMessage`, `SubmissionAcceptedResponse`, `SubmissionStatusResponse`), đã bổ sung `Priority` mặc định `= 1` ở cuối record (BT1)
-  - `src/Submission.Api`: Web API cổng `5000`, kiểm tra đầu vào (`studentId`, `answerText`, `priority` từ `1..3`), cấp `submissionId`, đẩy job vào RabbitMQ và trả `202 Accepted`
-  - `src/Grading.Worker`: Console consumer đọc `edusubmit.grading.jobs`, giả lập chấm bài 2 giây, in điểm + `priority` rồi mới `BasicAckAsync`
-- `requests.http` (tại gốc `Bai6/` và trong `AsyncQueueSubmissionSystem/`): Tập các ca kiểm thử REST Client
+Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển ứng dụng phân tán** (K23.K1.D2.2627.CNTT K23E).
+## 📢 Thông báo – Bài 7: Event-driven và pub/sub
 
----
+- **Hạn nộp (lớp CNTT K23E):** đến **11h25 ngày 23/12/2026**. **Không nộp đúng hạn: 0 điểm.**
+- Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
+- Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
+- Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+- Bảng điểm tạm: [BangDiem_Bai7.md](BangDiem_Bai7.md)
 
-## 2. Hướng dẫn chạy
+## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
-### Bước 1: Bật RabbitMQ bằng Docker
-```powershell
-docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+**Hạn nộp (lớp CNTT K23E): đến 23h00 ngày 17/12/2026.** Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
+
+Bài nộp trước 23h00 ngày 17/12/2026 được tối đa 10 điểm. Bài nộp sau 23h00 (kể cả nộp lại) bị trừ 2 điểm, tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm.
+
+**Cách nộp**
+- Tạo Pull Request mới, tiêu đề: `Bai6 - MSSV - Họ tên`. Bài nộp lại: đóng PR cũ.
+- Bài nằm trong `<Họ tên> - dtc<MSSV>/Bai6/`, chỉ sửa thư mục của mình, KHÔNG có `bin/`, `obj/`, `.vs/` (thêm `.gitignore` .NET).
+- Đủ 4 project: MessageSender, TaskProcessor, Submission.Api, Grading.Worker. `requests.http` từ 6 ca (mỗi request có dòng `# Mong đợi: ...`). `README.md` trả lời 3 câu giải thích kèm bảng phá thử. Từ 8 commit.
+
+**Ảnh minh chứng (căn cứ chấm điểm)** – đặt trong `Bai6/anh/`, nhúng vào cột Ảnh của bảng phá thử: `![PT1](anh/PT1.png)`
+- Ảnh chạy đúng: `CD1.png`, `CD2.png` (terminal API và worker, trang quản trị RabbitMQ http://localhost:15672 tab Queues thấy Ready, Unacked).
+- 4 ca phá thử, mỗi ca ít nhất 1 ảnh `PT1.png` … `PT4.png` (ca so sánh: `PT3a/PT3b`, `PT4a/PT4b`): PT1 gửi thiếu answerText (API vẫn 202, worker lỗi, Unacked 1); PT2 tắt RabbitMQ rồi POST (500 BrokerUnreachableException); PT3 tắt Grading.Worker giữa lúc chấm, bật worker khác (Unacked 1 sang Ready 1, in GIAO LAI); PT4 tắt worker, nộp 3 bài, bật lại (Ready 3 về 0).
+- Mỗi ảnh phải thấy: thao tác, kết quả, đường dẫn thư mục có MSSV của em, và mã commit ngắn (`git rev-parse --short HEAD`). Chụp cả cửa sổ (Win+Shift+S), chữ đọc được, PNG/JPG ≤ 1 MB, không chụp bằng điện thoại. Kết quả trong bảng phải khớp ảnh.
+
+**Thang điểm (tối đa 10):** Chạy được 4 (chấm theo ảnh, giảng viên chạy thử một số bài để đối chiếu) · Phá thử có ảnh 2 (4 ca × 0,5) · Giải thích 2 · requests.http 1 · Git & PR 1 · bài nâng cao đúng cộng tối đa 0,5.
+
+Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớp bảng: 0 điểm ca đó. Dùng ảnh của bạn khác, ảnh trong slide hoặc tài liệu giảng viên: 0 điểm tiêu chí phá thử. Giảng viên có thể yêu cầu chạy lại hoặc quay video ngắn để đối chiếu. Phúc khảo trong 3 ngày sau khi công bố điểm, bằng bình luận trên PR.
+
+
+
+## Danh sách sinh viên
+
+| STT | Mã sinh viên | Họ và tên | Thư mục nộp bài |
+|:---:|--------------|-----------|-----------------|
+| 1 | dtc245200156 | Giàng Hồng Anh | `Giàng Hồng Anh - dtc245200156` |
+| 2 | dtc235200025 | Hoàng Tiến Anh | `Hoàng Tiến Anh - dtc235200025` |
+| 3 | dtc245200107 | Hoàng Thị Kiều Anh | `Hoàng Thị Kiều Anh - dtc245200107` |
+| 4 | dtc245200851 | Lê Hải Anh | `Lê Hải Anh - dtc245200851` |
+| 5 | dtc245200615 | Trần Tuấn Anh | `Trần Tuấn Anh - dtc245200615` |
+| 6 | dtc245200439 | Lò Văn Bắc | `Lò Văn Bắc - dtc245200439` |
+| 7 | dtc245200302 | Thùng Tuấn Bằng | `Thùng Tuấn Bằng - dtc245200302` |
+| 8 | dtc245200711 | Thào A Chả | `Thào A Chả - dtc245200711` |
+| 9 | dtc245200559 | Hoàng Công Chiến | `Hoàng Công Chiến - dtc245200559` |
+| 10 | dtc245200155 | Lầu A Của | `Lầu A Của - dtc245200155` |
+| 11 | dtc245200041 | Sìn Văn Cương | `Sìn Văn Cương - dtc245200041` |
+| 12 | dtc245200607 | Sùng A Dà | `Sùng A Dà - dtc245200607` |
+| 13 | dtc245200124 | Nguyễn Mạnh Cường | `Nguyễn Mạnh Cường - dtc245200124` |
+| 14 | dtc245200226 | Hoàng Xuân Đoàn | `Hoàng Xuân Đoàn - dtc245200226` |
+| 15 | dtc245200209 | Trần Thị Dung | `Trần Thị Dung - dtc245200209` |
+| 16 | dtc245200623 | Hoàng Lý Trần Dương | `Hoàng Lý Trần Dương - dtc245200623` |
+| 17 | dtc245200859 | Phạm Văn Dương | `Phạm Văn Dương - dtc245200859` |
+| 18 | dtc245200361 | Vàng Văn Duy | `Vàng Văn Duy - dtc245200361` |
+| 19 | dtc245200988 | Lường Thị Giang | `Lường Thị Giang - dtc245200988` |
+| 20 | dtc241200006 | Lý Thị Hà | `Lý Thị Hà - dtc241200006` |
+| 21 | dtc245200767 | Lý Huy Hiệu | `Lý Huy Hiệu - dtc245200767` |
+| 22 | dtc245200849 | Nguyễn Hoàng Giang | `Nguyễn Hoàng Giang - dtc245200849` |
+| 23 | dtc245200039 | Bùi Thị Ngọc Hoa | `Bùi Thị Ngọc Hoa - dtc245200039` |
+| 24 | dtc245200476 | Nguyễn Xuân Hợp | `Nguyễn Xuân Hợp - dtc245200476` |
+| 25 | dtc245200125 | Lô Quốc Khánh | `Lô Quốc Khánh - dtc245200125` |
+| 26 | dtc245200665 | Giáp Đăng Khoa | `Giáp Đăng Khoa - dtc245200665` |
+| 27 | dtc245200131 | Vương Quốc Khoa | `Vương Quốc Khoa - dtc245200131` |
+| 28 | dtc245200287 | Phạm Bảo Lâm | `Phạm Bảo Lâm - dtc245200287` |
+| 29 | dtc245200680 | Hoàng Đức Lâm | `Hoàng Đức Lâm - dtc245200680` |
+| 30 | dtc245200571 | Thàng Xuân Lập | `Thàng Xuân Lập - dtc245200571` |
+| 31 | dtc245200363 | Giàng A Lênh | `Giàng A Lênh - dtc245200363` |
+| 32 | dtc245200858 | Dương Thị Khánh Linh | `Dương Thị Khánh Linh - dtc245200858` |
+| 33 | dtc245200327 | Nguyễn Doãn Thành Long | `Nguyễn Doãn Thành Long - dtc245200327` |
+| 34 | dtc245200349 | Lưu Quang Lực | `Lưu Quang Lực - dtc245200349` |
+| 35 | dtc245200198 | Nguyễn Khánh Ly | `Nguyễn Khánh Ly - dtc245200198` |
+| 36 | dtc245200002 | Hà Đức Minh | `Hà Đức Minh - dtc245200002` |
+| 37 | dtc245200413 | Nguyễn Thị Hồng Nhung | `Nguyễn Thị Hồng Nhung - dtc245200413` |
+| 38 | dtc245200480 | Nguyễn Xuân Phú | `Nguyễn Xuân Phú - dtc245200480` |
+| 39 | dtc245200592 | Thào A Pông | `Thào A Pông - dtc245200592` |
+| 40 | dtc245200935 | Mã Dương Quốc | `Mã Dương Quốc - dtc245200935` |
+| 41 | dtc241200007 | Vàng Thị Sinh | `Vàng Thị Sinh - dtc241200007` |
+| 42 | dtc245200852 | Nguyễn Anh Sơn | `Nguyễn Anh Sơn - dtc245200852` |
+| 43 | dtc245200344 | Long Minh Thành | `Long Minh Thành - dtc245200344` |
+| 44 | dtc245200501 | Dương Văn Thịnh | `Dương Văn Thịnh - dtc245200501` |
+| 45 | dtc245200184 | Nguyễn Tiến Thịnh | `Nguyễn Tiến Thịnh - dtc245200184` |
+| 46 | dtc245200850 | Đường Thị Tiến | `Đường Thị Tiến - dtc245200850` |
+| 47 | dtc245200860 | Trần Thị Huyền Trang | `Trần Thị Huyền Trang - dtc245200860` |
+| 48 | dtc245200016 | Đặng Quốc Trung | `Đặng Quốc Trung - dtc245200016` |
+| 49 | dtc245200120 | Nguyễn Duy Trường | `Nguyễn Duy Trường - dtc245200120` |
+| 50 | dtc245200019 | Diệp Quang Trường | `Diệp Quang Trường - dtc245200019` |
+| 51 | dtc245200758 | Hoàng Văn Tuấn | `Hoàng Văn Tuấn - dtc245200758` |
+| 52 | dtc245200250 | Phan Quang Tùng | `Phan Quang Tùng - dtc245200250` |
+| 53 | dtc245200211 | Trịnh Ngọc Tường | `Trịnh Ngọc Tường - dtc245200211` |
+| 54 | dtc245200078 | Bế Thị Thu Uyên | `Bế Thị Thu Uyên - dtc245200078` |
+| 55 | dtc245200700 | Hoàng Thế Văn | `Hoàng Thế Văn - dtc245200700` |
+| 56 | dtc245200682 | Đàm Văn Việt | `Đàm Văn Việt - dtc245200682` |
+| 57 | dtc245200309 | Phan Thế Vinh | `Phan Thế Vinh - dtc245200309` |
+| 58 | dtc245200194 | Lý A Vinh | `Lý A Vinh - dtc245200194` |
+| 59 | dtc245200014 | Giàng Minh Vũ | `Giàng Minh Vũ - dtc245200014` |
+| 60 | dtc241200004 | Phạm Long Vũ | `Phạm Long Vũ - dtc241200004` |
+| 61 | dtc251200016 | Nguyễn Công Vĩnh | `Nguyễn Công Vĩnh - dtc251200016` |
+
+## Hướng dẫn nộp dự án – Phát triển ứng dụng phân tán (CNTT K23E)
+
+### 1. Quy định chung
+- Dự án kéo dài **9 tuần**. Mỗi tuần nộp vào một thư mục riêng: `Tuan1`, `Tuan2`, … `Tuan9`.
+- Mỗi sinh viên làm **đúng đề tài đã đăng ký**. Tên thư mục dự án ghi trong bảng ở mục 4, **không tự đặt hoặc đổi tên**.
+- **Hạn nộp Tuần 1 của lớp K23E: 23h59 thứ Ba 17/11/2026.** Sau hạn này Tuần 1 không nhận bài. Hạn các tuần sau sẽ được thông báo.
+
+### 2. Cấu trúc thư mục
+Trong thư mục cá nhân của mình, dự án nằm trong `DuAn/`, bên trong là thư mục tên dự án (theo bảng mục 4), rồi đến từng tuần:
+
 ```
-Trang quản trị RabbitMQ Management: `http://localhost:15672` (tài khoản `guest` / `guest`).
-
-### Bước 2: Chạy `TaskQueueDemo`
-```powershell
-# Cửa sổ Worker 1
-dotnet run --project TaskQueueDemo/src/TaskProcessor
-
-# Cửa sổ Worker 2 (tùy chọn)
-dotnet run --project TaskQueueDemo/src/TaskProcessor -- --Worker:Name=W2
-
-# Cửa sổ Sender
-dotnet run --project TaskQueueDemo/src/MessageSender -- 5
-dotnet run --project TaskQueueDemo/src/MessageSender -- 3 gap 3
-dotnet run --project TaskQueueDemo/src/MessageSender -- 1 tam-thoi
-dotnet run --project TaskQueueDemo/src/MessageSender -- hong
+Nguyễn Văn A - dtc245200xxx/
+└── DuAn/
+    └── DT03_HeThongDatVeSuKienPhanTan/     <- tên dự án đúng theo bảng mục 4
+        ├── Tuan1/
+        │   ├── README.md
+        │   └── (mã nguồn, báo cáo ...)
+        └── Tuan2/ ...
 ```
 
-### Bước 3: Chạy `AsyncQueueSubmissionSystem` (3 cửa sổ)
-```powershell
-# Cửa sổ 2: API (cổng 5000)
-dotnet run --project AsyncQueueSubmissionSystem/src/Submission.Api
+### 3. Cách nộp
+1. Tạo thư mục theo đúng đường dẫn ở bảng mục 4, đặt toàn bộ bài làm Tuần 1 vào `Tuan1/`.
+2. Commit, push và mở **Pull Request** vào nhánh `main` của repo này (giống cách nộp Bài 1, Bài 2).
+3. Đặt tên PR: `DuAn-Tuan1 - MSSV - Họ tên`
+4. Mỗi tuần chỉ **một PR**. Giảng viên yêu cầu sửa thì **push thêm commit vào chính PR đó**, không mở PR mới. Việc sửa cũng phải xong trước hạn.
+5. Chỉ thêm file trong thư mục của mình. PR sửa thư mục của bạn khác hoặc sai đường dẫn sẽ bị trả lại.
 
-# Cửa sổ 3: Worker
-$env:WORKER_NAME="W1"
-dotnet run --project AsyncQueueSubmissionSystem/src/Grading.Worker
-```
-Gửi yêu cầu bằng `requests.http` (REST Client) tới `http://localhost:5000`.
+### 4. Tên dự án và thư mục nộp Tuần 1 của từng sinh viên
+Sinh viên không có tên trong bảng (chưa đăng ký đề tài) liên hệ giảng viên trước hạn nộp.
 
----
-
-## 3. Giải thích kiến trúc
-
-### 3.1. Vì sao `POST /api/submissions` trả `202 Accepted` thay vì `200 OK`?
-- Việc chấm bài tự động (biên dịch, chạy test) mất nhiều thời gian (2 giây đến vài phút). Nếu gọi đồng bộ và chờ kết quả ngay trong HTTP request (`200 OK`), người dùng bị treo kết nối, dễ gặp lỗi timeout khi nhiều sinh viên nộp bài sát hạn chót, và nếu dịch vụ chấm tắt thì toàn bộ lượt nộp bài bị lỗi `503`.
-- Trả về **`202 Accepted`** nghĩa là: `Submission.Api` đã **tiếp nhận** bài nộp, cấp `submissionId`, lưu trạng thái `"Processing"` và đẩy việc vào hàng đợi RabbitMQ; việc chấm bài được tách ra chạy bất đồng bộ ở tiến trình nền (`Grading.Worker`). Phản hồi kèm header `Location` và trường `statusUrl` (`/api/submissions/{submissionId}`) để máy khách hỏi lại trạng thái sau.
-
-### 3.2. Sơ đồ luồng 5 bước
-```text
-[1. Sinh viên / Client]
-        |  POST /api/submissions (JSON)
-        v
-[2. Submission.Api (Producer, :5000)]
-        |  (a) Cấp submissionId, lưu status="Processing"
-        |  (b) Trả ngay HTTP 202 Accepted + statusUrl (~10 ms)
-        |  (c) BasicPublishAsync(exchange="", routingKey="edusubmit.grading.jobs", Persistent=true)
-        v
-[3. RabbitMQ Broker (:5672)]
-        |  Queue: edusubmit.grading.jobs (durable=true)
-        |  (4) Deliver thông điệp cho 1 worker rảnh (autoAck=false, prefetch=1)
-        v
-[4-5. Grading.Worker (Consumer)]
-        |  Chấm bài (2 giây) -> in "Da cham submission ..." -> BasicAckAsync
-        v
-[RabbitMQ xóa thông điệp khỏi hàng đợi]
-```
-
-### 3.3. Ý nghĩa `Ready` / `Unacked` và thí nghiệm tắt/bật Worker (BT3)
-- **`Ready`**: Số thông điệp đang nằm chờ trong hàng đợi, chưa có consumer nào nhận. Khi tắt `Grading.Worker` rồi gửi 3 bài nộp, `Submission.Api` vẫn trả `202 Accepted` bình thường; trên tab *Queues* của trang `15672` (hoặc `rabbitmqctl list_queues`), hàng đợi `edusubmit.grading.jobs` hiển thị `Ready = 3, Unacked = 0`. Khi bật lại `Grading.Worker`, cả 3 bài tồn đọng được lấy ra chấm lần lượt, không bài nào bị mất (*temporal decoupling*).
-- **`Unacked`**: Số thông điệp broker đã giao (`deliver`) cho worker nhưng chưa nhận được `BasicAckAsync`. Nếu một worker (`W1`) đang cầm bài (`Ready = 0, Unacked = 1`) rồi bị tắt ngang (Ctrl+C / kill) trước khi kịp `ack`, kênh TCP đóng lại nên RabbitMQ tự động chuyển thông điệp đó từ `Unacked` quay về `Ready` (`Ready = 1, Unacked = 0`) và giao lại cho worker khác (`W2`, hoặc chính `W1` khi bật lại) với cờ `Redelivered = true` (`GIAO LAI`).
-
----
-
-## 4. Kết quả bài tập BT2 & BT4
-
-### 4.1. BT2: Chạy 3 `Grading.Worker` cùng lúc và gửi 10 bài
-Khi khởi động 3 cửa sổ worker (`W1`, `W2`, `W3`) cùng lắng nghe hàng đợi `edusubmit.grading.jobs` với `BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false)` và gửi 10 bài nộp (`1001` → `1010`):
-
-| Worker | Các bài được chấm (kết quả chạy thực tế) | Số bài |
-| --- | --- | --- |
-| `W1` | `1001`, `1004`, `1007`, `1010` | 4 |
-| `W2` | `1002`, `1005`, `1008` | 3 |
-| `W3` | `1003`, `1006`, `1009` | 3 |
-| **Tổng** | **Không bài nào bị trùng lặp** | **10** |
-
-**Giải thích**: Đây là mô hình **competing consumers** (các bên tiêu thụ cạnh tranh). RabbitMQ chỉ giao **mỗi thông điệp cho đúng một worker**. Nhờ đặt `prefetchCount = 1`, mỗi worker chỉ giữ tối đa 1 thông điệp chưa `ack` tại một thời điểm; worker nào chấm xong và gửi `BasicAckAsync` trước sẽ nhận bài tiếp theo, giúp 10 bài (mỗi bài 2 giây) hoàn thành trong khoảng ~8 giây thay vì ~20 giây, và có thể mở rộng thêm worker mà không cần sửa code `Submission.Api`. *(Lưu ý: thứ tự chia cụ thể giữa `W1`/`W2`/`W3` ở mỗi lần chạy có thể khác nhau tùy tốc độ sẵn sàng của từng tiến trình.)*
-
-### 4.2. BT4: `Notification.Worker` nghe cùng hàng đợi `edusubmit.grading.jobs`
-- **Hiện tượng**: Nếu `Notification.Worker` và `Grading.Worker` cùng đăng ký `BasicConsumeAsync` trên **cùng một hàng đợi** `edusubmit.grading.jobs`, cả hai **KHÔNG** cùng nhận được mọi thông điệp. Thay vào đó, RabbitMQ phân phối thông điệp theo kiểu *competing consumers* (chia đều giữa các consumer của queue đó). Những bài rơi vào `Notification.Worker` sẽ bị lấy mất khỏi queue mà không được `Grading.Worker` chấm, dẫn đến các bài này kẹt mãi ở trạng thái `"Processing"`.
-- **Đề xuất cách sửa (dùng `fanout` exchange)**:
-  - Thay vì cho nhiều dịch vụ khác chức năng nghe chung một queue, chuyển sang mô hình Publish/Subscribe với **`fanout` exchange** (hoàn thiện ở Bài 7).
-  - Cụ thể: khi `Grading.Worker` chấm xong, nó phát sự kiện `SubmissionGraded` lên một `fanout` exchange (ví dụ `edusubmit.events`). Mỗi dịch vụ quan tâm tự tạo **hàng đợi riêng** (ví dụ `edusubmit.notifications` cho `Notification.Worker` và `edusubmit.audit` cho dịch vụ ghi nhật ký) và **bind** vào `fanout` exchange đó. Khi có sự kiện, `fanout` exchange sao chép thông điệp tới **tất cả** hàng đợi đã bind, đảm bảo cả hai dịch vụ đều nhận đủ thông điệp mà không tranh giành nhau.
-
----
-
-## 5. Bảng Phá thử
-
-| Thao tác | Dự đoán | Kết quả quan sát | Giải thích |
-| --- | --- | --- | --- |
-| `POST /api/submissions` **thiếu `answerText`** | Trước BT1: API vẫn nhận và trả `202`, đẩy thông điệp rỗng vào queue; sau BT1: API chặn và trả `400` | Trước BT1: trả `202`, worker xử lý sai hoặc lỗi/kẹt `Unacked`; sau BT1 (đã thêm validate): API trả `400 Bad Request` (`"studentId va answerText la bat buoc."`), không đưa vào hàng đợi | Kiểm tra đầu vào tại cửa vào API giúp loại bỏ dữ liệu rỗng trước khi publish vào RabbitMQ |
-| `POST /api/submissions` với **JSON hỏng** (`{ abc`) | ASP.NET Core từ chối giải mã JSON và trả `400` | Trả `400 Bad Request`, không tạo `submissionId`, không có thông điệp vào hàng đợi | Minimal API model binding từ chối body JSON không hợp lệ trước khi vào handler |
-| **Tắt RabbitMQ** rồi gửi `POST /api/submissions` | API không kết nối được tới cổng `5672` nên báo lỗi `500` | Trả `500 Internal Server Error` với ngoại lệ `BrokerUnreachableException` | Hàng đợi tách rời API với worker nhưng bản thân API vẫn phụ thuộc vào broker RabbitMQ |
-| Đặt **`autoAck: true`** rồi tắt worker giữa chừng khi đang chấm | Thông điệp đã bị xóa ngay khi giao nên bị mất khi worker tắt | Khi kill worker lúc đang `Task.Delay`, số thông điệp còn lại giảm nhưng bài đang chấm không quay lại queue (mất bài) | Với `autoAck: true`, broker xóa thông điệp ngay lúc `deliver` mà không chờ worker xử lý xong |
-| **Đổi tên `GradingQueue`** ở worker sang tên khác | Worker không nhận được bài từ API | Worker chạy bình thường không báo lỗi nhưng chờ mãi; trang `15672` xuất hiện 2 hàng đợi khác nhau | `QueueDeclareAsync` tự tạo queue mới nếu chưa tồn tại; hai bên gõ khác tên queue sẽ nói chuyện ở hai hàng đợi riêng |
-| **`Notification.Worker` nghe chung queue** với `Grading.Worker` | Hai bên chia nhau thông điệp, bài rơi vào `Notification.Worker` không được chấm | `Notification.Worker` lấy mất một phần thông điệp; các bài đó không có log `"Da cham"` và kẹt trạng thái `"Processing"` | Một queue + nhiều consumer mặc định là *competing consumers* (chia việc), không phải broadcast |
+| STT | MSSV | Họ và tên | Đề tài | Thư mục nộp Tuần 1 |
+|---|---|---|---|---|
+| 1 | dtc245200156 | Giàng Hồng Anh | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Giàng Hồng Anh - dtc245200156/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 2 | dtc235200025 | Hoàng Tiến Anh | 10 – Hệ thống đấu giá trực tuyến | `Hoàng Tiến Anh - dtc235200025/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 3 | dtc245200107 | Hoàng Thị Kiều Anh | 08 – Hệ thống theo dõi bưu gửi | `Hoàng Thị Kiều Anh - dtc245200107/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 4 | dtc245200851 | Lê Hải Anh | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Lê Hải Anh - dtc245200851/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 5 | dtc245200615 | Trần Tuấn Anh | 10 – Hệ thống đấu giá trực tuyến | `Trần Tuấn Anh - dtc245200615/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 6 | dtc245200711 | Thào A Chả | 06 – Hệ thống giám sát cảm biến IoT | `Thào A Chả - dtc245200711/DuAn/DT06_HeThongGiamSatCamBienIot/Tuan1/` |
+| 7 | dtc245200041 | Sìn Văn Cương | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Sìn Văn Cương - dtc245200041/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 8 | dtc245200607 | Sùng A Dà | 07 – Hệ thống hỗ trợ yêu cầu khách hàng | `Sùng A Dà - dtc245200607/DuAn/DT07_HeThongHoTroYeuCauKhachHang/Tuan1/` |
+| 9 | dtc245200226 | Hoàng Xuân Đoàn | 04 – Hệ thống đặt món và xử lý tại bếp | `Hoàng Xuân Đoàn - dtc245200226/DuAn/DT04_HeThongDatMonVaXuLyTaiBep/Tuan1/` |
+| 10 | dtc245200209 | Trần Thị Dung | 11 – Hệ thống gửi thông báo hàng loạt | `Trần Thị Dung - dtc245200209/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 11 | dtc245200623 | Hoàng Lý Trần Dương | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Hoàng Lý Trần Dương - dtc245200623/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 12 | dtc245200859 | Phạm Văn Dương | 02 – Hệ thống đăng ký học phần thời gian thực | `Phạm Văn Dương - dtc245200859/DuAn/DT02_HeThongDangKyHocPhanThoiGianThuc/Tuan1/` |
+| 13 | dtc245200988 | Lường Thị Giang | 12 – Hệ thống phê duyệt tài liệu phân tán | `Lường Thị Giang - dtc245200988/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 14 | dtc241200006 | Lý Thị Hà | 12 – Hệ thống phê duyệt tài liệu phân tán | `Lý Thị Hà - dtc241200006/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 15 | dtc245200767 | Lý Huy Hiệu | 05 – Hệ thống xử lý tệp bất đồng bộ | `Lý Huy Hiệu - dtc245200767/DuAn/DT05_HeThongXuLyTepBatDongBo/Tuan1/` |
+| 16 | dtc245200039 | Bùi Thị Ngọc Hoa | 11 – Hệ thống gửi thông báo hàng loạt | `Bùi Thị Ngọc Hoa - dtc245200039/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 17 | dtc245200476 | Nguyễn Xuân Hợp | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Nguyễn Xuân Hợp - dtc245200476/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 18 | dtc245200125 | Lô Quốc Khánh | 18 – Hệ thống đăng ký sự kiện và check-in | `Lô Quốc Khánh - dtc245200125/DuAn/DT18_HeThongDangKySuKienVaCheckIn/Tuan1/` |
+| 19 | dtc245200665 | Giáp Đăng Khoa | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Giáp Đăng Khoa - dtc245200665/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 20 | dtc245200131 | Vương Quốc Khoa | 04 – Hệ thống đặt món và xử lý tại bếp | `Vương Quốc Khoa - dtc245200131/DuAn/DT04_HeThongDatMonVaXuLyTaiBep/Tuan1/` |
+| 21 | dtc245200287 | Phạm Bảo Lâm | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Phạm Bảo Lâm - dtc245200287/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 22 | dtc245200680 | Hoàng Đức Lâm | 11 – Hệ thống gửi thông báo hàng loạt | `Hoàng Đức Lâm - dtc245200680/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 23 | dtc245200571 | Thàng Xuân Lập | 15 – Hệ thống nộp bài và chấm bài tự động | `Thàng Xuân Lập - dtc245200571/DuAn/DT15_HeThongNopBaiVaChamBaiTuDong/Tuan1/` |
+| 24 | dtc245200363 | Giàng A Lênh | 16 – Hệ thống chat hỗ trợ trực tuyến | `Giàng A Lênh - dtc245200363/DuAn/DT16_HeThongChatHoTroTrucTuyen/Tuan1/` |
+| 25 | dtc245200858 | Dương Thị Khánh Linh | 08 – Hệ thống theo dõi bưu gửi | `Dương Thị Khánh Linh - dtc245200858/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 26 | dtc245200327 | Nguyễn Doãn Thành Long | 15 – Hệ thống nộp bài và chấm bài tự động | `Nguyễn Doãn Thành Long - dtc245200327/DuAn/DT15_HeThongNopBaiVaChamBaiTuDong/Tuan1/` |
+| 27 | dtc245200349 | Lưu Quang Lực | 11 – Hệ thống gửi thông báo hàng loạt | `Lưu Quang Lực - dtc245200349/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 28 | dtc245200198 | Nguyễn Khánh Ly | 03 – Hệ thống đặt vé sự kiện phân tán | `Nguyễn Khánh Ly - dtc245200198/DuAn/DT03_HeThongDatVeSuKienPhanTan/Tuan1/` |
+| 29 | dtc245200002 | Hà Đức Minh | 10 – Hệ thống đấu giá trực tuyến | `Hà Đức Minh - dtc245200002/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 30 | dtc245200413 | Nguyễn Thị Hồng Nhung | 12 – Hệ thống phê duyệt tài liệu phân tán | `Nguyễn Thị Hồng Nhung - dtc245200413/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 31 | dtc245200592 | Thào A Pông | 17 – Hệ thống đặt chuyến xe | `Thào A Pông - dtc245200592/DuAn/DT17_HeThongDatChuyenXe/Tuan1/` |
+| 32 | dtc245200935 | Mã Dương Quốc | 11 – Hệ thống gửi thông báo hàng loạt | `Mã Dương Quốc - dtc245200935/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 33 | dtc241200007 | Vàng Thị Sinh | 12 – Hệ thống phê duyệt tài liệu phân tán | `Vàng Thị Sinh - dtc241200007/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 34 | dtc245200852 | Nguyễn Anh Sơn | 08 – Hệ thống theo dõi bưu gửi | `Nguyễn Anh Sơn - dtc245200852/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 35 | dtc245200344 | Long Minh Thành | 10 – Hệ thống đấu giá trực tuyến | `Long Minh Thành - dtc245200344/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 36 | dtc245200501 | Dương Văn Thịnh | 10 – Hệ thống đấu giá trực tuyến | `Dương Văn Thịnh - dtc245200501/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 37 | dtc245200184 | Nguyễn Tiến Thịnh | 04 – Hệ thống đặt món và xử lý tại bếp | `Nguyễn Tiến Thịnh - dtc245200184/DuAn/DT04_HeThongDatMonVaXuLyTaiBep/Tuan1/` |
+| 38 | dtc245200850 | Đường Thị Tiến | 11 – Hệ thống gửi thông báo hàng loạt | `Đường Thị Tiến - dtc245200850/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 39 | dtc245200016 | Đặng Quốc Trung | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Đặng Quốc Trung - dtc245200016/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 40 | dtc245200120 | Nguyễn Duy Trường | 08 – Hệ thống theo dõi bưu gửi | `Nguyễn Duy Trường - dtc245200120/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 41 | dtc245200019 | Diệp Quang Trường | 10 – Hệ thống đấu giá trực tuyến | `Diệp Quang Trường - dtc245200019/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 42 | dtc245200758 | Hoàng Văn Tuấn | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Hoàng Văn Tuấn - dtc245200758/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 43 | dtc245200250 | Phan Quang Tùng | 18 – Hệ thống đăng ký sự kiện và check-in | `Phan Quang Tùng - dtc245200250/DuAn/DT18_HeThongDangKySuKienVaCheckIn/Tuan1/` |
+| 44 | dtc245200211 | Trịnh Ngọc Tường | 15 – Hệ thống nộp bài và chấm bài tự động | `Trịnh Ngọc Tường - dtc245200211/DuAn/DT15_HeThongNopBaiVaChamBaiTuDong/Tuan1/` |
+| 45 | dtc245200078 | Bế Thị Thu Uyên | 12 – Hệ thống phê duyệt tài liệu phân tán | `Bế Thị Thu Uyên - dtc245200078/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 46 | dtc245200682 | Đàm Văn Việt | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Đàm Văn Việt - dtc245200682/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 47 | dtc245200309 | Phan Thế Vinh | 05 – Hệ thống xử lý tệp bất đồng bộ | `Phan Thế Vinh - dtc245200309/DuAn/DT05_HeThongXuLyTepBatDongBo/Tuan1/` |
+| 48 | dtc245200194 | Lý A Vinh | 01 – Hệ thống xử lý đơn hàng và thông báo trạng thái phân tán | `Lý A Vinh - dtc245200194/DuAn/DT01_HeThongXuLyDonHangVaThongBaoTrangThaiPhanTan/Tuan1/` |
+| 49 | dtc245200014 | Giàng Minh Vũ | 18 – Hệ thống đăng ký sự kiện và check-in | `Giàng Minh Vũ - dtc245200014/DuAn/DT18_HeThongDangKySuKienVaCheckIn/Tuan1/` |
+| 50 | dtc241200004 | Phạm Long Vũ | 19 – Hệ thống tra cứu dữ liệu học tập bằng GraphQL | `Phạm Long Vũ - dtc241200004/DuAn/DT19_HeThongTraCuuDuLieuHocTapBangGraphQL/Tuan1/` |
+| 51 | dtc245200849 | Nguyễn Hoàng Giang | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Nguyễn Hoàng Giang - dtc245200849/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 52 | dtc245200124 | Nguyễn Mạnh Cường | 01 – Hệ thống xử lý đơn hàng và thông báo trạng thái phân tán | `Nguyễn Mạnh Cường - dtc245200124/DuAn/DT01_HeThongXuLyDonHangVaThongBaoTrangThaiPhanTan/Tuan1/` |

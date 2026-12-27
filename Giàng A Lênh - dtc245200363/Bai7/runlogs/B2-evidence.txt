@@ -1,0 +1,31 @@
+B2 - PUBSUBDEMO RUNTIME OUTPUT - dtc245200363
+
+=== Publisher ===
+[dtc245200363] [09:54:11] Da phat EVT-0363-b57e46 key=order.created (154 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-50e0ef key=order.paid (148 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-c428cf key=order.shipped (155 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-0e8844 key=user.registered (159 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-367be6 key=user.updated (153 byte)
+[dtc245200363] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.
+
+=== Subscriber order.* ===
+[dtc245200363] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
+[dtc245200363] Queue: demo.subscriber.order.star
+[dtc245200363] [09:54:12] Nhan: EVT-0363-b57e46 [order.created] v1.0 - Su kien order.created
+[dtc245200363] [09:54:12] Nhan: EVT-0363-50e0ef [order.paid] v1.0 - Su kien order.paid
+[dtc245200363] [09:54:13] Nhan: EVT-0363-c428cf [order.shipped] v1.0 - Su kien order.shipped
+
+=== Subscriber user.* ===
+[dtc245200363] Subscriber dang lang nghe: exchange=demo.events, pattern=user.*
+[dtc245200363] Queue: demo.subscriber.user.star
+[dtc245200363] [09:54:12] Nhan: EVT-0363-0e8844 [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [09:54:12] Nhan: EVT-0363-367be6 [user.updated] v1.0 - Su kien user.updated
+
+=== Subscriber # ===
+[dtc245200363] Subscriber dang lang nghe: exchange=demo.events, pattern=#
+[dtc245200363] Queue: demo.subscriber.hash
+[dtc245200363] [09:54:12] Nhan: EVT-0363-b57e46 [order.created] v1.0 - Su kien order.created
+[dtc245200363] [09:54:12] Nhan: EVT-0363-50e0ef [order.paid] v1.0 - Su kien order.paid
+[dtc245200363] [09:54:13] Nhan: EVT-0363-c428cf [order.shipped] v1.0 - Su kien order.shipped
+[dtc245200363] [09:54:13] Nhan: EVT-0363-0e8844 [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [09:54:14] Nhan: EVT-0363-367be6 [user.updated] v1.0 - Su kien user.updated

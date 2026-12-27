@@ -1,0 +1,15 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5300
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\ADMIN\CNTTK23E\Tr?nh Ng?c Tu?ng - dtc245200211\Bai7\EventDrivenNotificationSystem\src\Notification.Api
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200211] Notification.Api dang nghe event submission.graded
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200211] Nhan event submission.graded: submission 21101 score=8 -> da gui SignalR nhom submission:21101
+[dtc245200211] Ket noi 9-V5XBDufgK5-6oPuGcJFg theo doi submission:21102
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200211] Nhan event submission.graded: submission 21102 score=8 -> da gui SignalR nhom submission:21102

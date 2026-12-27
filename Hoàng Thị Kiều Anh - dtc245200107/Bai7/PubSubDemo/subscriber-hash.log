@@ -1,0 +1,7 @@
+[dtc245200107] Listening demo.events pattern=# queue=demo.subscriber.hash.dtc245200107
+Press Ctrl+C to stop.
+[dtc245200107] Received EVT-0107-ad6dd31886 [order.created] v1.0; count=1
+[dtc245200107] Received EVT-0107-d0c6fe746a [order.paid] v1.0; count=1
+[dtc245200107] Received EVT-0107-c78e908bf1 [order.shipped] v1.0; count=1
+[dtc245200107] Received EVT-0107-c262d77e2f [user.registered] v1.0; count=1
+[dtc245200107] Received EVT-0107-52cd8ecbce [user.updated] v1.0; count=1

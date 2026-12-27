@@ -1,0 +1,25 @@
+﻿
+> dt15-autograder-week2@2.0.0 test:integration
+> node tests/integration.js
+
+[2026-12-22T17:27:21.115Z] Information: WebSocket connected to ws://127.0.0.1:5080/hubs/submissions?id=8pGVn6HJpc333tpxzvi34A.
+{
+  "passed": true,
+  "python": {
+    "submissionId": "3aa14d52-04bd-470a-95a7-6ffff1431876",
+    "verdict": "ACCEPTED",
+    "score": "10"
+  },
+  "javascript": {
+    "submissionId": "f9825ad6-d409-4188-9734-54c155f4fa61",
+    "verdict": "ACCEPTED",
+    "score": "10"
+  },
+  "signalREvents": 1,
+  "fanoutSinks": [
+    "audit",
+    "notification"
+  ],
+  "nestedGraphQL": true
+}
+[2026-12-22T17:27:26.524Z] Information: Connection disconnected.

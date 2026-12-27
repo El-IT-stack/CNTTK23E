@@ -1,0 +1,89 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-bai6}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-bai6devpassword}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  submission-api:
+    build:
+      context: ./AsyncQueueSubmissionSystem
+      dockerfile: Dockerfile
+      args:
+        PROJECT: src/Submission.Api/Submission.Api.csproj
+    command: ["Submission.Api.dll"]
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__User: ${RABBITMQ_USER:-bai6}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-bai6devpassword}
+    ports:
+      - "5000:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  grading-worker:
+    build:
+      context: ./AsyncQueueSubmissionSystem
+      dockerfile: Dockerfile
+      args:
+        PROJECT: src/Grading.Worker/Grading.Worker.csproj
+    command: ["Grading.Worker.dll"]
+    environment:
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__User: ${RABBITMQ_USER:-bai6}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-bai6devpassword}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  taskqueue-worker:
+    profiles: ["taskqueue"]
+    build:
+      context: ./TaskQueueDemo
+      dockerfile: Dockerfile
+      args:
+        PROJECT: src/TaskQueue.Worker/TaskQueue.Worker.csproj
+    command: ["TaskQueue.Worker.dll"]
+    environment:
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__User: ${RABBITMQ_USER:-bai6}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-bai6devpassword}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  taskqueue-sender:
+    profiles: ["taskqueue"]
+    build:
+      context: ./TaskQueueDemo
+      dockerfile: Dockerfile
+      args:
+        PROJECT: src/TaskQueue.Sender/TaskQueue.Sender.csproj
+    command: ["TaskQueue.Sender.dll", "10"]
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-bai6}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-bai6devpassword}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  rabbitmq_data:

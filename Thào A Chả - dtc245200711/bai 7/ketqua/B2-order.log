@@ -1,0 +1,9 @@
+[DTC245200711] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
+[DTC245200711] Queue: demo.subscriber.order.star
+[DTC245200711] Nhan Ctrl+C de dung.
+[DTC245200711] [08:43:17] Nhan: EVT-0711-0f7644 [order.created] v1.0 - Su kien order.created
+[DTC245200711] [08:43:18] Nhan: EVT-0711-ffc9e1 [order.paid] v1.0 - Su kien order.paid
+[DTC245200711] [08:43:18] Nhan: EVT-0711-e41f53 [order.shipped] v1.0 - Su kien order.shipped
+[DTC245200711] [08:43:22] Nhan: EVT-0711-8533a9 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[DTC245200711] [08:43:22] Bo qua trung lap: EVT-0711-8533a9
+[DTC245200711] [08:43:24] Nhan: EVT-0711-4e34db [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)

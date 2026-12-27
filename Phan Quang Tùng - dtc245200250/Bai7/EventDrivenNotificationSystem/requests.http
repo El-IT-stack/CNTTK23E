@@ -1,0 +1,49 @@
+# Bài 7 – PI 7.3. Chạy Submission.Api (5200), Notification.Api (5300), Grading.Worker trước.
+# Mã bài nộp của Phan Quang Tùng (DTC245200250): 0250 x 100 + 1 = 25001.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 25001
+
+### 1. Kiem tra Submission.Api
+# Mong đợi: 200 OK – Submission.Api (Bai 7) [dtc245200250] dang chay.
+GET {{api}}/
+
+### 2. Kiem tra Notification.Api
+# Mong đợi: 200 OK – JSON {"service":"Notification.Api","student":"dtc245200250","status":"running"}.
+GET {{noti}}/
+
+### 3. Nop bai qua REST API
+# Mong đợi: 202 Accepted – status="Processing", submissionId=25001, Location=/api/submissions/25001.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200250", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Hoi trang thai bai nop tai Submission.Api
+# Mong đợi: 200 OK – van la "Processing" vi ket qua cham di theo su kien toi Notification.Api, khong quay ve day.
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Doc thong bao cham diem tai Notification.Api (sau ~2 giay)
+# Mong đợi: 200 OK – status="Graded", score=8, studentId="dtc245200250".
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Hoi thong bao cho ma bai nop khong ton tai
+# Mong đợi: 404 Not Found – chua co su kien cho bai 99999.
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Hoi trang thai ma bai nop khong ton tai o Submission.Api
+# Mong đợi: 404 Not Found – bai nop 99999 khong ton tai o API.
+GET {{api}}/api/submissions/99999
+
+### 8. Pha thu gui JSON hong cu phap
+# Mong đợi: 400 Bad Request – JSON sai cu phap, khong day job vao RabbitMQ.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Kiem tra hub SignalR san sang
+# Mong đợi: 200 OK – tra ve connectionId va 3 transport (WebSockets, ServerSentEvents, LongPolling).
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+
+# Ca tat Notification.Api (PT2): gui request 3 hai lan -> xem tab Queues: Ready 2 o hang doi edusubmit.notifications.submission-graded

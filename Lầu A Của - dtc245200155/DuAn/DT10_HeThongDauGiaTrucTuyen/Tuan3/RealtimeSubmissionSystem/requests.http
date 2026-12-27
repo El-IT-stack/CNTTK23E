@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET trang chu service (Mong doi: 200 OK)
+GET {{baseUrl}}/
+
+### 2. GET danh sach bai tap (Mong doi: 200 OK)
+GET {{baseUrl}}/api/assignments
+
+### 3. POST tao luot nop hop le (Mong doi: 201 Created, Location + Status=received)
+# @name createSubmission
+POST {{baseUrl}}/api/assignments/1/submissions
+Content-Type: application/json
+
+{
+  "studentCode": "DTC245200155",
+  "repositoryUrl": "https://github.com/dtc245200155/CNTTK23E"
+}
+
+### 4. GET doc lai luot nop vua tao (Mong doi: 200 OK; sau ~3s Status=graded)
+@submissionId = {{createSubmission.response.body.$.id}}
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### 5. POST thieu du lieu / studentCode rong (Mong doi: 400 Bad Request - INVALID_SUBMISSION)
+POST {{baseUrl}}/api/assignments/1/submissions
+Content-Type: application/json
+
+{
+  "studentCode": "",
+  "repositoryUrl": "invalid-url"
+}
+
+### 6. POST bai tap da dong (Mong doi: 400 Bad Request - ASSIGNMENT_CLOSED)
+POST {{baseUrl}}/api/assignments/3/submissions
+Content-Type: application/json
+
+{
+  "studentCode": "DTC245200155",
+  "repositoryUrl": "https://github.com/dtc245200155/CNTTK23E"
+}
+
+### 7. POST assignment khong ton tai (Mong doi: 404 Not Found - ASSIGNMENT_NOT_FOUND)
+POST {{baseUrl}}/api/assignments/999/submissions
+Content-Type: application/json
+
+{
+  "studentCode": "DTC245200155",
+  "repositoryUrl": "https://github.com/dtc245200155/CNTTK23E"
+}
+
+### 8. GET ID luot nop khong ton tai (Mong doi: 404 Not Found - SUBMISSION_NOT_FOUND)
+GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000000
+
+### 9. SignalR negotiate dung duong dan (Mong doi: 200 OK + connectionId)
+POST {{baseUrl}}/hubs/submissions/negotiate?negotiateVersion=1
+
+### 10. SignalR negotiate sai duong dan hub (Mong doi: 404 Not Found)
+POST {{baseUrl}}/hub/submissions/negotiate?negotiateVersion=1

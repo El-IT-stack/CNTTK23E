@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:5203
+
+### 1. Health check
+# Mong đợi: HTTP 200, status healthy.
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Bài nộp hợp lệ
+# Mong đợi: HTTP 202 Accepted; Grading.Worker nhận và ACK sau khi chấm.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "BAI6-02",
+  "question": "2 + 2 bằng bao nhiêu?",
+  "answerText": "4",
+  "expectedAnswer": "4",
+  "processingSeconds": 5
+}
+
+### 3. PT1: Cố ý bỏ answerText
+# Mong đợi: API vẫn trả HTTP 202; worker báo thiếu answerText; RabbitMQ hiển thị Unacked = 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "PT1-MISSING-ANSWER",
+  "question": "Cố ý bỏ answerText để kiểm tra message lỗi.",
+  "expectedAnswer": "42",
+  "processingSeconds": 5
+}
+
+### 4. PT2: RabbitMQ phải được dừng trước khi gửi request này
+# Mong đợi: HTTP 500; response có BrokerUnreachableException; không có message mới trong queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "PT2-BROKER-OFF",
+  "question": "RabbitMQ đang dừng.",
+  "answerText": "42",
+  "expectedAnswer": "42",
+  "processingSeconds": 5
+}
+
+### 5. PT3a/PT3b: Gửi bài có thời gian xử lý dài khi Grading.Worker đang chạy
+# Mong đợi: HTTP 202; khi dừng worker trong lúc chấm, Unacked chuyển về Ready; worker mới in GIAO LAI.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "PT3-REDELIVERY",
+  "question": "Chờ 30 giây để thử giao lại.",
+  "answerText": "42",
+  "expectedAnswer": "42",
+  "processingSeconds": 30
+}
+
+### 6. PT4a/PT4b: Bài nộp thứ nhất khi worker đang dừng
+# Mong đợi: HTTP 202; queue Ready tăng lên 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "PT4-A",
+  "question": "Bài thứ nhất trong ba bài chờ.",
+  "answerText": "A",
+  "expectedAnswer": "A",
+  "processingSeconds": 5
+}
+
+### 7. PT4a/PT4b: Bài nộp thứ hai khi worker đang dừng
+# Mong đợi: HTTP 202; queue Ready tăng lên 2.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "PT4-B",
+  "question": "Bài thứ hai trong ba bài chờ.",
+  "answerText": "B",
+  "expectedAnswer": "B",
+  "processingSeconds": 5
+}
+
+### 8. PT4a/PT4b: Bài nộp thứ ba khi worker đang dừng
+# Mong đợi: HTTP 202; queue Ready tăng lên 3; sau khi bật worker, Ready về 0.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200592",
+  "assignmentId": "PT4-C",
+  "question": "Bài thứ ba trong ba bài chờ.",
+  "answerText": "C",
+  "expectedAnswer": "C",
+  "processingSeconds": 5
+}

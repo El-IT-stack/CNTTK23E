@@ -1,0 +1,22 @@
+$ dotnet build TaskQueueDemo/TaskQueueDemo.slnx --no-restore
+  Messaging.Contracts -> D:\Ky2_year3\PTUD_PhanTan\bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.dll
+  TaskProcessor -> D:\Ky2_year3\PTUD_PhanTan\bai6\TaskQueueDemo\src\TaskProcessor\bin\Debug\net10.0\TaskProcessor.dll
+  MessageSender -> D:\Ky2_year3\PTUD_PhanTan\bai6\TaskQueueDemo\src\MessageSender\bin\Debug\net10.0\MessageSender.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.83
+
+$ dotnet build AsyncQueueSubmissionSystem/AsyncQueueSubmissionSystem.slnx --no-restore
+  EduSubmit.Contracts -> D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+  Grading.Worker -> D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\Grading.Worker\bin\Debug\net10.0\Grading.Worker.dll
+  Notification.Worker -> D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\Notification.Worker\bin\Debug\net10.0\Notification.Worker.dll
+  Submission.Api -> D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\Submission.Api\bin\Debug\net10.0\Submission.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.12

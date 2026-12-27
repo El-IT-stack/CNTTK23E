@@ -1,0 +1,54 @@
+@host = http://localhost:5200
+
+### Ca 1: Kiểm tra dịch vụ gốc (GET /) -> 200 OK
+GET {{host}}/
+
+### Ca 2: Truy vấn rút gọn (id, title) -> 200 OK
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Ca 3: Truy vấn đầy đủ 5 trường -> 200 OK
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Ca 4: Phá thử - Trường không hỗ trợ (price) -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### Ca 5: Phá thử - Truy vấn rỗng -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 6: Phá thử - Sai chữ hoa/thường (Title) -> 400 Bad Request
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}
+
+### Ca 7: Phá thử - Gọi sai phương thức GET /graphql -> 405 Method Not Allowed
+GET {{host}}/graphql
+
+### Ca 8: Phá thử - Thiếu header Content-Type -> 415 Unsupported Media Type
+POST {{host}}/graphql
+
+{
+  "query": "{ books { id } }"
+}

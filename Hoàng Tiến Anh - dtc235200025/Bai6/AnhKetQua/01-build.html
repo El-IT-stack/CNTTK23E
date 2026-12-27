@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f3f5f8;font:19px Arial;color:#152336}header{padding:22px 32px;background:#133455;color:white}h1{font-size:25px;margin:0 0 8px}main{padding:22px 32px}pre{background:white;border:1px solid #ccd5df;padding:18px;font:17px Consolas,monospace;white-space:pre-wrap;line-height:1.45}p{margin:8px 0}small{font-size:15px}</style><header><h1>Hoàng Tiến Anh — dtc235200025 — Bài 6</h1><div>01. Build cả hai solution: 0 lỗi, 0 cảnh báo</div></header><main><p>Minh chứng từ kết quả chạy thật, ngày 17/12/2026.</p><small>Trang báo cáo hiển thị log/phản hồi đã lưu; không phải ảnh cửa sổ terminal.</small><pre>$ dotnet build TaskQueueDemo/TaskQueueDemo.slnx --no-restore
+  Messaging.Contracts -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.dll
+  TaskProcessor -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\TaskQueueDemo\src\TaskProcessor\bin\Debug\net10.0\TaskProcessor.dll
+  MessageSender -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\TaskQueueDemo\src\MessageSender\bin\Debug\net10.0\MessageSender.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.83
+
+$ dotnet build AsyncQueueSubmissionSystem/AsyncQueueSubmissionSystem.slnx --no-restore
+  EduSubmit.Contracts -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+  Grading.Worker -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\Grading.Worker\bin\Debug\net10.0\Grading.Worker.dll
+  Notification.Worker -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\Notification.Worker\bin\Debug\net10.0\Notification.Worker.dll
+  Submission.Api -&gt; D:\Ky2_year3\PTUD_PhanTan\bai6\AsyncQueueSubmissionSystem\src\Submission.Api\bin\Debug\net10.0\Submission.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.12
+</pre></main>

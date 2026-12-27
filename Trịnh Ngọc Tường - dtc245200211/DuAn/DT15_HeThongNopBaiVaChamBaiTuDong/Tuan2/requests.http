@@ -1,0 +1,150 @@
+@base = http://localhost:5080
+@assignment = a0000000-0000-4000-8000-000000000001
+# Sau Login, copy token và ID bài nộp vào hai biến dưới.
+@token = REPLACE_WITH_LOGIN_TOKEN
+@submission = REPLACE_WITH_SUBMISSION_UUID
+@teacherToken = REPLACE_WITH_TEACHER_TOKEN
+@newAssignment = REPLACE_WITH_CREATED_ASSIGNMENT_ID
+
+### 1. Health: mong đợi 200 khi DB và RabbitMQ sẵn sàng; 503 nếu suy giảm
+GET {{base}}/api/health
+
+### 2. Login sinh viên: mong đợi 200, user không chứa password_hash
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"username":"tuongdtc","password":"123"}
+
+### 3. Sai mật khẩu: mong đợi 401
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"username":"tuongdtc","password":"wrong"}
+
+### 4. Không token: mong đợi 401
+GET {{base}}/api/assignments
+
+### 5. Danh sách: mong đợi 200 và sáu bài đúng chủ đề
+GET {{base}}/api/assignments
+Authorization: Bearer {{token}}
+
+### 6. Chi tiết bài: mong đợi 200 và chỉ hai testcase công khai
+GET {{base}}/api/assignments/{{assignment}}
+Authorization: Bearer {{token}}
+
+### 7. Bài không có: mong đợi 404
+GET {{base}}/api/assignments/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+Authorization: Bearer {{token}}
+
+### 8. Nộp Python: mong đợi 202, Location, PENDING; kết quả sau đó ACCEPTED 10
+POST {{base}}/api/assignments/{{assignment}}/submissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"language":"PYTHON","source_code":"import sys\na,b=map(int,sys.stdin.read().split())\nprint(a+b)"}
+
+### 9. Thiếu source_code: mong đợi 400 INVALID_SUBMISSION
+POST {{base}}/api/assignments/{{assignment}}/submissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"language":"PYTHON"}
+
+### 10. Sai Content-Type: mong đợi 415
+POST {{base}}/api/assignments/{{assignment}}/submissions
+Authorization: Bearer {{token}}
+Content-Type: text/plain
+
+print(5)
+
+### 11. Đọc trạng thái: mong đợi 200 nếu là chủ bài, 404 nếu ngoài quyền
+GET {{base}}/api/submissions/{{submission}}
+Authorization: Bearer {{token}}
+
+### 12. GraphQL mobile: mong đợi 200 và mỗi object chỉ có id/title
+POST {{base}}/graphql
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"query":"{ assignments { id title } }"}
+
+### 13. GraphQL biến + alias: mong đợi 200, submissionCount tính từ DB
+POST {{base}}/graphql
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"query":"query Detail($id: ID!) { item:assignment(id:$id) { title description submissionCount } }","variables":{"id":"{{assignment}}"},"operationName":"Detail"}
+
+### 14. GraphQL sai field: mong đợi 400 + errors, không chạy resolver
+POST {{base}}/graphql
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"query":"{ assignments { unknownField } }"}
+
+### 15. GraphQL thiếu biến bắt buộc: mong đợi 400 + errors
+POST {{base}}/graphql
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"query":"query Detail($id: ID!) { assignment(id:$id) { id } }","variables":{}}
+
+### 16. SignalR negotiation: mong đợi 200, WebSockets/SSE/LongPolling
+POST {{base}}/hubs/submissions/negotiate?negotiateVersion=1
+Authorization: Bearer {{token}}
+
+### 17. Đăng nhập giảng viên; copy token vào @teacherToken: mong đợi 200
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"username":"giangvien","password":"123"}
+
+### 18. Tạo đề: mong đợi 201 + Location; tuần trùng trả 409
+POST {{base}}/api/assignments
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{"week_no":12,"title":"Đề mới","description":"Tính tích hai số","time_limit_ms":2000,"is_open":true}
+
+### 19. Thay đầy đủ đề: mong đợi 200; gửi cùng body hai lần giữ cùng trạng thái
+PUT {{base}}/api/assignments/{{newAssignment}}
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{"week_no":12,"title":"Đề mới cập nhật","description":"Tính tích hai số","time_limit_ms":2000,"is_open":true}
+
+### 20. Thêm testcase trước khi có bài nộp: mong đợi 201; sau khi có bài nộp trả 409
+POST {{base}}/api/assignments/{{newAssignment}}/testcases
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{"input_data":"2 3","expected_output":"6","score_weight":10,"is_hidden":false}
+
+### 21. Đóng đề: mong đợi 200; POST bài nộp vào đề đóng trả 409
+PATCH {{base}}/api/assignments/{{newAssignment}}
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{"is_open":false}
+
+### 22. GraphQL mutation mở đề: mong đợi 200, isOpen true; STUDENT nhận errors FORBIDDEN
+POST {{base}}/graphql
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{"query":"mutation Open($id:ID!){setAssignmentOpen(id:$id,isOpen:true){id isOpen}}","variables":{"id":"{{newAssignment}}"}}
+
+### 23. GraphQL quan hệ lồng: mong đợi 200, chỉ hiện bài nộp có quyền xem
+POST {{base}}/graphql
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"query":"query Nested($id:ID!){assignment(id:$id){title submissionCount submissions(limit:5){id status verdict totalScore}}}","variables":{"id":"{{assignment}}"}}
+
+### 24. Publish–subscribe: mong đợi 200, cùng submission có audit và notification
+GET {{base}}/api/events
+Authorization: Bearer {{token}}
+
+### 25. Xóa đề chưa có bài nộp: mong đợi 204; có bài nộp trả 409, gửi lại sau khi xóa trả 404
+DELETE {{base}}/api/assignments/{{newAssignment}}
+Authorization: Bearer {{teacherToken}}

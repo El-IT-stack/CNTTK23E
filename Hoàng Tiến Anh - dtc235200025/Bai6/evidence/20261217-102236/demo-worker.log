@@ -1,0 +1,58 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Ky2_year3\PTUD_PhanTan\bai6
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Dang lang nghe demo.task.queue; Ctrl+C de dung
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-50f3a3081ddf42eeb89ed75866d41147-0001 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-50f3a3081ddf42eeb89ed75866d41147-0001 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-af42d9c92a6f496782c8f6d3a97fa4af-0002 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-af42d9c92a6f496782c8f6d3a97fa4af-0002 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-14405a41b8d34537b050406b749fa7f8-0003 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-14405a41b8d34537b050406b749fa7f8-0003 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-f9c127629aec4a89963b5c1b44716362-0004 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-f9c127629aec4a89963b5c1b44716362-0004 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-9e3b430845704bba8c190c29185bb0a7-0005 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-9e3b430845704bba8c190c29185bb0a7-0005 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-f7eba15da322431b8469bbd303220f5b-0001 (priority=3) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-f7eba15da322431b8469bbd303220f5b-0001 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-7509034d8e5a4049a4f96bf6853628e4-0002 (priority=3) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-7509034d8e5a4049a4f96bf6853628e4-0002 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-189a9590a2724db7820bee5ba2735b97-0003 (priority=3) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-189a9590a2724db7820bee5ba2735b97-0003 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-15c92e0a1c694e859ecce0321acbb3fd-0001 (priority=1) 
+warn: QueuePractice.QueueWorker[0]
+      [Demo-W1] TASK-15c92e0a1c694e859ecce0321acbb3fd-0001 loi tam thoi -> nack requeue=true
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-15c92e0a1c694e859ecce0321acbb3fd-0001 (priority=1) GIAO LAI
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-15c92e0a1c694e859ecce0321acbb3fd-0001 -> ack
+warn: QueuePractice.QueueWorker[0]
+      [Demo-W1] Thong diep hong -> nack requeue=false
+      System.Text.Json.JsonReaderException: 'd' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 2.
+         at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+         at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+         at System.Text.Json.Utf8JsonReader.Read()
+         at System.Text.Json.JsonDocument.Parse(ReadOnlySpan`1 utf8JsonSpan, JsonReaderOptions readerOptions, MetadataDb& database, StackRowStack& stack)
+         at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 utf8Json, JsonReaderOptions readerOptions, Byte[] extraRentedArrayPoolBytes, PooledByteBufferWriter extraPooledByteBufferWriter, Boolean allowDuplicateProperties)
+         at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 utf8Json, JsonDocumentOptions options)
+         at QueuePractice.QueueWorker.<>c__DisplayClass4_1.<<ExecuteAsync>b__0>d.MoveNext() in D:\Ky2_year3\PTUD_PhanTan\bai6\Shared\QueueWorker.cs:line 33
