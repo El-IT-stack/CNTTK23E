@@ -1,0 +1,87 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra Submission.Api đang chạy
+# Mong đợi: HTTP 200 OK, trả text "Submission.Api (Bai 6) dang chay. POST /api/submissions -> 202 + RabbitMQ 'edusubmit.grading.jobs'"
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ (ưu tiên mặc định = 1)
+# Mong đợi: HTTP 202 Accepted (~10 ms), có header Location, body {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}, Worker in "Da cham submission ..."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi tach viec nhan bai va viec cham bai theo thoi gian giup API phan hoi 202 ngay."
+}
+
+### 3. BT1 - Nộp bài với mức ưu tiên khẩn (priority = 3)
+# Mong đợi: HTTP 202 Accepted, Worker nhận và in "priority=3" trong log chấm bài
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "Bai nop uu tien khan cap voi do dai du thong tin de dat diem cao.",
+  "priority": 3
+}
+
+### 4. BT1 - Nộp bài với mức ưu tiên sai (priority = 9, ngoài khoảng 1..3)
+# Mong đợi: HTTP 400 Bad Request {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, không đưa vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "Thu nghiem priority sai.",
+  "priority": 9
+}
+
+### 5. Hỏi trạng thái bài nộp vừa gửi (submissionId = 1001)
+# Mong đợi: HTTP 200 OK {"submissionId":1001,"status":"Processing"}
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. Hỏi mã bài nộp không tồn tại
+# Mong đợi: HTTP 404 Not Found {"error":"Khong tim thay bai nop 9999."}
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. PT1 - Nộp bài thiếu answerText
+# Mong đợi: Bản src/Submission.Api trả HTTP 202 Accepted, sau đó Grading.Worker báo NullReferenceException và RabbitMQ giữ Unacked = 1 (Bản LoiGiai trả HTTP 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 8. JSON hỏng cú pháp
+# Mong đợi: HTTP 400 Bad Request, ASP.NET Core từ chối ngay trước khi publish vào RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Đối chiếu đồng bộ (/sync-demo, chấm 2 giây trong HTTP request)
+# Mong đợi: HTTP 200 OK sau >= 2000 ms với {"status":"Graded","score":8,"elapsedMs":...}
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Mo phong endpoint dong bo cho 2 giay trong ket noi HTTP."
+}
+
+### 10. PT2 (Ghi chú kiểm thử) - Tắt RabbitMQ rồi gửi lại ca #2
+# Mong đợi: HTTP 500 Internal Server Error kèm RabbitMQ.Client.Exceptions.BrokerUnreachableException
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Thu nghiem khi RabbitMQ broker dang tat."
+}
