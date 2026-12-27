@@ -1,0 +1,55 @@
+@base = http://localhost:5000
+###
+# Mong đợi: 200
+GET {{base}}/
+
+###
+# Mong đợi: 202, mặc định 1
+# @name submit
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200349","answerText":"Hang doi RabbitMQ"}
+
+###
+# Mong đợi: 200 sau khi gửi yêu cầu submit
+GET {{base}}{{submit.response.body.$.statusUrl}}
+
+###
+# Mong đợi: 404
+GET {{base}}/api/submissions/99999
+
+###
+# Mong đợi: 202 khi BAI6_LAB=1, 400 khi chạy thường (thiếu answerText)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+###
+# Mong đợi: 400 JSON hỏng
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+###
+# Mong đợi: 202
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"Bai khan","priority":3}
+
+###
+# Mong đợi: 400
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV003","answerText":"Test","priority":9}
+
+###
+# Mong đợi: 500 BrokerUnreachableException khi BAI6_LAB=1, 503 khi chạy thường. Thử docker stop bai6-luc. Sau thử nghiệm chạy docker start bai6-luc
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV004","answerText":"Broker offline"}
