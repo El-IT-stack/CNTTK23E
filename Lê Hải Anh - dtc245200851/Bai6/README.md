@@ -21,7 +21,8 @@ docker run -d --name edusubmit-rabbitmq -p 127.0.0.1:5672:5672 -p 127.0.0.1:1567
 Chuyển vào thư mục Bai6 của bài nộp. Đường dẫn dùng khi chụp minh chứng trên máy em như sau.
 
 ```powershell
-cd "C:UsersWindowsDesktopCNTT K23EBai3_LHA.submit-bai6Lê Hải Anh - dtc245200851Bai6"
+# Chạy từ thư mục clone CNTTK23E:
+cd "./Lê Hải Anh - dtc245200851/Bai6"
 git rev-parse --short HEAD
 dotnet build ./TaskQueueDemo/TaskQueueDemo.slnx --tl:off
 dotnet build ./AsyncQueueSubmissionSystem/AsyncQueueSubmissionSystem.slnx --tl:off
