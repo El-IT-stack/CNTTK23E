@@ -3,87 +3,35 @@
 **Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên**
 
 Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển ứng dụng phân tán** (K23.K1.D2.2627.CNTT K23E).
+## 📢 Thông báo – Bài 7: Event-driven và pub/sub
 
-## 📢 Thông báo – Hạn sửa Bài 1, Bài 2 (cập nhật 17/11/2026)
+- **Hạn nộp (lớp CNTT K23E):** đến **11h25 ngày 23/12/2026**. **Không nộp đúng hạn: 0 điểm.**
+- Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
+- Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
+- Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+- Bảng điểm tạm: [BangDiem_Bai7.md](BangDiem_Bai7.md)
 
-1. Chỉ chấm những bạn **đã có Pull Request (PR)**. Bạn nào chưa nộp PR thì không chấm.
-2. PR đang bị "Changes requested" hoặc có nhận xét lỗi: đọc lý do cô ghi ở tab **Conversation**, sửa trong fork của em rồi **commit + push thêm vào đúng nhánh của PR đó**. **Không mở PR mới, không đóng PR cũ** (PR mới nộp sau hạn sẽ bị hệ thống tự đóng).
-3. Dòng "Quá hạn" do hệ thống tự gắn chỉ để ghi nhận. Bài sửa đến hạn bên dưới vẫn được chấm, không trừ điểm nộp muộn.
-4. **Hạn cuối để push bản sửa: 17h00 ngày 18/11/2026.** Sau giờ này cô không xem thêm.
-5. Trước khi push, tự kiểm: bài nằm trong `<Họ tên> - <MSSV>/Bai2/`; không có `bin/`, `obj/` (có `.gitignore`); `requests.http` đủ 7 request có 200, 201, 400, 404; README có lệnh chạy, ảnh/kết quả chạy, bảng phá thử, trả lời 3 câu hỏi.
-6. Sau khi push, bình luận 1 dòng trong PR để cô biết đã sửa.
+## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
-Tối 18/11 (sau 17h00) cô duyệt và chấm lần cuối cho Bài 1, Bài 2, sau đó chuyển sang Bài 3. Bài 3 sẽ có hạn nộp cố định, rõ ràng, không nhắc và không chấm lại.
+**Hạn nộp (lớp CNTT K23E): đến 23h00 ngày 17/12/2026.** Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
+
+Bài nộp trước 23h00 ngày 17/12/2026 được tối đa 10 điểm. Bài nộp sau 23h00 (kể cả nộp lại) bị trừ 2 điểm, tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm.
+
+**Cách nộp**
+- Tạo Pull Request mới, tiêu đề: `Bai6 - MSSV - Họ tên`. Bài nộp lại: đóng PR cũ.
+- Bài nằm trong `<Họ tên> - dtc<MSSV>/Bai6/`, chỉ sửa thư mục của mình, KHÔNG có `bin/`, `obj/`, `.vs/` (thêm `.gitignore` .NET).
+- Đủ 4 project: MessageSender, TaskProcessor, Submission.Api, Grading.Worker. `requests.http` từ 6 ca (mỗi request có dòng `# Mong đợi: ...`). `README.md` trả lời 3 câu giải thích kèm bảng phá thử. Từ 8 commit.
+
+**Ảnh minh chứng (căn cứ chấm điểm)** – đặt trong `Bai6/anh/`, nhúng vào cột Ảnh của bảng phá thử: `![PT1](anh/PT1.png)`
+- Ảnh chạy đúng: `CD1.png`, `CD2.png` (terminal API và worker, trang quản trị RabbitMQ http://localhost:15672 tab Queues thấy Ready, Unacked).
+- 4 ca phá thử, mỗi ca ít nhất 1 ảnh `PT1.png` … `PT4.png` (ca so sánh: `PT3a/PT3b`, `PT4a/PT4b`): PT1 gửi thiếu answerText (API vẫn 202, worker lỗi, Unacked 1); PT2 tắt RabbitMQ rồi POST (500 BrokerUnreachableException); PT3 tắt Grading.Worker giữa lúc chấm, bật worker khác (Unacked 1 sang Ready 1, in GIAO LAI); PT4 tắt worker, nộp 3 bài, bật lại (Ready 3 về 0).
+- Mỗi ảnh phải thấy: thao tác, kết quả, đường dẫn thư mục có MSSV của em, và mã commit ngắn (`git rev-parse --short HEAD`). Chụp cả cửa sổ (Win+Shift+S), chữ đọc được, PNG/JPG ≤ 1 MB, không chụp bằng điện thoại. Kết quả trong bảng phải khớp ảnh.
+
+**Thang điểm (tối đa 10):** Chạy được 4 (chấm theo ảnh, giảng viên chạy thử một số bài để đối chiếu) · Phá thử có ảnh 2 (4 ca × 0,5) · Giải thích 2 · requests.http 1 · Git & PR 1 · bài nâng cao đúng cộng tối đa 0,5.
+
+Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớp bảng: 0 điểm ca đó. Dùng ảnh của bạn khác, ảnh trong slide hoặc tài liệu giảng viên: 0 điểm tiêu chí phá thử. Giảng viên có thể yêu cầu chạy lại hoặc quay video ngắn để đối chiếu. Phúc khảo trong 3 ngày sau khi công bố điểm, bằng bình luận trên PR.
 
 
-## Hướng dẫn nộp bài (Fork + Pull Request)
-> Sinh viên chỉ có quyền **xem** repo này, **không push trực tiếp** được. Mọi bài nộp đều gửi qua **Pull Request (PR)**; giảng viên kiểm tra rồi mới gộp vào.
-
-1. **Fork repo:** bấm nút **Fork** (góc trên bên phải) → **Create fork**. Bạn sẽ có bản sao riêng: `<tài-khoản-github>/CNTTK23E`.
-2. **Thêm bài vào fork của mình:** trong thư mục `[Họ và tên] - [Mã sinh viên]` của mình, tạo thư mục bài (`Bai1/`, `BaiTap1/`, `BTL/`, ...) rồi đưa bài vào.
-   - Trên web: vào thư mục của mình → **Add file → Upload files** → **Commit changes**.
-   - Hoặc dùng git:
-     ```bash
-     git clone https://github.com/<tài-khoản-github>/CNTTK23E.git
-     cd CNTTK23E
-     # chép bài vào thư mục "<Họ và tên> - <Mã sinh viên>/Bai1/"
-     git add .
-     git commit -m "Bai1 - <Mã sinh viên> - <Họ và tên>"
-     git push
-     ```
-3. **Tạo Pull Request:** ở trang fork, bấm **Contribute → Open pull request**. Tiêu đề PR **bắt buộc** theo mẫu: `Bai1 - dtc2452xxxxx - Nguyễn Văn A` (bài 2 thì `Bai2 - ...`). Bấm **Create pull request** là xong.
-4. **Sửa / bổ sung bài:** không tạo PR mới, chỉ cần commit thêm vào fork, PR cũ tự cập nhật. Trước khi làm bài mới, bấm **Sync fork** để fork có nội dung mới nhất.
-
-### Ví dụ: tạo thư mục bài và dự án
-
-Giả sử sinh viên **Nguyễn Văn A – dtc245200xxx**. Trong thư mục của mình, mỗi bài/dự án là một thư mục con:
-
-```
-Nguyễn Văn A - dtc245200xxx/
-├── Bai1/
-│   ├── README.md
-│   └── (mã nguồn, báo cáo ...)
-├── Bai2/
-│   └── ...
-└── DuAn/
-    └── ...
-```
-
-Tạo thư mục và nộp bằng git:
-
-```bash
-cd "Nguyễn Văn A - dtc245200xxx"
-mkdir Bai2          # dự án thì: mkdir DuAn
-# chép bài vào Bai2/
-git add .
-git commit -m "Bai2 - dtc245200xxx - Nguyễn Văn A"
-git push
-```
-
-Sau đó mở Pull Request với tiêu đề `Bai2 - dtc245200xxx - Nguyễn Văn A`.
-
-### Cập nhật fork bằng git pull (trước khi làm bài mới)
-
-Chỉ làm một lần, để máy biết repo gốc của lớp:
-
-```bash
-git remote add upstream https://github.com/PTUDPTK23/CNTTK23E.git
-```
-
-Mỗi lần trước khi làm bài mới:
-
-```bash
-git checkout main
-git pull upstream main    # lấy nội dung mới nhất từ repo của lớp
-git push origin main      # đẩy bản đã cập nhật lên fork của bạn
-```
-
-Nếu làm trên web thì bấm **Sync fork → Update branch** ở trang fork.
-
-### Quy định
-- Chỉ thêm/sửa file **trong thư mục của chính mình**. PR sửa thư mục của bạn khác hoặc file chung (README, .github, ...) sẽ bị từ chối.
-- Hệ thống tự gắn nhãn theo thời điểm mở/cập nhật PR: **Đúng hạn**, **Muộn**, **Quá hạn**.
-- **Bài 2:** đúng hạn trước **12:00 ngày 11/11/2026**; nộp muộn đến **23:59 ngày 11/11/2026**; sau thời điểm này **đóng link nộp**: PR mở mới sẽ bị đóng tự động.
 
 ## Danh sách sinh viên
 

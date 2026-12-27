@@ -1,0 +1,37 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. Submission.Api health
+GET {{api}}/
+
+### 2. Notification.Api health
+GET {{noti}}/
+
+### 3. Submit assignment; copy returned submissionId into @id
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200016","answerText":"Su kien la viec da xay ra"}
+
+### 4. Submission remains Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Graded notification
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Missing notification
+GET {{noti}}/api/submissions/999999/notifications
+
+### 7. Missing submission
+GET {{api}}/api/submissions/999999
+
+### 8. Malformed JSON
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":
+
+### 9. SignalR negotiate
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

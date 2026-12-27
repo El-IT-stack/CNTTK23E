@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra trang chu API
+# Mong đợi: 200 OK, tra ve JSON thong tin Submission.Api dang chay va ten hang doi edusubmit.grading.jobs
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le voi priority = 3 (BT1)
+# Mong đợi: 202 Accepted, kem header Location va status "Processing"; Grading.Worker in priority=3 va "Da cham submission ..."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "answerText": "Day la cau tra loi du dai hon 80 ky tu de nhan diem 10 trong bai thuc hanh RabbitMQ va Worker Service.",
+  "priority": 3
+}
+
+### 3. Hoi trang thai bai nop sau khi nhan 202
+# Mong đợi: 200 OK, tra ve {"submissionId":1001,"status":"Processing"}
+GET {{baseUrl}}/api/submissions/1001
+
+### 4. Hoi trang thai ma bai nop khong ton tai
+# Mong đợi: 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 5. Nop bai voi priority = 9 ngoai khoang 1..3 (BT1)
+# Mong đợi: 400 Bad Request, tra ve thong bao loi priority chi nhan 1..3, khong gui vao hang doi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "answerText": "Bai lam thu priority khong hop le",
+  "priority": 9
+}
+
+### 6. Ca pha thu PT1: POST thieu answerText
+# Mong đợi: 202 Accepted (API khong chan), nhung Grading.Worker nem loi truoc BasicAckAsync va RabbitMQ giu Unacked = 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "priority": 1
+}
+
+### 7. Gui JSON hong
+# Mong đợi: 400 Bad Request do Minimal API tu choi doc body JSON khong hop le, thong diep khong vao hang doi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 8. Ca pha thu PT2: Tat RabbitMQ roi gui POST (docker stop edusubmit-rabbitmq)
+# Mong đợi: 500 Internal Server Error (BrokerUnreachableException) vi khong ket noi duoc toi RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "answerText": "Kiem tra khi broker RabbitMQ dang tat",
+  "priority": 1
+}

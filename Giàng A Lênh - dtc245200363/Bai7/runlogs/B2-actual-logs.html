@@ -1,0 +1,23 @@
+<html><meta charset="utf-8"><title>B2 actual PubSub output</title><style>body{margin:16px;background:#111827;color:#dbeafe;font:13px Consolas,monospace}h1{font:600 18px Segoe UI;color:#93c5fd}h2{font:600 13px Segoe UI;color:#fbbf24;margin:8px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:10px}section{background:#0b1220;border:1px solid #334155;border-radius:6px;padding:9px;overflow:hidden}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.25}</style><h1>B2 · PubSubDemo actual runtime output · dtc245200363</h1><main><section><h2>Publisher</h2><pre>[dtc245200363] [09:54:11] Da phat EVT-0363-b57e46 key=order.created (154 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-50e0ef key=order.paid (148 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-c428cf key=order.shipped (155 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-0e8844 key=user.registered (159 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-367be6 key=user.updated (153 byte)
+[dtc245200363] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.</pre></section><section><h2>Subscriber order.*</h2><pre>[dtc245200363] Queue: demo.subscriber.order.star
+[dtc245200363] [09:54:12] Nhan: EVT-0363-b57e46 [order.created] v1.0 - Su kien order.created
+[dtc245200363] [09:54:12] Nhan: EVT-0363-50e0ef [order.paid] v1.0 - Su kien order.paid
+[dtc245200363] [09:54:13] Nhan: EVT-0363-c428cf [order.shipped] v1.0 - Su kien order.shipped
+[dtc245200363] [09:56:16] Nhan: EVT-0363-c8cc93 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200363] [09:56:19] Nhan: EVT-0363-dd767e [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)</pre></section><section><h2>Subscriber user.*</h2><pre>[dtc245200363] Queue: demo.subscriber.user.star
+[dtc245200363] [09:54:12] Nhan: EVT-0363-0e8844 [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [09:54:12] Nhan: EVT-0363-367be6 [user.updated] v1.0 - Su kien user.updated</pre></section><section><h2>Subscriber #</h2><pre>[dtc245200363] Queue: demo.subscriber.hash
+[dtc245200363] [09:54:12] Nhan: EVT-0363-b57e46 [order.created] v1.0 - Su kien order.created
+[dtc245200363] [09:54:12] Nhan: EVT-0363-50e0ef [order.paid] v1.0 - Su kien order.paid
+[dtc245200363] [09:54:13] Nhan: EVT-0363-c428cf [order.shipped] v1.0 - Su kien order.shipped
+[dtc245200363] [09:54:13] Nhan: EVT-0363-0e8844 [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [09:54:14] Nhan: EVT-0363-367be6 [user.updated] v1.0 - Su kien user.updated
+[dtc245200363] [09:56:16] Nhan: EVT-0363-c8cc93 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200363] [09:56:19] Nhan: EVT-0363-dd767e [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)
+[dtc245200363] [09:56:22] Nhan: EVT-0363-88a568 [order.created.v2] v1.0 - Su kien order.created.v2 #1
+[dtc245200363] [09:56:23] Nhan: EVT-0363-f38d30 [order.created.v2] v1.0 - Su kien order.created.v2 #2
+[dtc245200363] [09:56:23] Nhan: EVT-0363-873521 [order.created.v2] v1.0 - Su kien order.created.v2 #3</pre></section></main></html>

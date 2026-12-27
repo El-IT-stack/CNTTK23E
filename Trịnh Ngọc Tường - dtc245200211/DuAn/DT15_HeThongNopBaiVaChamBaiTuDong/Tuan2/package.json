@@ -1,0 +1,30 @@
+{
+  "name": "dt15-autograder-week2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Trịnh Ngọc Tường - DTC245200211: tích hợp lý thuyết bài 1–6",
+  "scripts": {
+    "start": "node src/api.js",
+    "worker": "node src/worker.js",
+    "grader": "node src/grader.js",
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node tests/integration.js",
+    "test:lifecycle": "node tests/lifecycle-integration.js",
+    "demo:grpc": "node scripts/grpc-demo.js",
+    "events": "node src/event-worker.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.0",
+    "@grpc/proto-loader": "^0.8.0",
+    "@microsoft/signalr": "^10.0.0",
+    "amqplib": "^0.10.9",
+    "bcryptjs": "^3.0.2",
+    "express": "^4.21.2",
+    "graphql": "^16.11.0",
+    "http-proxy-middleware": "^3.0.5",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": { "pg-mem": "^3.0.5" },
+  "engines": { "node": ">=22" }
+}

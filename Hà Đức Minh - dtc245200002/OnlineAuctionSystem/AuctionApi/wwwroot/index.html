@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Đấu giá Trực tuyến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+      color: #fff;
+      padding: 14px 24px;
+      box-shadow: 0 4px 16px rgba(30, 27, 75, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.78); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+    }
+    .nav-btn {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12); color: #fff;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active { background: #fff; color: #312e81; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
+      animation: pulse 1.8s infinite;
+    }
+    .dot.offline { background: #fbbf24; animation: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+
+    /* Auth Page */
+    .auth-wrap {
+      max-width: 480px;
+      margin: 42px auto;
+      padding: 0 18px;
+    }
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+    }
+    .auth-header { text-align: center; margin-bottom: 20px; }
+    .auth-header h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+    .auth-header p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+
+    .demo-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+    .demo-title {
+      font-size: 12px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 500px) { .demo-grid { grid-template-columns: 1fr; } }
+
+    /* Layout */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .container.single { grid-template-columns: 1fr; }
+    @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Form controls */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block; font-size: 12.5px; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 9px;
+      font-family: inherit; font-size: 13.5px; color: var(--text);
+      background: var(--surface-soft);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none; background: #fff; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border: none; border-radius: 9px;
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-ghost {
+      background: var(--surface-soft); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 11px; font-size: 12.5px;
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary); }
+
+    /* Filters & Auction List */
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--text-muted); cursor: pointer;
+    }
+    .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .auction-list { display: flex; flex-direction: column; gap: 10px; max-height: 540px; overflow-y: auto; }
+    .auction-item {
+      padding: 13px 14px; border: 1px solid var(--border); border-radius: 11px;
+      background: var(--surface); cursor: pointer; transition: all 0.15s ease;
+    }
+    .auction-item:hover { border-color: #a5b4fc; background: #fafbff; }
+    .auction-item.active {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+    }
+    .auction-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .auction-item-title { font-weight: 700; font-size: 14px; }
+    .auction-item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-muted); }
+    .price-tag { font-weight: 700; color: var(--primary); font-size: 14px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-open { background: var(--success-soft); color: var(--success); }
+    .badge-ended { background: var(--danger-soft); color: var(--danger); }
+    .badge-admin { background: var(--purple-soft); color: var(--purple); }
+    .badge-manager { background: var(--warning-soft); color: var(--warning); }
+    .badge-customer { background: var(--success-soft); color: var(--success); }
+
+    /* Role Banner */
+    .role-banner {
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 13.5px; font-weight: 600; border: 1px solid;
+    }
+    .role-banner.ADMIN { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
+    .role-banner.MANAGER { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .role-banner.CUSTOMER { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+    /* Detail Hero */
+    .detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .detail-title { margin: 0 0 4px; font-size: 22px; font-weight: 800; }
+    .detail-desc { margin: 0; color: var(--text-muted); font-size: 14px; }
+    .countdown-box {
+      padding: 7px 12px; border-radius: 10px;
+      background: var(--warning-soft); color: var(--warning);
+      font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+    .stat-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .stat-value { font-size: 18px; font-weight: 800; }
+    .stat-value.highlight { color: var(--primary); }
+
+    .winner-banner {
+      display: none; padding: 14px 16px; border-radius: 11px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1px solid #6ee7b7; color: #065f46;
+      font-weight: 700; margin-bottom: 16px; align-items: center; justify-content: space-between;
+    }
+
+    .bid-panel {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 18px;
+    }
+    .quick-bids { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .manager-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    /* Tabs & Tables */
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .tab-btn {
+      padding: 9px 14px; border: none; background: none; font-family: inherit;
+      font-size: 13.5px; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.03em; color: var(--text-muted); background: var(--surface-soft);
+    }
+    tr:last-child td { border-bottom: none; }
+    .empty-row { text-align: center; color: var(--text-muted); padding: 24px 12px; }
+
+    .empty-state { text-align: center; padding: 56px 24px; color: var(--text-muted); }
+    .empty-state-icon { font-size: 44px; margin-bottom: 10px; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; top: 82px; right: 22px; z-index: 50;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      border-left: 4px solid; background: #fff; animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-color: var(--success); color: #065f46; }
+    .toast.error { border-color: var(--danger); color: #991b1b; }
+    .toast.info { border-color: var(--primary); color: #312e81; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🔨</div>
+        <div>
+          <h1>Hệ thống Đấu giá Trực tuyến</h1>
+          <p>Phân quyền Admin &bull; Quản lý phiên &bull; Khách hàng</p>
+        </div>
+      </div>
+      <div class="nav-right">
+        <span class="pill"><span class="dot" id="connDot"></span><span id="connText">Đang kết nối...</span></span>
+        <div id="navUserBox" style="display:none;align-items:center;gap:8px;">
+          <button class="nav-btn active" id="navAuctionsBtn" style="display:none;" onclick="setAdminSection('auctions')">Phiên đấu giá</button>
+          <button class="nav-btn" id="navUsersBtn" style="display:none;" onclick="setAdminSection('users')">Quản lý tài khoản</button>
+          <span class="pill" id="userBadge"></span>
+          <button class="nav-btn" onclick="logout()">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- AUTH SCREEN -->
+  <section class="auth-wrap" id="authSection">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Đăng nhập hệ thống</h2>
+        <p>Vui lòng đăng nhập theo vai trò để truy cập giao diện tương ứng</p>
+      </div>
+
+      <div class="tabs" style="justify-content:center;margin-bottom:18px;">
+        <button class="tab-btn active" id="authTabLogin" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button class="tab-btn" id="authTabRegister" onclick="switchAuthTab('register')">Đăng ký khách hàng</button>
+      </div>
+
+      <div id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" placeholder="Nhập tên đăng nhập..." />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Mật khẩu</label>
+          <input id="loginPassword" type="password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') login()" />
+        </div>
+        <button class="btn btn-primary" type="button" onclick="login()">Đăng nhập ngay</button>
+
+        <div class="demo-box">
+          <div class="demo-title">Đăng nhập nhanh theo vai trò (Demo)</div>
+          <div class="demo-grid">
+            <button class="btn btn-ghost" type="button" onclick="quickLogin('admin','admin123')">👑 Admin</button>
+            <button class="btn btn-ghost" type="button" onclick="quickLogin('manager','manager123')">📋 Quản lý</button>
+            <button class="btn btn-ghost" type="button" onclick="quickLogin('khachhang','123456')">🛒 Khách hàng</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <div class="form-group">
+          <label for="regFullName">Họ và tên</label>
+          <input id="regFullName" placeholder="VD: Trần Thị Bình" />
+        </div>
+        <div class="form-group">
+          <label for="regUsername">Tên đăng nhập</label>
+          <input id="regUsername" placeholder="Tối thiểu 3 ký tự" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Mật khẩu</label>
+          <input id="regPassword" type="password" placeholder="Tối thiểu 4 ký tự" />
+        </div>
+        <button class="btn btn-primary" type="button" onclick="registerCustomer()">Đăng ký tài khoản</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="appSection" style="display:none;">
+    <div style="max-width:1280px;margin:18px auto 0;padding:0 20px;">
+      <div class="role-banner" id="roleBanner"></div>
+    </div>
+
+    <!-- ADMIN USER MANAGEMENT VIEW -->
+    <main class="container single" id="adminUsersSection" style="display:none;">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">👥 Quản lý tài khoản hệ thống (MySQL)</h2>
+          <button class="btn btn-ghost" type="button" onclick="loadUsers()">↻ Làm mới</button>
+        </div>
+
+        <div class="bid-panel">
+          <h3 class="card-title" style="font-size:14.5px;margin-bottom:10px;">➕ Tạo tài khoản mới</h3>
+          <div class="form-grid-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserFullName">Họ và tên</label>
+              <input id="newUserFullName" placeholder="VD: Nguyễn Quản Lý" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserUsername">Tên đăng nhập</label>
+              <input id="newUserUsername" placeholder="VD: manager2" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserPassword">Mật khẩu</label>
+              <input id="newUserPassword" type="password" placeholder="Tối thiểu 4 ký tự" />
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:10px;align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserRole">Vai trò</label>
+              <select id="newUserRole">
+                <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>
+                <option value="MANAGER">Quản lý phiên đấu giá (MANAGER)</option>
+                <option value="ADMIN">Quản trị viên (ADMIN)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="button" onclick="adminCreateUser()">Tạo tài khoản</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- AUCTIONS VIEW (Customized per role) -->
+    <main class="container" id="auctionsSection">
+      <!-- Left Column -->
+      <div>
+        <section class="card" id="createAuctionCard" style="display:none;">
+          <div class="card-header">
+            <h2 class="card-title">➕ Tạo phiên đấu giá mới</h2>
+            <button class="btn btn-ghost" type="button" onclick="toggleCreateForm()" id="toggleCreateBtn">Thu gọn</button>
+          </div>
+          <div id="createFormBody">
+            <div class="form-group">
+              <label for="pName">Tên sản phẩm</label>
+              <input id="pName" placeholder="VD: iPhone 16 Pro Max 256GB" />
+            </div>
+            <div class="form-group">
+              <label for="pDesc">Mô tả sản phẩm</label>
+              <input id="pDesc" placeholder="Tình trạng, bảo hành, phụ kiện..." />
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="pStart">Giá khởi điểm (VNĐ)</label>
+                <input id="pStart" type="text" inputmode="numeric" value="1.000.000" />
+              </div>
+              <div class="form-group">
+                <label for="pInc">Bước giá tối thiểu (VNĐ)</label>
+                <input id="pInc" type="text" inputmode="numeric" value="50.000" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="pEnd">Thời gian kết thúc (mặc định +2 giờ nếu để trống)</label>
+              <input id="pEnd" type="datetime-local" />
+            </div>
+            <button class="btn btn-primary" type="button" onclick="createAuction()">Tạo phiên đấu giá</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📦 Danh sách phiên đấu giá</h2>
+            <button class="btn btn-ghost" type="button" onclick="loadAuctions()">↻ Làm mới</button>
+          </div>
+          <div class="form-group">
+            <input id="searchInput" placeholder="Tìm theo tên sản phẩm..." oninput="renderAuctionList()" />
+          </div>
+          <div class="filter-bar">
+            <button class="filter-chip active" onclick="setFilter('ALL', this)">Tất cả</button>
+            <button class="filter-chip" onclick="setFilter('OPEN', this)">Đang mở</button>
+            <button class="filter-chip" onclick="setFilter('ENDED', this)">Đã kết thúc</button>
+          </div>
+          <div class="auction-list" id="auctionList">
+            <div class="empty-row">Đang tải danh sách...</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <section class="card" id="detailCard" style="display:none;">
+          <div class="detail-header">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+                <span id="dStatusBadge" class="badge badge-open">OPEN</span>
+                <span class="countdown-box" id="dCountdown">⏱ Đang tính...</span>
+              </div>
+              <h2 class="detail-title" id="dTitle"></h2>
+              <p class="detail-desc" id="dDesc"></p>
+            </div>
+          </div>
+
+          <div class="winner-banner" id="dWinnerWrap">
+            <span>🏆 Phiên đấu giá đã kết thúc — Người thắng: <strong id="dWinner"></strong></span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Giá hiện tại</div>
+              <div class="stat-value highlight" id="dPrice">0 VNĐ</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Bước giá tối thiểu</div>
+              <div class="stat-value" id="dMinInc">0 VNĐ</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Người giữ giá cao nhất</div>
+              <div class="stat-value" id="dBidder" style="font-size:16px;">Chưa có</div>
+            </div>
+          </div>
+
+          <!-- CUSTOMER BID PANEL -->
+          <div class="bid-panel" id="customerBidPanel" style="display:none;">
+            <div class="card-header" style="margin-bottom:8px;">
+              <h3 class="card-title" style="font-size:15px;">💸 Đặt giá mới</h3>
+              <span style="font-size:12px;color:var(--text-muted);" id="minNextHint"></span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="bidName">Người đấu giá</label>
+                <input id="bidName" placeholder="Nhập tên người đấu giá..." />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="bidAmount">Số tiền muốn trả (VNĐ)</label>
+                <input id="bidAmount" type="text" inputmode="numeric" placeholder="VD: 25.500.000" />
+              </div>
+            </div>
+            <div class="quick-bids" id="quickBids"></div>
+            <button class="btn btn-primary" type="button" id="placeBidBtn" onclick="placeBid()">Gửi giá ngay</button>
+          </div>
+
+          <!-- MANAGER / ADMIN CONTROLS -->
+          <div class="manager-actions" id="managerActions" style="display:none;">
+            <button class="btn btn-danger" type="button" id="endAuctionBtn" onclick="endAuction()">🏁 Kết thúc phiên & Chốt người thắng</button>
+            <button class="btn btn-ghost" type="button" id="deleteAuctionBtn" style="display:none;color:var(--danger);" onclick="deleteAuction()">🗑️ Xóa phiên đấu giá</button>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" id="tabBidsBtn" onclick="switchTab('bids')">Lịch sử trả giá</button>
+            <button class="tab-btn" id="tabAuditBtn" style="display:none;" onclick="switchTab('audit')">Nhật ký sự kiện (Audit)</button>
+          </div>
+
+          <div class="table-wrap" id="bidsTab">
+            <table>
+              <thead>
+                <tr><th>Người trả giá</th><th>Số tiền</th><th>Thời gian</th></tr>
+              </thead>
+              <tbody id="bidHistory"></tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap" id="auditTab" style="display:none;">
+            <table>
+              <thead>
+                <tr><th>Sự kiện</th><th>Nội dung</th><th>Thời gian</th></tr>
+              </thead>
+              <tbody id="auditHistory"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card empty-state" id="emptyHint">
+          <div class="empty-state-icon">⚖️</div>
+          <h3 style="margin:0 0 6px;color:var(--text);">Chọn một phiên đấu giá để bắt đầu</h3>
+          <p style="margin:0;">Nhấn vào sản phẩm ở danh sách bên trái để xem chi tiết.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+  let authToken = localStorage.getItem("auction_token") || "";
+  let currentUser = null;
+  let auctionsCache = [];
+  let currentAuctionId = null;
+  let currentFilter = "ALL";
+  let countdownTimer = null;
+
+  const conn = new signalR.HubConnectionBuilder()
+    .withUrl("/hubs/auction")
+    .withAutomaticReconnect()
+    .build();
+
+  function setConnState(online, text) {
+    document.getElementById("connDot").className = online ? "dot" : "dot offline";
+    document.getElementById("connText").textContent = text;
+  }
+
+  conn.onreconnecting(() => setConnState(false, "Đang kết nối lại..."));
+  conn.onreconnected(() => setConnState(true, "Realtime đã kết nối"));
+  conn.onclose(() => setConnState(false, "Mất kết nối"));
+
+  conn.on("BidAccepted", async (json) => {
+    const evt = JSON.parse(json);
+    showToast("🔔 " + evt.Message, "success");
+    if (currentUser && evt.AuctionId === currentAuctionId) await loadDetail(currentAuctionId);
+    if (currentUser) await loadAuctions();
+  });
+
+  conn.on("AuctionEnded", async (json) => {
+    const evt = JSON.parse(json);
+    showToast("🏁 " + evt.Message, "info");
+    if (currentUser && evt.AuctionId === currentAuctionId) await loadDetail(currentAuctionId);
+    if (currentUser) await loadAuctions();
+  });
+
+  conn.start()
+    .then(() => setConnState(true, "Realtime đã kết nối"))
+    .catch(() => setConnState(false, "Lỗi SignalR"));
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatVnd(val) {
+    return Number(val || 0).toLocaleString("vi-VN") + " VNĐ";
+  }
+
+  function formatMoneyDigits(val) {
+    const digits = String(val ?? "").replace(/\D/g, "");
+    if (!digits) return "";
+    return digits.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function parseMoney(val) {
+    const digits = String(val ?? "").replace(/\D/g, "");
+    return digits ? Number(digits) : 0;
+  }
+
+  function bindMoneyInput(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => {
+      const start = el.selectionStart ?? el.value.length;
+      const digitsBefore = el.value.slice(0, start).replace(/\D/g, "").length;
+      const formatted = formatMoneyDigits(el.value);
+      el.value = formatted;
+      let pos = 0, count = 0;
+      while (pos < formatted.length && count < digitsBefore) {
+        if (/\d/.test(formatted[pos])) count++;
+        pos++;
+      }
+      el.setSelectionRange(pos, pos);
+    });
+  }
+  ["pStart", "pInc", "bidAmount"].forEach(bindMoneyInput);
+
+  function showToast(msg, type = "info") {
+    const wrap = document.getElementById("toastContainer");
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+
+  async function apiFetch(url, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
+    const res = await fetch(url, { ...options, headers });
+    if (res.status === 401 && currentUser) {
+      logout(true);
+      showToast("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", "error");
+    }
+    return res;
+  }
+
+  function switchAuthTab(tab) {
+    const isLogin = tab === "login";
+    document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
+    document.getElementById("registerForm").style.display = isLogin ? "none" : "block";
+    document.getElementById("authTabLogin").classList.toggle("active", isLogin);
+    document.getElementById("authTabRegister").classList.toggle("active", !isLogin);
+  }
+
+  async function quickLogin(username, password) {
+    document.getElementById("loginUsername").value = username;
+    document.getElementById("loginPassword").value = password;
+    await login();
+  }
+
+  async function login() {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const res = await fetch("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || "Đăng nhập thất bại!", "error");
+
+    authToken = data.token;
+    localStorage.setItem("auction_token", authToken);
+    currentUser = data.user;
+    showToast(`Chào mừng ${currentUser.fullName}!`, "success");
+    await enterApp();
+  }
+
+  async function registerCustomer() {
+    const fullName = document.getElementById("regFullName").value.trim();
+    const username = document.getElementById("regUsername").value.trim();
+    const password = document.getElementById("regPassword").value;
+
+    const res = await fetch("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || "Đăng ký thất bại!", "error");
+
+    authToken = data.token;
+    localStorage.setItem("auction_token", authToken);
+    currentUser = data.user;
+    showToast("Đăng ký tài khoản khách hàng thành công!", "success");
+    await enterApp();
+  }
+
+  function logout(silent = false) {
+    authToken = "";
+    currentUser = null;
+    currentAuctionId = null;
+    localStorage.removeItem("auction_token");
+    document.getElementById("authSection").style.display = "block";
+    document.getElementById("appSection").style.display = "none";
+    document.getElementById("navUserBox").style.display = "none";
+    if (!silent) showToast("Đã đăng xuất.", "info");
+  }
+
+  function roleLabel(role) {
+    if (role === "ADMIN") return "👑 Quản trị viên (ADMIN)";
+    if (role === "MANAGER") return "📋 Quản lý phiên (MANAGER)";
+    return "🛒 Khách hàng (CUSTOMER)";
+  }
+
+  async function enterApp() {
+    document.getElementById("authSection").style.display = "none";
+    document.getElementById("appSection").style.display = "block";
+    document.getElementById("navUserBox").style.display = "flex";
+    document.getElementById("userBadge").textContent = `${currentUser.fullName} (${currentUser.role})`;
+
+    const role = currentUser.role;
+    const isAdmin = role === "ADMIN";
+    const isManager = role === "MANAGER";
+    const isCustomer = role === "CUSTOMER";
+
+    // Navbar admin section buttons
+    document.getElementById("navAuctionsBtn").style.display = isAdmin ? "inline-flex" : "none";
+    document.getElementById("navUsersBtn").style.display = isAdmin ? "inline-flex" : "none";
+
+    // Role banner
+    const banner = document.getElementById("roleBanner");
+    banner.className = `role-banner ${role}`;
+    if (isAdmin) {
+      banner.innerHTML = `<span>${roleLabel(role)}</span><span>Quyền: Quản lý tài khoản, tạo/kết thúc/xóa phiên đấu giá & xem Audit Logs</span>`;
+    } else if (isManager) {
+      banner.innerHTML = `<span>${roleLabel(role)}</span><span>Quyền: Tạo phiên đấu giá mới, theo dõi trả giá, kết thúc phiên & xem Audit Logs</span>`;
+    } else {
+      banner.innerHTML = `<span>${roleLabel(role)}</span><span>Quyền: Xem các phiên đấu giá đang mở và đặt giá trực tiếp</span>`;
+    }
+
+    // Role-specific UI visibility
+    document.getElementById("createAuctionCard").style.display = (isAdmin || isManager) ? "block" : "none";
+    document.getElementById("customerBidPanel").style.display = isCustomer ? "block" : "none";
+    document.getElementById("managerActions").style.display = (isAdmin || isManager) ? "flex" : "none";
+    document.getElementById("deleteAuctionBtn").style.display = isAdmin ? "inline-flex" : "none";
+    document.getElementById("tabAuditBtn").style.display = (isAdmin || isManager) ? "inline-block" : "none";
+
+    if (isCustomer) {
+      document.getElementById("bidName").value = currentUser.fullName;
+    }
+
+    switchTab("bids");
+    setAdminSection("auctions");
+    await loadAuctions();
+  }
+
+  function setAdminSection(sec) {
+    const showUsers = sec === "users" && currentUser?.role === "ADMIN";
+    document.getElementById("adminUsersSection").style.display = showUsers ? "grid" : "none";
+    document.getElementById("auctionsSection").style.display = showUsers ? "none" : "grid";
+    document.getElementById("navAuctionsBtn").classList.toggle("active", !showUsers);
+    document.getElementById("navUsersBtn").classList.toggle("active", showUsers);
+    if (showUsers) loadUsers();
+  }
+
+  async function loadUsers() {
+    const res = await apiFetch("/admin/users");
+    if (!res.ok) return;
+    const users = await res.json();
+    const tbody = document.getElementById("usersTableBody");
+    tbody.innerHTML = users.map(u => {
+      const roleClass = u.role === "ADMIN" ? "badge-admin" : (u.role === "MANAGER" ? "badge-manager" : "badge-customer");
+      return `
+        <tr>
+          <td>#${u.id}</td>
+          <td><strong>${esc(u.username)}</strong></td>
+          <td>${esc(u.full_name)}</td>
+          <td><span class="badge ${roleClass}">${esc(u.role)}</span></td>
+          <td><span class="badge ${u.is_active ? 'badge-open' : 'badge-ended'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span></td>
+          <td>
+            ${u.id === currentUser.id
+              ? '<span style="color:var(--text-muted);font-size:12px;">Đang đăng nhập</span>'
+              : `<button class="btn btn-ghost" onclick="toggleUser(${u.id})">${u.is_active ? '🔒 Khóa' : '🔓 Mở khóa'}</button>`}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function adminCreateUser() {
+    const fullName = document.getElementById("newUserFullName").value.trim();
+    const username = document.getElementById("newUserUsername").value.trim();
+    const password = document.getElementById("newUserPassword").value;
+    const role = document.getElementById("newUserRole").value;
+
+    const res = await apiFetch("/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, username, password, role })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || "Không thể tạo tài khoản.", "error");
+
+    document.getElementById("newUserFullName").value = "";
+    document.getElementById("newUserUsername").value = "";
+    document.getElementById("newUserPassword").value = "";
+    showToast(`Đã tạo tài khoản ${username} (${role})!`, "success");
+    await loadUsers();
+  }
+
+  async function toggleUser(id) {
+    const res = await apiFetch(`/admin/users/${id}/toggle`, { method: "PATCH" });
+    if (res.ok) {
+      showToast("Đã cập nhật trạng thái tài khoản.", "info");
+      await loadUsers();
+    } else {
+      const data = await res.json();
+      showToast(data.error || "Thao tác thất bại.", "error");
+    }
+  }
+
+  function toggleCreateForm() {
+    const body = document.getElementById("createFormBody");
+    const btn = document.getElementById("toggleCreateBtn");
+    const hidden = body.style.display === "none";
+    body.style.display = hidden ? "block" : "none";
+    btn.textContent = hidden ? "Thu gọn" : "Mở rộng";
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderAuctionList();
+  }
+
+  function switchTab(tab) {
+    const isBids = tab === "bids";
+    document.getElementById("bidsTab").style.display = isBids ? "block" : "none";
+    document.getElementById("auditTab").style.display = isBids ? "none" : "block";
+    document.getElementById("tabBidsBtn").classList.toggle("active", isBids);
+    document.getElementById("tabAuditBtn").classList.toggle("active", !isBids);
+  }
+
+  async function loadAuctions() {
+    const res = await apiFetch("/auctions");
+    auctionsCache = await res.json();
+    renderAuctionList();
+    if (!currentAuctionId && auctionsCache.length > 0) {
+      await selectAuction(auctionsCache[0].id);
+    }
+  }
+
+  function renderAuctionList() {
+    const box = document.getElementById("auctionList");
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filtered = auctionsCache.filter(a => {
+      const matchFilter = currentFilter === "ALL" || a.status === currentFilter;
+      const matchSearch = !q || (a.product_name || "").toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+
+    if (!filtered.length) {
+      box.innerHTML = `<div class="empty-row">Không có phiên đấu giá phù hợp.</div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map(a => `
+      <div class="auction-item ${a.id === currentAuctionId ? 'active' : ''}" onclick="selectAuction(${a.id})">
+        <div class="auction-item-top">
+          <div class="auction-item-title">#${a.id} &bull; ${esc(a.product_name)}</div>
+          <span class="badge ${a.status === 'OPEN' ? 'badge-open' : 'badge-ended'}">${esc(a.status)}</span>
+        </div>
+        <div class="auction-item-meta">
+          <span class="price-tag">${formatVnd(a.current_price)}</span>
+          <span>${a.highest_bidder ? '👤 ' + esc(a.highest_bidder) : 'Chưa có người trả'}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function selectAuction(id) {
+    if (currentAuctionId && currentAuctionId !== id) {
+      await conn.invoke("LeaveAuction", String(currentAuctionId)).catch(() => {});
+    }
+    currentAuctionId = id;
+    await conn.invoke("JoinAuction", String(id)).catch(() => {});
+    document.getElementById("emptyHint").style.display = "none";
+    document.getElementById("detailCard").style.display = "block";
+    await loadDetail(id);
+    renderAuctionList();
+  }
+
+  function updateCountdown(endTimeStr, status) {
+    const el = document.getElementById("dCountdown");
+    if (countdownTimer) clearInterval(countdownTimer);
+    const renderTick = () => {
+      if (status === "ENDED") { el.textContent = "⏹ Đã kết thúc"; return; }
+      const diff = new Date(endTimeStr).getTime() - Date.now();
+      if (diff <= 0) { el.textContent = "⌛ Đã hết giờ"; return; }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `⏱ Còn ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    };
+    renderTick();
+    if (status === "OPEN") countdownTimer = setInterval(renderTick, 1000);
+  }
+
+  async function loadDetail(id) {
+    const canAudit = currentUser && (currentUser.role === "ADMIN" || currentUser.role === "MANAGER");
+    const reqs = [apiFetch(`/auctions/${id}`), apiFetch(`/auctions/${id}/bids`)];
+    if (canAudit) reqs.push(apiFetch(`/auctions/${id}/audit`));
+
+    const [aRes, bRes, auditRes] = await Promise.all(reqs);
+    if (!aRes.ok) return;
+    const a = await aRes.json();
+    const bids = await bRes.json();
+    const audits = auditRes && auditRes.ok ? await auditRes.json() : [];
+
+    document.getElementById("dTitle").textContent = `#${a.id} - ${a.product_name}`;
+    document.getElementById("dDesc").textContent = a.description || "Không có mô tả chi tiết.";
+    const badge = document.getElementById("dStatusBadge");
+    badge.textContent = a.status;
+    badge.className = `badge ${a.status === "OPEN" ? "badge-open" : "badge-ended"}`;
+
+    document.getElementById("dPrice").textContent = formatVnd(a.current_price);
+    document.getElementById("dMinInc").textContent = formatVnd(a.min_increment);
+    document.getElementById("dBidder").textContent = a.highest_bidder || "Chưa có";
+
+    updateCountdown(a.end_time, a.status);
+
+    const isEnded = a.status === "ENDED";
+    document.getElementById("dWinnerWrap").style.display = isEnded ? "flex" : "none";
+    document.getElementById("dWinner").textContent = a.winner_name || "Không có";
+
+    document.getElementById("placeBidBtn").disabled = isEnded;
+    document.getElementById("endAuctionBtn").disabled = isEnded;
+    document.getElementById("bidAmount").disabled = isEnded;
+
+    const minNext = Number(a.current_price) + Number(a.min_increment);
+    document.getElementById("minNextHint").textContent = isEnded ? "Phiên đã đóng" : `Tối thiểu: ${formatVnd(minNext)}`;
+
+    if (!isEnded) {
+      document.getElementById("bidAmount").value = formatMoneyDigits(minNext);
+      document.getElementById("quickBids").innerHTML = [1, 2, 5].map(mult => {
+        const amt = Number(a.current_price) + Number(a.min_increment) * mult;
+        return `<button type="button" class="btn btn-ghost" onclick="setQuickBid(${amt})">+${mult}x (${amt.toLocaleString("vi-VN")})</button>`;
+      }).join("");
+    } else {
+      document.getElementById("quickBids").innerHTML = "";
+    }
+
+    document.getElementById("bidHistory").innerHTML = bids.length
+      ? bids.map(b => `
+          <tr>
+            <td><strong>${esc(b.bidder_name)}</strong></td>
+            <td style="font-weight:700;color:var(--primary);">${formatVnd(b.amount)}</td>
+            <td style="color:var(--text-muted);">${new Date(b.created_at).toLocaleString("vi-VN")}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="3" class="empty-row">Chưa có lượt trả giá nào.</td></tr>`;
+
+    if (canAudit) {
+      document.getElementById("auditHistory").innerHTML = audits.length
+        ? audits.map(l => `
+            <tr>
+              <td><span class="badge ${l.event_type === 'AuctionEnded' ? 'badge-ended' : 'badge-open'}">${esc(l.event_type)}</span></td>
+              <td>${esc(l.message)}</td>
+              <td style="color:var(--text-muted);">${new Date(l.event_time).toLocaleString("vi-VN")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" class="empty-row">Chưa có nhật ký sự kiện nào.</td></tr>`;
+    }
+  }
+
+  function setQuickBid(amt) {
+    document.getElementById("bidAmount").value = formatMoneyDigits(amt);
+  }
+
+  async function createAuction() {
+    const name = document.getElementById("pName").value.trim();
+    if (!name) return showToast("Vui lòng nhập tên sản phẩm!", "error");
+
+    const endInput = document.getElementById("pEnd").value;
+    const body = {
+      productName: name,
+      description: document.getElementById("pDesc").value.trim(),
+      startPrice: parseMoney(document.getElementById("pStart").value),
+      minIncrement: parseMoney(document.getElementById("pInc").value),
+      startTime: new Date().toISOString(),
+      endTime: endInput ? new Date(endInput).toISOString() : new Date(Date.now() + 7200000).toISOString()
+    };
+
+    const res = await apiFetch("/auctions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || "Không thể tạo phiên đấu giá.", "error");
+
+    document.getElementById("pName").value = "";
+    document.getElementById("pDesc").value = "";
+    showToast("Tạo phiên đấu giá thành công!", "success");
+    await loadAuctions();
+    if (data.id) await selectAuction(data.id);
+  }
+
+  async function placeBid() {
+    if (!currentAuctionId) return;
+    const bidderName = document.getElementById("bidName").value.trim();
+    const amount = parseMoney(document.getElementById("bidAmount").value);
+
+    const res = await apiFetch(`/auctions/${currentAuctionId}/bids`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bidderName, amount })
+    });
+    const data = await res.json();
+    if (!res.ok) showToast(data.error || "Trả giá không hợp lệ!", "error");
+  }
+
+  async function endAuction() {
+    if (!currentAuctionId) return;
+    const res = await apiFetch(`/auctions/${currentAuctionId}/end`, { method: "POST" });
+    if (res.ok) {
+      await loadDetail(currentAuctionId);
+      await loadAuctions();
+    } else {
+      const data = await res.json();
+      showToast(data.error || "Không thể kết thúc phiên đấu giá.", "error");
+    }
+  }
+
+  async function deleteAuction() {
+    if (!currentAuctionId) return;
+    const res = await apiFetch(`/auctions/${currentAuctionId}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast(`Đã xóa phiên đấu giá #${currentAuctionId}`, "info");
+      currentAuctionId = null;
+      document.getElementById("detailCard").style.display = "none";
+      document.getElementById("emptyHint").style.display = "block";
+      await loadAuctions();
+    } else {
+      const data = await res.json();
+      showToast(data.error || "Không thể xóa phiên đấu giá.", "error");
+    }
+  }
+
+  // Auto-restore session if token exists
+  (async function init() {
+    if (!authToken) return;
+    const res = await apiFetch("/auth/me");
+    if (res.ok) {
+      currentUser = await res.json();
+      await enterApp();
+    } else {
+      logout(true);
+    }
+  })();
+</script>
+</body>
+</html>

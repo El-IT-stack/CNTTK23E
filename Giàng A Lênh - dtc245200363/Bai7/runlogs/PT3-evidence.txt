@@ -1,0 +1,5 @@
+PT3 - INCORRECT ROUTING KEY
+Temporary Grading.Worker publish key: submission.grade (missing d)
+Worker: graded submission 36305 score=8 and published event
+RealtimeClient: submitted 36305; waited 15 seconds; timed out waiting for SubmissionGraded
+Code was restored to submission.graded and rebuilt successfully.

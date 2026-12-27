@@ -1,0 +1,5 @@
+[DTC245200711] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
+[DTC245200711] Queue: demo.subscriber.order.star
+[DTC245200711] Nhan Ctrl+C de dung.
+[DTC245200711] [08:43:31] Nhan: EVT-0711-247e4b [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[DTC245200711] [08:43:32] Nhan: EVT-0711-247e4b [order.paid] v1.0 - Thanh toan don hang (lan 2 - TRUNG)

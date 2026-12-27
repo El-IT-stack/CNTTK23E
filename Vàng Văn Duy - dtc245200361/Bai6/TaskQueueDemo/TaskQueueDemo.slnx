@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TaskQueue.Contracts/TaskQueue.Contracts.csproj" />
+    <Project Path="src/TaskQueue.Sender/TaskQueue.Sender.csproj" />
+    <Project Path="src/TaskQueue.Worker/TaskQueue.Worker.csproj" />
+  </Folder>
+</Solution>

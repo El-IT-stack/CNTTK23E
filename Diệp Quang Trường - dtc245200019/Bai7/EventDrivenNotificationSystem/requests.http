@@ -1,0 +1,38 @@
+# Bai 7 - PI 7.3. Chay Submission.Api (5200), Notification.Api (5300), Grading.Worker truoc.
+# MSSV: dtc245200019 -> 4 so cuoi 0019 x 100 + 1 = 1901.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 1901
+
+### 1. Mong doi: 200 - Submission.Api chay, co MSSV dtc245200019
+GET {{api}}/
+
+### 2. Mong doi: 200 - Notification.Api chay, co MSSV dtc245200019
+GET {{noti}}/
+
+### 3. Mong doi: 202 Processing - nop bai (submissionId = 1901)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200019", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Mong doi: 200 Processing - API khong nhan lai ket qua (ket qua di theo su kien)
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Mong doi: 200 Graded + score - sau khoang 2 giay, Notification.Api da nhan su kien
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong doi: 404 - chua co su kien cho bai nay
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mong doi: 404 - bai nop khong ton tai o API
+GET {{api}}/api/submissions/99999
+
+### 8. Mong doi: 400 - JSON hong
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Mong doi: 200 - hub SignalR san sang (co connectionId va 3 transport)
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

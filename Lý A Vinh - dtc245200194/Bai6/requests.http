@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra dịch vụ đang chạy
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ (priority mặc định = 1) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200194",
+  "answerText": "Bai lam chi tiet ve hang doi RabbitMQ va Worker Service trong he thong phan tan."
+}
+
+### 3. Nộp bài hợp lệ với priority = 3 (khẩn) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200194",
+  "answerText": "Bai lam uu tien khan cap.",
+  "priority": 3
+}
+
+### 4. Hỏi trạng thái bài nộp -> 200 OK
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. Hỏi trạng thái mã không tồn tại -> 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. Nộp bài thiếu answerText -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200194",
+  "answerText": ""
+}
+
+### 7. Nộp bài sai priority (9) -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200194",
+  "answerText": "Noi dung hop le",
+  "priority": 9
+}
+
+### 8. Gửi JSON hỏng -> 400 Bad Request (không vào hàng đợi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Ghi chú ca tắt RabbitMQ:
+# Khi tắt container RabbitMQ rồi gọi POST /api/submissions, API trả về 500 Internal Server Error (BrokerUnreachableException).

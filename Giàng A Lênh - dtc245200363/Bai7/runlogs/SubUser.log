@@ -1,0 +1,7 @@
+[dtc245200363] Subscriber dang lang nghe: exchange=demo.events, pattern=user.*
+[dtc245200363] Queue: demo.subscriber.user.star
+[dtc245200363] Nhan Ctrl+C de dung.
+[dtc245200363] [09:54:12] Nhan: EVT-0363-0e8844 [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [09:54:12] Nhan: EVT-0363-367be6 [user.updated] v1.0 - Su kien user.updated
+[dtc245200363] [10:19:54] Nhan: EVT-0363-68054b [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [10:19:55] Nhan: EVT-0363-f5648f [user.updated] v1.0 - Su kien user.updated
