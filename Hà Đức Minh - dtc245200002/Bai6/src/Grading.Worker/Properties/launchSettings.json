@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Grading.Worker": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "RabbitMQ__HostName": "localhost"
+      }
+    }
+  }
+}

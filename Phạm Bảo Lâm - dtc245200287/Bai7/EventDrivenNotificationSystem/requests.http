@@ -1,0 +1,40 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 28701
+
+### 1. Submission.Api - 200
+GET {{api}}/
+
+### 2. Notification.Api - 200
+GET {{noti}}/
+
+### 3. Nop bai - 202 Processing
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200287",
+  "answerText": "Su kien la mot su that da xay ra. Publisher gui su kien qua exchange va cac subscriber dang ky se nhan thong tin."
+}
+
+### 4. Kiem tra trang thai - 200 Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Ket qua cham bai - 200 Graded
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Thong bao khong ton tai - 404
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Bai nop khong ton tai - 404
+GET {{api}}/api/submissions/99999
+
+### 8. JSON sai - 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. SignalR negotiate - 200
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

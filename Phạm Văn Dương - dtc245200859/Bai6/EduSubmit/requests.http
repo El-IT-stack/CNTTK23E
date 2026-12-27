@@ -1,0 +1,102 @@
+@baseUrl = http://localhost:5000
+@submissionId = thay-guid-tu-response-post
+
+### CD2 - API dang chay
+# Mong doi: HTTP 200 va status running.
+GET {{baseUrl}}/
+
+### CD2 - Nop bai binh thuong
+# Mong doi: HTTP 202, status queued, co submissionId; worker cham nen va ACK.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentCode": "SV001",
+  "repositoryUrl": "https://github.com/example/edusubmit",
+  "answerText": "RabbitMQ day bai vao hang doi de Grading.Worker cham bai o nen."
+}
+
+### PT1 - Thieu answerText
+# Mong doi: HTTP 202; worker bao loi; message Unacked trong RabbitMQ Management.
+# Chay rieng PT1, sau do dung worker de message duoc requeue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentCode": "SV002",
+  "repositoryUrl": "https://github.com/example/missing-answer"
+}
+
+### PT2 - Tat RabbitMQ truoc khi POST
+# Mong doi: HTTP 500 BrokerUnreachableException khi API khong the ket noi broker.
+# Neu API dang giu connection cu, dung va khoi dong lai API khi RabbitMQ da tat.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentCode": "SV003",
+  "repositoryUrl": "https://github.com/example/broker-off",
+  "answerText": "Bai nop khi RabbitMQ dang tat."
+}
+
+### PT3a - Tat worker trong khi cham
+# Mong doi: HTTP 202; luc worker dang cham, queue co Unacked=1.
+# Ctrl+C worker trong khi xu ly; RabbitMQ se chuyen message ve Ready=1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 4,
+  "studentCode": "SV004",
+  "repositoryUrl": "https://github.com/example/worker-interrupted",
+  "answerText": "Bai nop de thu co che ACK sau khi worker da lam xong."
+}
+
+### PT3b - Khoi dong lai worker va xem ket qua
+# Mong doi: Ready giam, worker xu ly lai va ACK; GET tra status graded.
+# Thay @submissionId bang ID nhan tu PT3a.
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### PT4a - Tat worker va gui bai thu nhat
+# Mong doi: HTTP 202; khi worker tat, Ready tang len 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 5,
+  "studentCode": "SV005",
+  "repositoryUrl": "https://github.com/example/queue-1",
+  "answerText": "Bai nop so mot cho queue."
+}
+
+### PT4a - Bai thu hai
+# Mong doi: HTTP 202; Ready tang len 2.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentCode": "SV006",
+  "repositoryUrl": "https://github.com/example/queue-2",
+  "answerText": "Bai nop so hai cho queue."
+}
+
+### PT4a - Bai thu ba
+# Mong doi: HTTP 202; Ready tang len 3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentCode": "SV007",
+  "repositoryUrl": "https://github.com/example/queue-3",
+  "answerText": "Bai nop so ba cho queue."
+}
+
+### PT4b - Bat lai worker va lay ket qua
+# Mong doi: worker xu ly ba bai; Ready giam tu 3 ve 0 va log co ACK.
+# Thay @submissionId bang mot ID trong PT4a.
+GET {{baseUrl}}/api/submissions/{{submissionId}}

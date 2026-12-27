@@ -1,0 +1,61 @@
+@api = http://localhost:5000
+
+### CD1: Gửi bài hợp lệ – API trả 202 Accepted
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ worker xử lý bài bất đồng bộ"
+}
+
+### CD2: Kiểm tra trạng thái submission vừa tạo
+GET {{api}}/api/submissions/1001
+
+### PT1: Thiếu studentId – API phải trả 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "",
+  "answerText": "Câu trả lời hợp lệ"
+}
+
+### PT2: Thiếu answerText – API phải trả 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "answerText": ""
+}
+
+### PT3a: Submission không tồn tại – API phải trả 404 Not Found
+GET {{api}}/api/submissions/999999
+
+### PT3b: Sai kiểu dữ liệu assignmentId – API phải trả 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "sai-kieu",
+  "studentId": "SV003",
+  "answerText": "Kiểm tra binding JSON"
+}
+
+### PT4a: Sai HTTP method – API phải trả 405 Method Not Allowed
+PUT {{api}}/api/submissions/1001
+Content-Type: application/json
+
+{
+  "status": "Completed"
+}
+
+### PT4b: JSON không hợp lệ – API phải trả 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 6, "studentId": "SV004",

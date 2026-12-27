@@ -1,0 +1,26 @@
+# === TaskQueueDemo - MessageSender gui 5 viec va TaskProcessor xu ly ACK ===
+PS> dotnet C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\.pr-bai6\Trịnh Ngọc Tường - dtc245200211\Bai6\TaskQueueDemo\src\MessageSender\bin\Debug\net10.0\MessageSender.dll 5 Cham bai 3
+Da gui TASK-0001: Cham bai 1 (uu tien 3, 107 byte)
+Da gui TASK-0002: Cham bai 2 (uu tien 3, 107 byte)
+Da gui TASK-0003: Cham bai 3 (uu tien 3, 107 byte)
+Da gui TASK-0004: Cham bai 4 (uu tien 3, 107 byte)
+Da gui TASK-0005: Cham bai 5 (uu tien 3, 107 byte)
+Xong. Da gui 5 cong viec vao demo.task.queue.
+PS> $env:RabbitMQ__Port='5679'; dotnet run --project src/TaskProcessor
+[W1] Dang cho cong viec...
+[W1] Nhan TASK-0001 (uu tien 3)
+[W1] Da xu ly TASK-0001
+[W1] Nhan TASK-0002 (uu tien 3)
+[W1] Da xu ly TASK-0002
+[W1] Nhan TASK-0003 (uu tien 3)
+[W1] Da xu ly TASK-0003
+[W1] Nhan TASK-0004 (uu tien 3)
+[W1] Da xu ly TASK-0004
+[W1] Nhan TASK-0005 (uu tien 3)
+[W1] Da xu ly TASK-0005
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+demo.task.queue	0	0	1
+edusubmit.grading.jobs	0	0	0

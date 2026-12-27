@@ -1,0 +1,4 @@
+[dtc245200107] Listening demo.events pattern=user.* queue=demo.subscriber.user.star.dtc245200107
+Press Ctrl+C to stop.
+[dtc245200107] Received EVT-0107-c262d77e2f [user.registered] v1.0; count=1
+[dtc245200107] Received EVT-0107-52cd8ecbce [user.updated] v1.0; count=1

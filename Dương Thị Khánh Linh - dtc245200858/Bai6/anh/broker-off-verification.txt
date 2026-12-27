@@ -1,0 +1,39 @@
+﻿RabbitMQ stopped while API remained available
+HTTP/1.1 500 Internal Server Error
+Content-Type: text/plain; charset=utf-8
+Date: Thu, 17 Dec 2026 15:47:36 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, initiated by Peer, code=320, text='CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'', classId=0, methodId=0
+   at RabbitMQ.Client.Framing.Connection.ThrowAlreadyClosedException(ShutdownEventArgs closeReason)
+   at RabbitMQ.Client.Framing.Connection.EnsureIsOpen()
+   at RabbitMQ.Client.Framing.AutorecoveringConnection.EnsureIsOpen()
+   at RabbitMQ.Client.Framing.AutorecoveringConnection.CreateChannelAsync(CreateChannelOptions createChannelOptions, CancellationToken cancellationToken)
+   at RabbitMqPublisher.PublishAsync(GradingJobMessage job, CancellationToken ct) in D:\Code_demo\CNTTK23E\Dương Thị Khánh Linh - dtc245200858\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\Program.cs:line 23
+   at Program.<>c.<<<Main>$>b__0_1>d.MoveNext() in D:\Code_demo\CNTTK23E\Dương Thị Khánh Linh - dtc245200858\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\Program.cs:line 17
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+
+HEADERS
+=======
+Accept: */*
+Host: localhost:5000
+User-Agent: curl/8.23.0
+Content-Type: application/json
+Content-Length: 110
+Restarting temporary RabbitMQ container
+9b2072011b0a800af6441c840fb887a1a4f5aa7f0e8ab018470cc4141e22256a
+2026-12-17 15:47:45.046703+00:00 [info] <0.799.0> Starting worker pool 'management_worker_pool' with 3 processes in it[0m
+2026-12-17 15:47:45.055629+00:00 [info] <0.818.0> Prometheus metrics: HTTP (non-TLS) listener started on port 15692[0m
+2026-12-17 15:47:45.055750+00:00 [info] <0.704.0> Ready to start client connection listeners[0m
+2026-12-17 15:47:45.057134+00:00 [info] <0.862.0> started TCP listener on [::]:5672[0m
+2026-12-17 15:47:45.134034+00:00 [info] <0.704.0> Server startup complete; 5 plugins started.[0m
+2026-12-17 15:47:45.134034+00:00 [info] <0.704.0>  * rabbitmq_prometheus[0m
+2026-12-17 15:47:45.134034+00:00 [info] <0.704.0>  * rabbitmq_federation[0m
+2026-12-17 15:47:45.134034+00:00 [info] <0.704.0>  * rabbitmq_management[0m
+2026-12-17 15:47:45.134034+00:00 [info] <0.704.0>  * rabbitmq_management_agent[0m
+2026-12-17 15:47:45.134034+00:00 [info] <0.704.0>  * rabbitmq_web_dispatch[0m
+ completed with 5 plugins.
+2026-12-17 15:47:45.147617+00:00 [info] <0.9.0> Time to start RabbitMQ: 6841 ms[0m

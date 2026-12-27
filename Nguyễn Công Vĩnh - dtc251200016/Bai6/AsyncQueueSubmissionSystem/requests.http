@@ -1,0 +1,76 @@
+@api = http://localhost:5000
+
+### Ca 1: kiem tra API song
+# Mong đợi: 200 OK, body "Submission.Api dang chay. POST /api/submissions de nop bai."
+GET {{api}}/
+
+### Ca 2: nop bai hop le (CD1, PT4: bam 3 lan khi worker tat)
+# Mong đợi: 202 Accepted, header Location: /api/submissions/{id}, body co submissionId, status "Processing", statusUrl; worker in "Da cham ... score=8"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Em tach viec nhan bai va viec cham bai bang hang doi RabbitMQ."
+}
+
+### Ca 3: xem trang thai bai 1001
+# Mong đợi: 200 OK, body {"submissionId":1001,"status":"Processing"} (worker khong ghi ket qua ve kho cua API)
+GET {{api}}/api/submissions/1001
+
+### Ca 4: id khong ton tai
+# Mong đợi: 404 Not Found
+GET {{api}}/api/submissions/9999
+
+### Ca 5 (PT1): thieu answerText
+# Mong đợi: 400 Bad Request {"error":"studentId va answerText la bat buoc."} (truoc BT1: 202 va bai rong van duoc cham)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002"
+}
+
+### Ca 6: JSON hong
+# Mong đợi: 400 Bad Request (BadHttpRequestException), khong tao id, hang doi khong tang
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Ca 7 (PT2): tat RabbitMQ (docker stop edusubmit-rabbitmq) roi gui
+# Mong đợi: 500 Internal Server Error, BrokerUnreachableException
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV007",
+  "answerText": "Gui bai khi RabbitMQ dang tat de quan sat loi."
+}
+
+### Ca 8 (BT1): priority 3 (khan)
+# Mong đợi: 202 Accepted; log worker co "(priority=3)"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop khan can cham som.",
+  "priority": 3
+}
+
+### Ca 9 (BT1): priority 9
+# Mong đợi: 400 Bad Request {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Bai nop voi muc uu tien sai.",
+  "priority": 9
+}

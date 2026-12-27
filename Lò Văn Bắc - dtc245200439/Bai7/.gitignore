@@ -1,0 +1,10 @@
+# Build outputs
+**/bin/
+**/obj/
+
+# IDE
+.vs/
+.vscode/
+
+# User-specific
+*.user

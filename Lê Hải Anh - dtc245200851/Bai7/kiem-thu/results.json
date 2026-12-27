@@ -1,0 +1,82 @@
+[
+  {
+    "case": "P0",
+    "result": "PASS",
+    "observed": "RabbitMQ hostname rabbit@rmq-dtc245200851, ports 5674/15674"
+  },
+  {
+    "case": "P4",
+    "result": "PASS",
+    "observed": "5 events published before subscribers; no queues, no replay"
+  },
+  {
+    "case": "P6",
+    "result": "PASS",
+    "observed": "order.*, user.*, # receive [3, 2, 5]"
+  },
+  {
+    "case": "P7-dup",
+    "result": "PASS",
+    "observed": "same EventId: one effect, one duplicate ACKed"
+  },
+  {
+    "case": "P7-v2",
+    "result": "PASS",
+    "observed": "old DemoEvent reads v2.0 with extra Priority"
+  },
+  {
+    "case": "P7-exclusive",
+    "result": "PASS",
+    "observed": "second same-pattern exclusive subscriber rejected"
+  },
+  {
+    "case": "PT1",
+    "result": "PASS",
+    "observed": "order.created.v2 received by order.#, not order.*"
+  },
+  {
+    "case": "PT4",
+    "result": "PASS",
+    "observed": "without dedup same EventId is processed twice"
+  },
+  {
+    "case": "E8 BT1",
+    "result": "PASS",
+    "observed": "first ID 85101; score=8 via SignalR; Analytics received=1 graded=1"
+  },
+  {
+    "case": "E9",
+    "result": "PASS",
+    "observed": "11 HTTP cases correct: 200,202,200,200,404,404,400,200,400,400"
+  },
+  {
+    "case": "PT2a",
+    "result": "PASS",
+    "observed": "Notification stopped; events [85103, 85104] Ready=2 Consumers=0, worker continues"
+  },
+  {
+    "case": "PT2b",
+    "result": "PASS",
+    "observed": "restart consumes two buffered events; Ready=0"
+  },
+  {
+    "case": "PT3",
+    "result": "PASS",
+    "observed": "worker publishes submission.grade successfully; client times out after 15 seconds"
+  },
+  {
+    "case": "RESTORED",
+    "result": "PASS",
+    "observed": "correct submission.graded restored; SignalR receives again"
+  },
+  {
+    "case": "BT3 JSONL",
+    "result": "PASS",
+    "observed": "5 valid JSONL lines; first submission logged"
+  },
+  {
+    "case": "BT3 error",
+    "result": "PASS",
+    "observed": "missing JSONL directory -> NACK requeue=false, queue drains, no saved notification"
+  }
+]

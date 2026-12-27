@@ -1,0 +1,17 @@
+[
+  {
+    "source": "demo.events",
+    "destination": "demo.subscriber.hash",
+    "routing_key": "#"
+  },
+  {
+    "source": "demo.events",
+    "destination": "demo.subscriber.order.star",
+    "routing_key": "order.*"
+  },
+  {
+    "source": "demo.events",
+    "destination": "demo.subscriber.user.star",
+    "routing_key": "user.*"
+  }
+]

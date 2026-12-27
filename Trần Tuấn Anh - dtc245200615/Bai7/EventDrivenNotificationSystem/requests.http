@@ -1,0 +1,41 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 61501
+
+# Mong đợi: 200 - Submission.Api running và MSSV đúng
+### 1. Submission API health
+GET {{api}}/
+
+# Mong đợi: 200 - Notification.Api running và MSSV đúng
+### 2. Notification API health
+GET {{noti}}/
+
+# Mong đợi: 202 Processing; mã bài đầu tiên 61501 sau khi API khởi động lại
+### 3. Nop bai (202)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200615", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+# Mong đợi: 200 Processing (trạng thái trong Submission.Api không nhận event graded)
+### 4. Trang thai bai (Processing)
+GET {{api}}/api/submissions/{{id}}
+
+# Mong đợi: 200 Graded và score sau khoảng 2 giây
+### 5. Ket qua notification sau khoang 2 giay
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+# Mong đợi: 404
+### 6. Notification khong ton tai (404)
+GET {{noti}}/api/submissions/99999/notifications
+
+# Mong đợi: 404
+### 7. Bai khong ton tai (404)
+GET {{api}}/api/submissions/99999
+
+# Mong đợi: 400 Bad Request
+### 8. JSON hong (400)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1,

@@ -1,0 +1,17 @@
+# === PT3b - Tat W1 truoc ACK -> Ready = 1; bat W2 nhan GIAO LAI va ACK -> 0 ===
+PS> Stop-Process -Id 11844  # PT3-W1
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	1	0	0
+PS> $env:RabbitMq__Port='5679'; $env:WORKER_NAME='PT3-W2'; $env:GRADING_DELAY_SECONDS='2'; dotnet run --project src/Grading.Worker
+[PT3-W2] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[PT3-W2] Nhan #1002 (priority=1) GIAO LAI, cham 2s...
+[PT3-W2] Da cham submission 1002: score=6, student=dtc245200211, priority=1
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	0	0	1

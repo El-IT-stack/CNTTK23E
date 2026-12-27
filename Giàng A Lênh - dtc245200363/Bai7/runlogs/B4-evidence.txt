@@ -1,0 +1,23 @@
+B4 - EDUSUBMIT SIGNALR RUNTIME OUTPUT - dtc245200363
+
+=== Submission.Api ===
+      Now listening on: http://localhost:5200
+      [dtc245200363] Nhan bai 36301, da day job vao hang doi
+      [dtc245200363] Nhan bai 36302, da day job vao hang doi
+
+=== Notification.Api ===
+      [dtc245200363] Notification.Api dang nghe event submission.graded
+[dtc245200363] Ket noi kLo7dIi9ns9_eKD-FbBW3A theo doi submission:36301
+      [dtc245200363] Nhan event submission.graded: submission 36301 score=8 -> da gui SignalR nhom submission:36301
+      [dtc245200363] Nhan event submission.graded: submission 36302 score=8 -> da gui SignalR nhom submission:36302
+
+=== Grading.Worker ===
+[dtc245200363] Grading.Worker dang nghe job va se phat event submission.graded.
+[dtc245200363] [09:53:23] Da cham submission 36301: score=8. Da phat event submission.graded.
+[dtc245200363] [09:56:53] Da cham submission 36302: score=8. Da phat event submission.graded.
+
+=== Submission.RealtimeClient ===
+[dtc245200363] Da ket noi SignalR: http://localhost:5300/hubs/submissions
+[dtc245200363] [09:53:21] Da nop submission 36301, status=Processing
+[dtc245200363] Dang theo doi submission:36301, cho toi da 15 giay...
+[dtc245200363] [09:53:23] SignalR: submission 36301 da cham xong, score=8

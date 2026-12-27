@@ -1,0 +1,52 @@
+@trackingApi = http://localhost:5080
+
+### Create a shipment (201; save trackingCode from the response)
+# @name createShipment
+POST {{trackingApi}}/shipments
+Content-Type: application/json
+
+{
+  "senderName": "Nguyen Van A",
+  "recipientName": "Tran Thi B",
+  "origin": "Ha Noi",
+  "destination": "Da Nang"
+}
+
+### Get current shipment state
+GET {{trackingApi}}/shipments/{{createShipment.response.body.$.trackingCode}}
+
+### Record a processing event
+POST {{trackingApi}}/shipments/{{createShipment.response.body.$.trackingCode}}/events
+Content-Type: application/json
+
+{
+  "status": "InTransit",
+  "location": "Trung tam khai thac Ha Noi",
+  "description": "Shipment departed the origin hub."
+}
+
+### Record arrival at a hub
+POST {{trackingApi}}/shipments/{{createShipment.response.body.$.trackingCode}}/events
+Content-Type: application/json
+
+{
+  "status": "AtHub",
+  "location": "Trung tam khai thac Da Nang",
+  "description": "Shipment arrived at destination hub."
+}
+
+### Mark as delivered
+POST {{trackingApi}}/shipments/{{createShipment.response.body.$.trackingCode}}/events
+Content-Type: application/json
+
+{
+  "status": "Delivered",
+  "location": "Da Nang",
+  "description": "Shipment delivered to recipient."
+}
+
+### Get complete history
+GET {{trackingApi}}/shipments/{{createShipment.response.body.$.trackingCode}}/history
+
+### Get unknown shipment (404)
+GET {{trackingApi}}/shipments/PKG-DOESNOTEXIST

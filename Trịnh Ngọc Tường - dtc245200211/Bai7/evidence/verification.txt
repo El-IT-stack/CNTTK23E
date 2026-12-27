@@ -1,0 +1,27 @@
+Bai7 verification: 2026-12-23T10:50:41.905139+07:00
+PASS Build PubSubDemo
+PASS Build EventDrivenNotificationSystem
+PASS Publisher all
+PASS PubSub subscribers receive 3 / 2 / 5
+PASS Publisher dup
+PASS Duplicate EventId processed once and duplicate acknowledged
+PASS Publisher v2
+PASS Old subscriber accepts v2 with Priority
+PASS Publisher order.created.v2
+PASS PT1: order.# accepts three-word key; order.* does not
+PASS Second subscriber cannot own same exclusive queue
+PASS HTTP case 1: 200
+PASS HTTP case 2: 200 and MSSV
+PASS HTTP case 3: 202 Processing, submission 21101
+PASS HTTP case 4: 200 Processing
+PASS HTTP case 5: 200 Graded, score 8
+PASS HTTP case 6: 404
+PASS HTTP case 7: 404
+PASS HTTP case 8: malformed JSON returns 400
+PASS HTTP case 9: SignalR negotiate 200
+PASS SignalR client receives graded event end to end
+PASS BT1 Analytics receives received and graded events
+PASS BT3 JSONL journal contains submitted grading result
+PASS PT2a: Notification stopped; Ready 2, Consumers 0
+PASS PT2b: Notification restarted and consumed both queued events
+PASS Submission.Api remains Processing after grading as specified

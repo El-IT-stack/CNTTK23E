@@ -1,0 +1,4 @@
+[dtc245200211] Subscriber dang lang nghe: exchange=demo.events, pattern=order.#
+[dtc245200211] Queue: demo.subscriber.order.hash
+[dtc245200211] Nhan Ctrl+C de dung.
+[dtc245200211] [10:50:03] Nhan: EVT-0211-652f1e [order.created.v2] v1.0 - Su kien order.created.v2 #1
