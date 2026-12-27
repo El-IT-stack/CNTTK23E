@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>PT2 - BT2: ba worker chia muoi bai</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:09</p></header><h2>Lenh: WORKER_NAME=W1/W2/W3 dotnet Grading.Worker.dll; POST 10 bai</h2><pre>{
+  &quot;W1&quot;: [
+    1006,
+    1009,
+    1012
+  ],
+  &quot;W2&quot;: [
+    1004,
+    1007,
+    1010,
+    1013
+  ],
+  &quot;W3&quot;: [
+    1005,
+    1008,
+    1011
+  ]
+}</pre><h2>Log cua ba worker</h2><pre>cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;W1&quot;}
+[W1] Listening edusubmit.grading.jobs
+[17:11:14.784] [W1] Nhan #1006 (priority=1) 
+[W1] Da cham submission 1006: score=8, student=dtc245200682, priority=1
+[17:11:16.828] [W1] Nhan #1009 (priority=1) 
+[W1] Da cham submission 1009: score=8, student=dtc245200682, priority=1
+[17:11:18.841] [W1] Nhan #1012 (priority=1) 
+[W1] Da cham submission 1012: score=8, student=dtc245200682, priority=1
+
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;W2&quot;}
+[W2] Listening edusubmit.grading.jobs
+[17:11:14.721] [W2] Nhan #1004 (priority=1) 
+[W2] Da cham submission 1004: score=8, student=dtc245200682, priority=1
+[17:11:16.768] [W2] Nhan #1007 (priority=1) 
+[W2] Da cham submission 1007: score=8, student=dtc245200682, priority=1
+[17:11:18.777] [W2] Nhan #1010 (priority=1) 
+[W2] Da cham submission 1010: score=8, student=dtc245200682, priority=1
+[17:11:20.802] [W2] Nhan #1013 (priority=1) 
+[W2] Da cham submission 1013: score=8, student=dtc245200682, priority=1
+
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;W3&quot;}
+[W3] Listening edusubmit.grading.jobs
+[17:11:14.733] [W3] Nhan #1005 (priority=1) 
+[W3] Da cham submission 1005: score=8, student=dtc245200682, priority=1
+[17:11:16.781] [W3] Nhan #1008 (priority=1) 
+[W3] Da cham submission 1008: score=8, student=dtc245200682, priority=1
+[17:11:18.789] [W3] Nhan #1011 (priority=1) 
+[W3] Da cham submission 1011: score=8, student=dtc245200682, priority=1
+</pre>

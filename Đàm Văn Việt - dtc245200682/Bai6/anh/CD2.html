@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>CD2 - EduSubmit: build, POST 202 va cham nen</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:09</p></header><h2>Build 0 loi</h2><pre>$ dotnet build AsyncQueueSubmissionSystem/AsyncQueueSubmissionSystem.slnx --no-restore
+  EduSubmit.Contracts -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+  Notification.Worker -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Notification.Worker\bin\Debug\net10.0\Notification.Worker.dll
+  Grading.Worker -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker\bin\Debug\net10.0\Grading.Worker.dll
+  Submission.Api -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\bin\Debug\net10.0\Submission.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.86
+</pre><h2>POST priority 3, GET trang thai</h2><pre>{
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+    &quot;data&quot;: {
+      &quot;assignmentId&quot;: 1,
+      &quot;studentId&quot;: &quot;dtc245200682&quot;,
+      &quot;answerText&quot;: &quot;Hang doi giup tach roi producer va consumer ve thoi gian.&quot;,
+      &quot;priority&quot;: 3
+    }
+  },
+  &quot;status&quot;: 202,
+  &quot;body&quot;: {
+    &quot;submissionId&quot;: 1001,
+    &quot;status&quot;: &quot;Processing&quot;,
+    &quot;statusUrl&quot;: &quot;/api/submissions/1001&quot;
+  },
+  &quot;location&quot;: &quot;/api/submissions/1001&quot;,
+  &quot;elapsedMs&quot;: 2425.25
+}
+{
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions/1001&quot;,
+    &quot;data&quot;: null
+  },
+  &quot;status&quot;: 200,
+  &quot;body&quot;: {
+    &quot;submissionId&quot;: 1001,
+    &quot;status&quot;: &quot;Processing&quot;
+  },
+  &quot;location&quot;: null,
+  &quot;elapsedMs&quot;: 6.18
+}</pre><h2>Grading.Worker</h2><pre>cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;Backlog&quot;}
+[Backlog] Listening edusubmit.grading.jobs
+[17:10:53.232] [Backlog] Nhan #1001 (priority=3) 
+[Backlog] Da cham submission 1001: score=8, student=dtc245200682, priority=3
+[17:10:55.280] [Backlog] Nhan #1002 (priority=1) 
+[Backlog] Da cham submission 1002: score=8, student=dtc245200682, priority=1
+[17:10:57.310] [Backlog] Nhan #1003 (priority=1) 
+[Backlog] Da cham submission 1003: score=8, student=dtc245200682, priority=1
+</pre>

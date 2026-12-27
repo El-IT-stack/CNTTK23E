@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>PT3a - BT3: truoc khi ngat worker, chua ACK</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:10</p></header><h2>Khoi dong worker voi delay 300 giay</h2><pre>cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;Victim&quot;, &quot;GRADING_DELAY_SECONDS&quot;: &quot;300&quot;}
+[Victim] Listening edusubmit.grading.jobs
+[17:11:32.134] [Victim] Nhan #1014 (priority=1) 
+</pre><h2>GET RabbitMQ /api/queues/%2F/edusubmit.grading.jobs truoc kill</h2><pre>{
+  &quot;name&quot;: &quot;edusubmit.grading.jobs&quot;,
+  &quot;messages_ready&quot;: 0,
+  &quot;messages_unacknowledged&quot;: 1,
+  &quot;consumers&quot;: 1,
+  &quot;messages&quot;: 1
+}</pre>

@@ -1,0 +1,151 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>HTTP - Ket qua cac ca HTTP va broker</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:11</p></header><h2>Ca HTTP thuc te</h2><pre>{
+  &quot;root&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/&quot;,
+      &quot;data&quot;: null
+    },
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;service&quot;: &quot;EduSubmit Async Queue&quot;,
+      &quot;status&quot;: &quot;Ready&quot;
+    },
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 7.73
+  },
+  &quot;unknown&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions/999999999&quot;,
+      &quot;data&quot;: null
+    },
+    &quot;status&quot;: 404,
+    &quot;body&quot;: &quot;&quot;,
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 28.56
+  },
+  &quot;missing answer&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+      &quot;data&quot;: {
+        &quot;assignmentId&quot;: 1,
+        &quot;studentId&quot;: &quot;SV001&quot;
+      }
+    },
+    &quot;status&quot;: 400,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;assignmentId &gt; 0; studentId va answerText la bat buoc.&quot;
+    },
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 61.07
+  },
+  &quot;priority 9&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+      &quot;data&quot;: {
+        &quot;assignmentId&quot;: 1,
+        &quot;studentId&quot;: &quot;SV001&quot;,
+        &quot;answerText&quot;: &quot;Valid answer&quot;,
+        &quot;priority&quot;: 9
+      }
+    },
+    &quot;status&quot;: 400,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;priority chi nhan 1 (thuong), 2 (cao), 3 (khan).&quot;
+    },
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 4.88
+  },
+  &quot;blank student&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+      &quot;data&quot;: {
+        &quot;assignmentId&quot;: 1,
+        &quot;studentId&quot;: &quot; &quot;,
+        &quot;answerText&quot;: &quot;Valid answer&quot;
+      }
+    },
+    &quot;status&quot;: 400,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;assignmentId &gt; 0; studentId va answerText la bat buoc.&quot;
+    },
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 3.22
+  },
+  &quot;assignment zero&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+      &quot;data&quot;: {
+        &quot;assignmentId&quot;: 0,
+        &quot;studentId&quot;: &quot;SV001&quot;,
+        &quot;answerText&quot;: &quot;Valid answer&quot;
+      }
+    },
+    &quot;status&quot;: 400,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;assignmentId &gt; 0; studentId va answerText la bat buoc.&quot;
+    },
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 3.46
+  },
+  &quot;bad json&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+      &quot;data&quot;: &quot;{ abc&quot;
+    },
+    &quot;status&quot;: 400,
+    &quot;body&quot;: &quot;&quot;,
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 9.31
+  },
+  &quot;poll&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions/1001&quot;,
+      &quot;data&quot;: null
+    },
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;submissionId&quot;: 1001,
+      &quot;status&quot;: &quot;Processing&quot;
+    },
+    &quot;location&quot;: null,
+    &quot;elapsedMs&quot;: 6.18
+  }
+}</pre><h2>Kiem tra tong hop</h2><pre>$ python verify.py
+PASS broker management ready
+PASS initial queue empty demo.task.queue
+PASS initial queue empty edusubmit.grading.jobs
+PASS sender stores five tasks with no consumer
+PASS two TaskProcessor workers share five
+PASS temporary NACK redelivered; malformed rejected; priority 3 processed
+PASS missing answer -&gt; 400
+PASS priority 9 -&gt; 400
+PASS blank student -&gt; 400
+PASS assignment zero -&gt; 400
+PASS malformed JSON -&gt; 400
+PASS GET missing -&gt; 404
+PASS invalid input never queued
+PASS worker offline three POST -&gt; 202 Ready=3
+PASS poll Processing
+PASS backlog three graded with priority
+PASS BT2 three workers ten unique submissions
+PASS BT3 killed before ACK -&gt; redelivered
+PASS BT4 one queue splits work, does not broadcast
+ALL INTEGRATION CHECKS PASSED
+</pre><h2>Broker tat 503, bat lai khoi phuc</h2><pre>$ python verify-broker.py
+PASS precondition queue empty
+PASS broker offline returns 503 within 8s
+PASS durable persistent job survives broker restart
+PASS persisted job graded after restart
+BROKER CHECKS PASSED
+</pre>

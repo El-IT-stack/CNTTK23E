@@ -1,0 +1,19 @@
+{
+  "number": 339,
+  "url": "https://github.com/PTUDPTK23/CNTTK23E/pull/339",
+  "state": "open",
+  "draft": false,
+  "created_at": "2026-12-17T10:15:58Z",
+  "head": "077fc0578cb691218bebb088f1dbf1ad3dbb662e",
+  "branch": "bai6-nop-lai-dtc245200682",
+  "author": "Viet0810",
+  "commitCount": 9,
+  "changedFiles": 85,
+  "onlyBai6": true,
+  "noBinObj": true,
+  "oldPr": {
+    "number": 287,
+    "state": "closed",
+    "merged": true
+  }
+}

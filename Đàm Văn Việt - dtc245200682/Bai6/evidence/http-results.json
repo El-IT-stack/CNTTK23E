@@ -1,0 +1,182 @@
+{
+  "root": {
+    "request": {
+      "method": "GET",
+      "url": "http://127.0.0.1:5000/",
+      "data": null
+    },
+    "status": 200,
+    "body": {
+      "service": "EduSubmit Async Queue",
+      "status": "Ready"
+    },
+    "location": null,
+    "elapsedMs": 7.73
+  },
+  "unknown": {
+    "request": {
+      "method": "GET",
+      "url": "http://127.0.0.1:5000/api/submissions/999999999",
+      "data": null
+    },
+    "status": 404,
+    "body": "",
+    "location": null,
+    "elapsedMs": 28.56
+  },
+  "missing answer": {
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:5000/api/submissions",
+      "data": {
+        "assignmentId": 1,
+        "studentId": "SV001"
+      }
+    },
+    "status": 400,
+    "body": {
+      "error": "assignmentId > 0; studentId va answerText la bat buoc."
+    },
+    "location": null,
+    "elapsedMs": 61.07
+  },
+  "priority 9": {
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:5000/api/submissions",
+      "data": {
+        "assignmentId": 1,
+        "studentId": "SV001",
+        "answerText": "Valid answer",
+        "priority": 9
+      }
+    },
+    "status": 400,
+    "body": {
+      "error": "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."
+    },
+    "location": null,
+    "elapsedMs": 4.88
+  },
+  "blank student": {
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:5000/api/submissions",
+      "data": {
+        "assignmentId": 1,
+        "studentId": " ",
+        "answerText": "Valid answer"
+      }
+    },
+    "status": 400,
+    "body": {
+      "error": "assignmentId > 0; studentId va answerText la bat buoc."
+    },
+    "location": null,
+    "elapsedMs": 3.22
+  },
+  "assignment zero": {
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:5000/api/submissions",
+      "data": {
+        "assignmentId": 0,
+        "studentId": "SV001",
+        "answerText": "Valid answer"
+      }
+    },
+    "status": 400,
+    "body": {
+      "error": "assignmentId > 0; studentId va answerText la bat buoc."
+    },
+    "location": null,
+    "elapsedMs": 3.46
+  },
+  "bad json": {
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:5000/api/submissions",
+      "data": "{ abc"
+    },
+    "status": 400,
+    "body": "",
+    "location": null,
+    "elapsedMs": 9.31
+  },
+  "accepted": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/submissions",
+        "data": {
+          "assignmentId": 1,
+          "studentId": "dtc245200682",
+          "answerText": "Hang doi giup tach roi producer va consumer ve thoi gian.",
+          "priority": 3
+        }
+      },
+      "status": 202,
+      "body": {
+        "submissionId": 1001,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1001"
+      },
+      "location": "/api/submissions/1001",
+      "elapsedMs": 2425.25
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/submissions",
+        "data": {
+          "assignmentId": 1,
+          "studentId": "dtc245200682",
+          "answerText": "Hang doi giup tach roi producer va consumer ve thoi gian.",
+          "priority": 1
+        }
+      },
+      "status": 202,
+      "body": {
+        "submissionId": 1002,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1002"
+      },
+      "location": "/api/submissions/1002",
+      "elapsedMs": 24.99
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/submissions",
+        "data": {
+          "assignmentId": 1,
+          "studentId": "dtc245200682",
+          "answerText": "Hang doi giup tach roi producer va consumer ve thoi gian.",
+          "priority": 1
+        }
+      },
+      "status": 202,
+      "body": {
+        "submissionId": 1003,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/1003"
+      },
+      "location": "/api/submissions/1003",
+      "elapsedMs": 17.75
+    }
+  ],
+  "poll": {
+    "request": {
+      "method": "GET",
+      "url": "http://127.0.0.1:5000/api/submissions/1001",
+      "data": null
+    },
+    "status": 200,
+    "body": {
+      "submissionId": 1001,
+      "status": "Processing"
+    },
+    "location": null,
+    "elapsedMs": 6.18
+  }
+}
