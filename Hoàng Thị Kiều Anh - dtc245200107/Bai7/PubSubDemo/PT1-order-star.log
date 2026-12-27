@@ -1,0 +1,2 @@
+[dtc245200107] Listening demo.events pattern=order.* queue=demo.subscriber.order.star.dtc245200107
+Press Ctrl+C to stop.

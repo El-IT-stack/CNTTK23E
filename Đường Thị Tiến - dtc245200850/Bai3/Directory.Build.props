@@ -1,6 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <UseSharedCompilation>false</UseSharedCompilation>
-    <NuGetAudit>false</NuGetAudit>
-  </PropertyGroup>
-</Project>

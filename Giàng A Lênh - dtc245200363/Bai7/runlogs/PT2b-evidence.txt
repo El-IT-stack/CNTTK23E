@@ -1,0 +1,6 @@
+PT2b - QUEUE DRAINED AFTER NOTIFICATION.API RESTART
+Notification.Api: started and consuming submission.graded
+Received submission 36303 score=6
+Received submission 36304 score=6
+RabbitMQ queue: edusubmit.notifications.submission-graded
+Ready=0, Consumers=1

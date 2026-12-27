@@ -18,10 +18,12 @@ var delaySeconds = int.TryParse(
 ) && delay > 0 ? delay : 2;
 
 var queueName = Environment.GetEnvironmentVariable("RabbitMq__QueueName") ?? MessagingNames.GradingQueue;
+var legacyDemo = Environment.GetEnvironmentVariable("Lab__LegacyMissingAnswer") == "true";
 
 var factory = new ConnectionFactory
 {
-    HostName = hostName
+    HostName = hostName,
+    Port = int.TryParse(Environment.GetEnvironmentVariable("RabbitMq__Port"), out var port) ? port : 5672
 };
 
 await using var connection =
@@ -55,7 +57,7 @@ consumer.ReceivedAsync += async (_, ea) =>
                 ea.Body.Span);
 
         if (job is null ||
-            string.IsNullOrWhiteSpace(job.AnswerText))
+            (!legacyDemo && string.IsNullOrWhiteSpace(job.AnswerText)))
         {
             await channel.BasicNackAsync(
                 ea.DeliveryTag,
@@ -100,6 +102,11 @@ consumer.ReceivedAsync += async (_, ea) =>
             false,
             requeue: false
         );
+    }
+    catch (NullReferenceException ex) when (legacyDemo)
+    {
+        // PT1: giu nguyen thong diep chua ACK de quan sat Unacked = 1.
+        Console.WriteLine($"[LAB PT1] {ex.GetType().Name}: AnswerText null; chua ACK. Tat Lab__LegacyMissingAnswer sau thi nghiem.");
     }
 };
 

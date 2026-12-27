@@ -1,0 +1,9 @@
+*.pdf
+bin/
+obj/
+.vs/
+.vscode/
+*.py
+*.log
+*.tmp
+notifications.jsonl

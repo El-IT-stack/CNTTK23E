@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DT15 · Nộp và chấm bài phân tán</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div><span class="eyebrow">PHÁT TRIỂN ỨNG DỤNG PHÂN TÁN · TUẦN 2</span><h1>Nộp bài. Theo dõi. Nhận kết quả.</h1><p>Trịnh Ngọc Tường · DTC245200211</p></div><div id="connection" role="status">Đang kết nối…</div></header>
+<main>
+<section id="login"><h2>Đăng nhập</h2><p>Tài khoản demo sinh viên <code>tuongdtc / 123</code> · Giảng viên <code>giangvien / 123</code></p><form id="loginForm"><label>Tài khoản<input id="username" value="tuongdtc" autocomplete="username" required></label><label>Mật khẩu<input id="password" type="password" value="123" autocomplete="current-password" required></label><button>Đăng nhập</button></form></section>
+<div id="workspace" hidden>
+<nav><strong id="identity"></strong><button id="refresh" class="secondary">Tải lại dữ liệu</button><button id="logout" class="secondary">Đăng xuất</button></nav>
+<section id="teacherPanel" hidden><details><summary>Quản lý đề bài · Giảng viên</summary><p>Chọn đề bên dưới để sửa, hoặc tạo đề mới. Đề mới cần ít nhất một testcase trước khi nhận bài.</p>
+<form id="assignmentEditor"><label>Tuần<input id="editWeek" type="number" min="1" max="52" value="7" required></label><label>Tên đề<input id="editTitle" maxlength="200" required></label><label>Mô tả<textarea id="editDescription" rows="3" required></textarea></label><label>Giới hạn thời gian (ms)<input id="editTime" type="number" min="100" max="5000" value="2000" required></label><label>Trạng thái<select id="editOpen"><option value="true">Đang nhận bài</option><option value="false">Đã đóng</option></select></label><button>Lưu đề bài</button> <button id="newAssignment" type="button" class="secondary">Đề mới</button> <button id="toggleAssignment" type="button" class="secondary">Đóng/mở bằng GraphQL</button> <button id="deleteAssignment" type="button" class="secondary">Xóa đề chưa có bài nộp</button></form>
+<form id="testcaseEditor"><h3>Thêm testcase cho đề đang chọn</h3><label>Input<textarea id="testInput" rows="2"></textarea></label><label>Output<textarea id="testOutput" rows="2"></textarea></label><label>Điểm<input id="testWeight" type="number" min="1" max="100" value="10" required></label><label>Hiển thị<select id="testHidden"><option value="false">Công khai</option><option value="true">Ẩn</option></select></label><button>Thêm testcase</button></form>
+<form id="announcementForm"><h3>Thông báo toàn bộ kết nối</h3><label>Nội dung<input id="announcement" maxlength="200" required></label><button>Gửi thông báo</button></form>
+</details></section>
+<div class="layout">
+<section><span class="eyebrow">01 / CHỌN BÀI TẬP</span><h2>Kiến thức bài 1–6</h2><div id="assignments"></div></section>
+<section><span class="eyebrow">02 / NỘP BÀI</span><h2 id="assignmentTitle">Chọn một bài ở bên trái</h2><p id="description"></p><pre id="examples"></pre><form id="submissionForm"><label>Ngôn ngữ<select id="language"><option value="PYTHON">Python</option><option value="JAVASCRIPT">JavaScript</option></select></label><label>Mã nguồn<textarea id="source" rows="9" spellcheck="false" required>import sys
+a, b = map(int, sys.stdin.read().split())
+print(a + b)</textarea></label><button id="submit" disabled>Gửi vào hàng đợi chấm</button></form><p class="hint">Bộ test tính tổng minh họa luồng chấm mã nguồn. Các chủ đề phân tán được áp dụng trong chính kiến trúc hệ thống.</p></section>
+</div>
+<section><div class="section-heading"><div><span class="eyebrow">03 / KẾT QUẢ</span><h2>Bài nộp gần đây</h2></div><span id="syncState" class="hint">SignalR thông báo · REST xác nhận</span></div><div class="table-scroll"><table><thead><tr><th>Mã bài nộp</th><th>Trạng thái</th><th>Kết quả</th><th>Điểm</th><th>Thao tác</th></tr></thead><tbody id="submissions"></tbody></table></div><pre id="details" hidden></pre></section>
+</div>
+<section><details><summary>Nhật ký và thông báo sau chấm · Publish–subscribe</summary><p class="hint">Một sự kiện được nhận riêng bởi audit và notification; các worker chấm vẫn chia việc qua hàng đợi jobs.</p><pre id="eventList">Chưa có thông báo.</pre></details></section>
+<p id="message" role="status" aria-live="polite"></p>
+</main>
+<footer>REST · SignalR · GraphQL · gRPC · RabbitMQ</footer>
+<script src="/vendor/signalr.js"></script><script src="app.js"></script>
+</body></html>

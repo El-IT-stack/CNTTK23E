@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Messaging.Contracts\Messaging.Contracts.csproj" />
+    <Compile Include="..\Messaging.Contracts\TaskMessage.cs" Link="TaskMessage.cs" />
   </ItemGroup>
 
   <ItemGroup>

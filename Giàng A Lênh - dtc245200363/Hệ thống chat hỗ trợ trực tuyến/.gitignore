@@ -1,6 +1,0 @@
-**/bin/
-**/obj/
-.vs/
-.keys/
-backend/App_Data/admin-account.json
-backend/appsettings.Development.local.json

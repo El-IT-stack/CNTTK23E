@@ -1,0 +1,37 @@
+# Bai 7 - EduSubmit 7.3
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 43901
+
+### 1. Mong doi: 200 - Submission.Api chay
+GET {{api}}/
+
+### 2. Mong doi: 200 - Notification.Api chay
+GET {{noti}}/
+
+### 3. Mong doi: 202 Processing - nop bai
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200439", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Mong doi: 200 Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Mong doi: 200 Graded sau khoang 2 giay
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong doi: 404
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mong doi: 404
+GET {{api}}/api/submissions/99999
+
+### 8. Mong doi: 400 - JSON hong
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Mong doi: 200 - hub SignalR san sang
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

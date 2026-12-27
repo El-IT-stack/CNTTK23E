@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using Messaging.Contracts;
 using RabbitMQ.Client;

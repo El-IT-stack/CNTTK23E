@@ -9,12 +9,14 @@ builder.Logging.AddConsole();
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
 var app = builder.Build();
+// Opt-in teaching profile: reproduce PT1/PT2 from the lecture, never the default.
+var slideFaults = builder.Configuration.GetValue<bool>("Lab:SlideFaults");
 app.MapGet("/", () => Results.Ok(new { service = "EduSubmit - Bai 6", studentId = "dtc235200025", studentName = "Hoàng Tiến Anh" }));
 app.MapGet("/api/submissions/{id:int}", (int id, SubmissionStore store) =>
     store.Get(id) is { } status ? Results.Ok(status) : Results.NotFound());
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, SubmissionStore store, RabbitMqPublisher publisher, ILogger<Program> logger, CancellationToken ct) =>
 {
-    if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
+    if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) || (!slideFaults && string.IsNullOrWhiteSpace(request.AnswerText)))
         return Results.BadRequest(new { error = "assignmentId phai duong; studentId va answerText la bat buoc." });
     if (request.Priority is < 1 or > 3)
         return Results.BadRequest(new { error = "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)." });
@@ -27,6 +29,7 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, Submissi
     {
         store.Remove(id);
         logger.LogError(ex, "Khong xac nhan duoc viec gui submission {Id}", id);
+        if (slideFaults) throw; // PT2: show BrokerUnreachableException and HTTP 500.
         return Results.Problem("Khong xac nhan duoc broker; viec gui co the chua thanh cong.", statusCode: 503);
     }
     return Results.Accepted($"/api/submissions/{id}", new SubmissionAcceptedResponse(id, "Processing", $"/api/submissions/{id}"));

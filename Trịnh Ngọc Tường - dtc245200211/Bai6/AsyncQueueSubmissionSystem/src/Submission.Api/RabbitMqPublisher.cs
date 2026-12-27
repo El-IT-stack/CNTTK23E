@@ -15,7 +15,8 @@ public sealed class RabbitMqPublisher(
     {
         var factory = new ConnectionFactory
         {
-            HostName = _hostName
+            HostName = _hostName,
+            Port = configuration.GetValue<int>("RabbitMq:Port", 5672)
         };
 
         await using var connection =

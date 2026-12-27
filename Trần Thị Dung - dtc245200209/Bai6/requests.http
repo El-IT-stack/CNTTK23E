@@ -1,9 +1,11 @@
 @baseUrl = http://localhost:5000
 
-### 1. Kiểm tra dịch vụ đang chạy -> 200 OK
+### 1. Kiểm tra dịch vụ Submission.Api đang chạy
+# Mong đợi: 200 OK, JSON thông tin service và tên hàng đợi edusubmit.grading.jobs
 GET {{baseUrl}}/
 
-### 2. Nộp bài hợp lệ (mặc định priority = 1) -> 202 Accepted
+### 2. Nộp bài hợp lệ (mặc định priority = 1)
+# Mong đợi: 202 Accepted, header Location: /api/submissions/1001, body có status = "Processing"
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -13,7 +15,8 @@ Content-Type: application/json
   "answerText": "Day la bai lam hop le dai hon 40 ky tu de duoc cham 8 diem trong EduSubmit."
 }
 
-### 3. BT1: Nộp bài ưu tiên khẩn (priority = 3) -> 202 Accepted
+### 3. BT1: Nộp bài ưu tiên khẩn (priority = 3)
+# Mong đợi: 202 Accepted, đưa vào hàng đợi và Grading.Worker in priority=3, score=10
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,7 +27,8 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 4. BT1: Nộp bài sai priority (priority = 9, ngoài 1..3) -> 400 Bad Request
+### 4. BT1: Nộp bài sai priority (priority = 9, ngoài khoảng 1..3)
+# Mong đợi: 400 Bad Request, body báo lỗi "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)." và không vào hàng đợi
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -35,13 +39,16 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 5. Hỏi trạng thái bài đã nộp (ID 1001) -> 200 OK (status: Processing)
+### 5. Hỏi trạng thái bài đã nộp (ID 1001)
+# Mong đợi: 200 OK, JSON {"submissionId":1001,"status":"Processing"}
 GET {{baseUrl}}/api/submissions/1001
 
-### 6. Hỏi trạng thái bài không tồn tại -> 404 Not Found
+### 6. Hỏi trạng thái bài không tồn tại
+# Mong đợi: 404 Not Found
 GET {{baseUrl}}/api/submissions/9999
 
-### 7. Phá thử (bắt buộc): Gửi thiếu answerText -> 400 Bad Request (không vào hàng đợi)
+### 7. PT1 (Phá thử): Gửi thiếu answerText
+# Mong đợi: API vẫn trả 202 Accepted (không kiểm tra answerText), đẩy vào hàng đợi; Grading.Worker lỗi NullReferenceException trước khi ACK, RabbitMQ giữ Unacked = 1
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -50,22 +57,21 @@ Content-Type: application/json
   "studentId": "dtc245200209"
 }
 
-### 8. Phá thử: Gửi JSON hỏng -> 400 Bad Request (không vào hàng đợi)
+### 8. Phá thử: Gửi JSON hỏng
+# Mong đợi: 400 Bad Request (Minimal API từ chối khi đọc body), không đẩy vào hàng đợi
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 9. Ghi chú ca tắt RabbitMQ -> 500 BrokerUnreachableException
-# Bước thử:
-#   1) Dừng container RabbitMQ: docker stop edusubmit-rabbitmq
-#   2) Gửi lại request POST bên dưới -> API trả 500 (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
-#   3) Bật lại RabbitMQ: docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+### 9. PT2 (Phá thử): Tắt RabbitMQ rồi POST
+# Bước thử: chạy `docker stop edusubmit-rabbitmq` rồi gửi request bên dưới; xong bật lại container RabbitMQ
+# Mong đợi: 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "assignmentId": 1,
   "studentId": "dtc245200209",
-  "answerText": "Thu nop bai khi RabbitMQ da tat"
+  "answerText": "Thu nop bai khi RabbitMQ da tat (PT2)"
 }

@@ -1,0 +1,67 @@
+﻿REST verification 2026-12-17T22:37:28.7898388+07:00
+GET /
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:28 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"service":"EduSubmit Submission API","queue":"edusubmit.grading.jobs"}
+POST valid-priority-1
+HTTP/1.1 202 Accepted
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:28 GMT
+Server: Kestrel
+Location: /api/submissions/1002
+Transfer-Encoding: chunked
+
+{"submissionId":1002,"status":"Processing","statusUrl":"/api/submissions/1002"}
+POST valid-priority-3
+HTTP/1.1 202 Accepted
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:28 GMT
+Server: Kestrel
+Location: /api/submissions/1003
+Transfer-Encoding: chunked
+
+{"submissionId":1003,"status":"Processing","statusUrl":"/api/submissions/1003"}
+POST priority-9
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:28 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"error":"priority phai tu 1 den 3"}
+POST missing-answerText
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:28 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"error":"studentId va answerText la bat buoc"}
+POST malformed-json
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:29 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"error":"JSON khong hop le"}
+GET 1001
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 15:37:29 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"submissionId":1001,"status":"Processing"}
+GET 9999
+HTTP/1.1 404 Not Found
+Content-Length: 0
+Date: Thu, 17 Dec 2026 15:37:29 GMT
+Server: Kestrel
+
+RabbitMQ queue summary
+messages_ready=0; messages_unacknowledged=0; publish=1; ack=1

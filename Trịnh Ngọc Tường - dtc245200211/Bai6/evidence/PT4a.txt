@@ -1,0 +1,18 @@
+# === PT4a - Tat Worker, nop 3 bai lien tiep -> Ready = 3 ===
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "PT4 bai nop so 1."}
+HTTP 202
+{"submissionId":1003,"status":"Processing","statusUrl":"/api/submissions/1003"}
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 2, "studentId": "dtc245200211", "answerText": "PT4 bai nop so 2."}
+HTTP 202
+{"submissionId":1004,"status":"Processing","statusUrl":"/api/submissions/1004"}
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 3, "studentId": "dtc245200211", "answerText": "PT4 bai nop so 3."}
+HTTP 202
+{"submissionId":1005,"status":"Processing","statusUrl":"/api/submissions/1005"}
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	3	0	0

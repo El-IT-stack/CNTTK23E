@@ -99,13 +99,18 @@ try {
 
     Assert-StatusCode $client 'GET root' 'GET' '/' $null 200
     Assert-StatusCode $client 'GET missing submission' 'GET' '/api/submissions/999999' $null 404
-    Assert-StatusCode $client 'Missing answerText' 'POST' '/api/submissions' '{"assignmentId":2,"studentId":"SV002"}' 400
+    $rabbitPortOpen = Test-NetConnection -ComputerName localhost -Port 5672 -InformationLevel Quiet
+    if ($rabbitPortOpen) {
+        Assert-StatusCode $client 'PT1 missing answerText' 'POST' '/api/submissions' '{"assignmentId":2,"studentId":"SV002"}' 202
+    }
+    else {
+        Write-Host 'SKIP - PT1 because RabbitMQ port 5672 is closed.'
+    }
     Assert-StatusCode $client 'Invalid priority' 'POST' '/api/submissions' '{"assignmentId":3,"studentId":"SV003","answerText":"hop le","priority":9}' 400
     Assert-StatusCode $client 'Malformed JSON' 'POST' '/api/submissions' '{"assignmentId":4,"studentId":"SV004"' 400
 
-    $rabbitPortOpen = Test-NetConnection -ComputerName localhost -Port 5672 -InformationLevel Quiet
     if (-not $rabbitPortOpen) {
-        Assert-StatusCode $client 'Broker unavailable' 'POST' '/api/submissions' '{"assignmentId":5,"studentId":"SV005","answerText":"Broker tat thi khong duoc tra 202."}' 503
+        Assert-StatusCode $client 'PT2 broker unavailable' 'POST' '/api/submissions' '{"assignmentId":5,"studentId":"SV005","answerText":"Broker tat thi API phai tra 500."}' 500
     }
     else {
         Write-Host 'SKIP - Broker unavailable test because port 5672 is open.'

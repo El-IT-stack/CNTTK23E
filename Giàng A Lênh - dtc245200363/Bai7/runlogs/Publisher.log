@@ -1,0 +1,6 @@
+[dtc245200363] [09:54:11] Da phat EVT-0363-b57e46 key=order.created (154 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-50e0ef key=order.paid (148 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-c428cf key=order.shipped (155 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-0e8844 key=user.registered (159 byte)
+[dtc245200363] [09:54:11] Da phat EVT-0363-367be6 key=user.updated (153 byte)
+[dtc245200363] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.

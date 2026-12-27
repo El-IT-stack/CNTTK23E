@@ -1,0 +1,9 @@
+# === PT2 - Tat RabbitMQ roi POST -> API tra 500 BrokerUnreachableException ===
+PS> $env:RabbitMq__Port='5679'; $env:Lab__LegacyMissingAnswer='false'; dotnet run --project src/Submission.Api -- --urls http://localhost:5017
+PS> docker stop bai6-resubmit-rabbitmq
+bai6-resubmit-rabbitmq
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "Bai nop khi broker tat."}
+HTTP 500
+
+      RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable

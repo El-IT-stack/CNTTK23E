@@ -1,0 +1,34 @@
+﻿@base = http://localhost:5200
+@noti = http://localhost:5300
+@id = 60701
+@student = dtc245200607
+
+### 1. Submission.Api alive (200)
+GET {{base}}/
+
+### 2. Notification.Api alive (200, MSSV)
+GET {{noti}}/
+
+### 3. Submit first assignment (202, Processing)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"{{student}}","answerText":"Pub/sub giup worker phat su kien ma khong can biet dich vu nao se nhan."}
+
+### 4. Read submission status (200, Processing)
+GET {{base}}/api/submissions/{{id}}
+
+### 5. Read notification after grading (200, Graded + score)
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Unknown submission status (404)
+GET {{base}}/api/submissions/999999
+
+### 7. Unknown notification (404)
+GET {{noti}}/api/submissions/999999/notifications
+
+### 8. Invalid request body (400)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":"bad","studentId":"{{student}}","answerText":"x"}

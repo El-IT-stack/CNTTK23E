@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>ParcelFlow | Quản lý bưu gửi</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <main id="auth-screen" class="auth-screen" hidden>
+    <section class="auth-card">
+      <a class="brand brand-auth" href="#" aria-label="ParcelFlow">
+        <span class="brand-mark">P</span>
+        <span>parcel<span class="brand-light">flow</span></span>
+      </a>
+      <div class="auth-copy">
+        <span id="auth-eyebrow" class="eyebrow">CHÀO MỪNG TRỞ LẠI</span>
+        <h1 id="auth-title">Đăng nhập hệ thống</h1>
+        <p id="auth-description">Quản lý và theo dõi mọi bưu gửi của bạn tại một nơi.</p>
+      </div>
+      <form id="login-form" class="form-stack">
+        <label>Email<input name="email" type="email" autocomplete="username" placeholder="ten@congty.vn" required></label>
+        <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></label>
+        <button class="button button-primary button-wide" type="submit">Đăng nhập <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="setup-form" class="form-stack" hidden>
+        <div class="setup-note"><span class="note-icon">✦</span><span>Tạo tài khoản quản trị đầu tiên để bắt đầu sử dụng hệ thống.</span></div>
+        <label>Họ và tên<input name="displayName" autocomplete="name" placeholder="Nguyễn Văn An" required></label>
+        <label>Email quản trị<input name="email" type="email" autocomplete="email" placeholder="admin@congty.vn" required></label>
+        <label>Mật khẩu <span class="field-hint">Tối thiểu 12 ký tự</span><input name="password" type="password" autocomplete="new-password" minlength="12" placeholder="Tạo mật khẩu mạnh" required></label>
+        <button class="button button-primary button-wide" type="submit">Tạo tài khoản quản trị <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-foot"><span class="status-dot"></span> Kết nối bảo mật · ParcelFlow v1.0</p>
+    </section>
+    <aside class="auth-aside">
+      <div class="aside-orbit orbit-one"></div><div class="aside-orbit orbit-two"></div>
+      <div class="aside-content">
+        <span class="eyebrow eyebrow-white">VẬN HÀNH THÔNG MINH</span>
+        <h2>Gửi trọn niềm tin.<br><span>Theo dõi từng chặng.</span></h2>
+        <p>Một nền tảng thống nhất kết nối người gửi, người nhận và đội ngũ vận hành.</p>
+        <div class="aside-stats"><div><strong>LIVE</strong><small>Theo dõi trực tiếp</small></div><div><strong>24/7</strong><small>Luôn sẵn sàng</small></div></div>
+      </div>
+      <div class="aside-footer">© 2026 ParcelFlow · Giao đúng hẹn, trọn niềm tin</div>
+    </aside>
+  </main>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <a class="brand" href="#" data-page="dashboard">
+        <span class="brand-mark">P</span>
+        <span>parcel<span class="brand-light">flow</span></span>
+      </a>
+      <div class="workspace-label">KHÔNG GIAN LÀM VIỆC</div>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-link active" data-page="dashboard"><span class="nav-icon">◫</span><span>Tổng quan</span></button>
+        <button class="nav-link" data-page="shipments"><span class="nav-icon">▣</span><span>Bưu gửi</span><span id="nav-shipment-count" class="nav-count">0</span></button>
+        <button class="nav-link" data-page="users" id="users-nav" hidden><span class="nav-icon">♙</span><span>Tài khoản</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-help">
+        <div class="help-icon">?</div>
+        <strong>Cần hỗ trợ?</strong>
+        <p>Liên hệ quản trị viên hệ thống của bạn.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="connection-state"><span class="status-dot"></span> Hệ thống đang hoạt động</div>
+        <button class="profile-button" id="profile-button">
+          <span class="avatar" id="sidebar-avatar">A</span>
+          <span class="profile-copy"><strong id="sidebar-name">Tài khoản</strong><small id="sidebar-role">Quản trị viên</small></span>
+          <span class="profile-menu">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>ParcelFlow</span><span class="crumb-slash">/</span><strong id="page-breadcrumb">Tổng quan</strong></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="today-label"></span>
+          <button class="icon-button" id="refresh-button" aria-label="Tải lại dữ liệu" title="Tải lại">↻</button>
+          <button class="header-profile" id="header-profile"><span class="avatar avatar-small" id="header-avatar">A</span><span id="header-name">Tài khoản</span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section id="dashboard-page" class="page active">
+          <div class="page-heading">
+            <div><span class="eyebrow">BẢNG ĐIỀU KHIỂN</span><h1 id="greeting-title">Xin chào!</h1><p id="greeting-description">Theo dõi hoạt động bưu gửi của bạn trong hôm nay.</p></div>
+            <button id="create-shipment-button" class="button button-primary"><span class="button-plus">＋</span> Tạo bưu gửi</button>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card metric-total"><div class="metric-top"><span class="metric-label">Tổng bưu gửi</span><span class="metric-icon icon-blue">▣</span></div><div class="metric-value" id="metric-total">0</div><div class="metric-foot"><span class="metric-subtitle">Trong hệ thống</span><span class="trend-pill trend-neutral">Tất cả</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-label">Đang vận chuyển</span><span class="metric-icon icon-amber">↗</span></div><div class="metric-value" id="metric-transit">0</div><div class="metric-foot"><span class="metric-subtitle">Đang trên đường</span><span class="trend-pill trend-amber">InTransit</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-label">Chờ xử lý</span><span class="metric-icon icon-purple">◷</span></div><div class="metric-value" id="metric-pending">0</div><div class="metric-foot"><span class="metric-subtitle">Mới tạo hoặc tại kho</span><span class="trend-pill trend-purple">Đang chờ</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-label">Đã giao thành công</span><span class="metric-icon icon-green">✓</span></div><div class="metric-value" id="metric-delivered">0</div><div class="metric-foot"><span class="metric-subtitle">Hoàn tất giao hàng</span><span class="trend-pill trend-green">Delivered</span></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel status-panel">
+              <div class="panel-heading"><div><h2>Trạng thái bưu gửi</h2><p>Tổng quan phân loại hiện tại</p></div><span class="panel-heading-icon">◉</span></div>
+              <div class="status-breakdown" id="status-breakdown"></div>
+              <div class="status-legend"><span><i class="legend-dot dot-blue"></i> Đang xử lý</span><span><i class="legend-dot dot-green"></i> Hoàn tất</span></div>
+            </section>
+            <section class="panel quick-panel">
+              <div class="panel-heading"><div><h2>Thao tác nhanh</h2><p>Các công việc thường dùng</p></div></div>
+              <button class="quick-action" id="quick-create"><span class="quick-action-icon quick-blue">＋</span><span><strong>Tạo bưu gửi mới</strong><small>Đăng ký một đơn gửi hàng</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" id="quick-view"><span class="quick-action-icon quick-violet">⌕</span><span><strong>Tra cứu bưu gửi</strong><small>Tìm theo mã vận đơn</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" id="quick-users" hidden><span class="quick-action-icon quick-green">♙</span><span><strong>Quản lý tài khoản</strong><small>Người gửi, người nhận và nhân sự</small></span><span class="quick-arrow">→</span></button>
+            </section>
+          </div>
+          <section class="panel recent-panel">
+            <div class="panel-heading recent-heading"><div><h2>Bưu gửi gần đây</h2><p>Cập nhật mới nhất từ hệ thống</p></div><button class="text-button" data-page="shipments">Xem tất cả <span>→</span></button></div>
+            <div class="table-wrap"><table><thead><tr><th>MÃ VẬN ĐƠN</th><th>NGƯỜI NHẬN</th><th>ĐIỂM ĐẾN</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th></th></tr></thead><tbody id="recent-table-body"></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="shipments-page" class="page">
+          <div class="page-heading">
+            <div><span class="eyebrow">VẬN HÀNH</span><h1 id="shipments-title">Quản lý bưu gửi</h1><p id="shipments-description">Theo dõi và quản lý toàn bộ đơn hàng.</p></div>
+            <button id="shipments-create-button" class="button button-primary"><span class="button-plus">＋</span> Tạo bưu gửi</button>
+          </div>
+          <section class="panel shipment-panel">
+            <div class="filter-bar">
+              <label class="search-box"><span>⌕</span><input id="shipment-search" type="search" placeholder="Tìm mã vận đơn, tên người nhận..."></label>
+              <label class="select-filter"><span>Trạng thái:</span><select id="status-filter"><option value="">Tất cả</option><option value="Created">Mới tạo</option><option value="InTransit">Đang vận chuyển</option><option value="AtHub">Tại bưu cục</option><option value="Delivered">Đã giao</option><option value="Failed">Giao thất bại</option></select></label>
+              <span class="results-count" id="shipment-results-count"></span>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>MÃ VẬN ĐƠN</th><th>NGƯỜI GỬI</th><th>NGƯỜI NHẬN</th><th>LỘ TRÌNH</th><th>TRẠNG THÁI</th><th>NGÀY TẠO</th><th></th></tr></thead><tbody id="shipments-table-body"></tbody></table></div>
+            <div id="shipments-empty" class="empty-state" hidden><span class="empty-icon">▣</span><strong>Chưa có bưu gửi nào</strong><p>Thử thay đổi bộ lọc hoặc tạo một bưu gửi mới.</p></div>
+          </section>
+        </section>
+
+        <section id="users-page" class="page">
+          <div class="page-heading">
+            <div><span class="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Quản lý tài khoản</h1><p>Tạo và phân quyền người dùng trong hệ thống.</p></div>
+            <button id="create-user-button" class="button button-primary"><span class="button-plus">＋</span> Thêm tài khoản</button>
+          </div>
+          <div class="role-summary" id="role-summary"></div>
+          <section class="panel shipment-panel">
+            <div class="filter-bar"><label class="search-box"><span>⌕</span><input id="user-search" type="search" placeholder="Tìm theo tên hoặc email..."></label><label class="select-filter"><span>Vai trò:</span><select id="role-filter"><option value="">Tất cả vai trò</option><option value="Sender">Người gửi</option><option value="Recipient">Người nhận</option><option value="Manager">Quản lý</option><option value="Admin">Admin</option></select></label><span class="results-count" id="user-results-count"></span></div>
+            <div class="table-wrap"><table><thead><tr><th>TÀI KHOẢN</th><th>EMAIL</th><th>VAI TRÒ</th><th>TRẠNG THÁI</th><th>NGÀY TẠO</th><th></th></tr></thead><tbody id="users-table-body"></tbody></table></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="shipment-dialog" class="modal">
+    <form id="shipment-form" class="modal-card">
+      <div class="modal-heading"><div><span class="eyebrow">ĐƠN HÀNG MỚI</span><h2>Tạo bưu gửi</h2></div><button type="button" class="close-button" data-close="shipment-dialog" aria-label="Đóng">×</button></div>
+      <div class="form-grid">
+        <label id="sender-field">Người gửi<select name="senderId" id="sender-select" required></select></label>
+        <label>Người nhận<select name="recipientId" id="recipient-select" required></select></label>
+        <label>Điểm gửi<input name="origin" placeholder="Ví dụ: Hà Nội" required></label>
+        <label>Điểm nhận<input name="destination" placeholder="Ví dụ: Đà Nẵng" required></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close="shipment-dialog">Hủy</button><button class="button button-primary" type="submit">Tạo bưu gửi <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="user-dialog" class="modal">
+    <form id="user-form" class="modal-card">
+      <div class="modal-heading"><div><span class="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h2 id="user-dialog-title">Thêm tài khoản</h2></div><button type="button" class="close-button" data-close="user-dialog" aria-label="Đóng">×</button></div>
+      <input name="id" type="hidden">
+      <div class="form-grid">
+        <label class="span-two">Họ và tên<input name="displayName" autocomplete="name" required></label>
+        <label class="span-two">Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Vai trò<select name="role" required><option value="Sender">Người gửi</option><option value="Recipient">Người nhận</option><option value="Manager">Quản lý</option><option value="Admin">Admin</option></select></label>
+        <label id="user-password-label">Mật khẩu<input name="password" type="password" minlength="12" autocomplete="new-password" placeholder="Tối thiểu 12 ký tự"></label>
+        <label class="checkbox-field span-two"><input name="isActive" type="checkbox" checked><span>Tài khoản đang hoạt động</span></label>
+      </div>
+      <p class="modal-hint" id="user-password-hint">Mật khẩu cần có ít nhất 12 ký tự.</p>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close="user-dialog">Hủy</button><button class="button button-primary" type="submit">Lưu tài khoản <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="modal">
+    <div class="modal-card detail-card">
+      <div class="modal-heading"><div><span class="eyebrow">CHI TIẾT VẬN ĐƠN</span><h2 id="detail-title">Bưu gửi</h2></div><button type="button" class="close-button" data-close="detail-dialog" aria-label="Đóng">×</button></div>
+      <div id="detail-content"></div>
+      <div id="event-form-wrap" class="event-form-wrap" hidden>
+        <h3>Cập nhật hành trình</h3>
+        <form id="event-form" class="form-stack">
+          <input name="trackingCode" type="hidden">
+          <div class="form-grid">
+            <label>Trạng thái<select name="status"><option value="InTransit">Đang vận chuyển</option><option value="AtHub">Tại bưu cục</option><option value="Delivered">Đã giao</option><option value="Failed">Giao thất bại</option></select></label>
+            <label>Vị trí hiện tại<input name="location" required placeholder="Ví dụ: Bưu cục Đà Nẵng"></label>
+            <label class="span-two">Ghi chú<input name="description" placeholder="Thông tin cập nhật cho khách hàng"></label>
+          </div>
+          <button class="button button-primary" type="submit">Cập nhật trạng thái <span>→</span></button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

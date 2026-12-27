@@ -1,0 +1,13 @@
+﻿using System.Text;
+using System.Text.Json;
+using EduSubmit.Contracts;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+var factory=new ConnectionFactory{HostName=Environment.GetEnvironmentVariable("RabbitMq__HostName")??"localhost",ClientProvidedName=$"Analytics.Worker-{StudentInfo.Mssv}"};
+await using var conn=await factory.CreateConnectionAsync(); await using var ch=await conn.CreateChannelAsync();
+await ch.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange,ExchangeType.Topic,true,false);
+await ch.QueueDeclareAsync(MessagingNames.AnalyticsQueue,true,false,false);
+await ch.QueueBindAsync(MessagingNames.AnalyticsQueue,MessagingNames.SubmissionEventsExchange,"submission.*");
+var received=0;var graded=0;var consumer=new AsyncEventingBasicConsumer(ch);
+consumer.ReceivedAsync+=async(_,ea)=>{var json=Encoding.UTF8.GetString(ea.Body.Span);if(ea.RoutingKey==MessagingNames.SubmissionReceivedRoutingKey)received++;else if(ea.RoutingKey==MessagingNames.SubmissionGradedRoutingKey)graded++;Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] {ea.RoutingKey} {json}");Console.WriteLine($"{StudentInfo.Tag} Thong ke: da nhan {received} bai, da cham {graded} bai");await ch.BasicAckAsync(ea.DeliveryTag,false);};
+await ch.BasicConsumeAsync(MessagingNames.AnalyticsQueue,false,consumer);Console.WriteLine($"{StudentInfo.Tag} Analytics.Worker dang nghe submission.received + submission.graded");await Task.Delay(Timeout.InfiniteTimeSpan);

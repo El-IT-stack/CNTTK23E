@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra trạng thái cổng REST API
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ (câu trả lời >= 40 ký tự -> dự kiến 8 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nộp bài có câu trả lời ngắn (< 12 ký tự -> dự kiến 3 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Nộp bài dài (>= 80 ký tự -> dự kiến 10 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "gRPC ket hop HTTP/2 da luong va Protocol Buffers nhi phan giup giam kich thuoc goi tin noi bo."
+}
+
+### 5. Thiếu trường answerText (đã xử lý fallback ?? string.Empty -> 3 điểm thay vì 500)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002"
+}
+
+### 6. Gửi JSON sai cú pháp (dự kiến 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "khong_phai_so",
+  "studentId": "SV001"
+}
+
+### 7. Ghi chú ca phá thử tắt Grading.GrpcService ở cổng 5101
+# Khi tắt Grading.GrpcService rồi chạy lại ca số 2, Submission.GrpcApi bắt RpcException (Unavailable) và trả về HTTP 503 Service Unavailable.

@@ -1,9 +1,11 @@
 @baseUrl = http://localhost:5000
 
-### 1. Kiem tra API dang chay (200 OK)
+### 1. Kiem tra API dang chay
+# Mong đợi: HTTP 200 OK, tra ve JSON trang thai Running
 GET {{baseUrl}}/
 
-### 2. Nop bai hop le (202 Accepted)
+### 2. Nop bai hop le
+# Mong đợi: HTTP 202 Accepted, tra ve submissionId, status="Processing" va statusUrl
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -13,7 +15,8 @@ Content-Type: application/json
   "answerText": "Day la cau tra loi du dai de he thong cham diem tu dong dat 8 diem tro len."
 }
 
-### 3. Nop bai voi priority = 3 - Khan (BT1 -> 202 Accepted)
+### 3. Nop bai voi priority = 3 - Khan (BT1)
+# Mong đợi: HTTP 202 Accepted, worker nhan viec va in log (priority=3)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,7 +27,8 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 4. Nop bai voi priority = 9 - Khong hop le (BT1 -> 400 Bad Request)
+### 4. Nop bai voi priority = 9 - Khong hop le (BT1)
+# Mong đợi: HTTP 400 Bad Request, loi "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -35,13 +39,16 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 5. Hoi trang thai bai nop (200 OK)
+### 5. Hoi trang thai bai nop
+# Mong đợi: HTTP 200 OK, tra ve submissionId va status="Processing"
 GET {{baseUrl}}/api/submissions/1
 
-### 6. Hoi trang thai khong ton tai (404 Not Found)
+### 6. Hoi trang thai khong ton tai
+# Mong đợi: HTTP 404 Not Found
 GET {{baseUrl}}/api/submissions/9999
 
-### 7. Thieu answerText (400 Bad Request)
+### 7. Thieu answerText
+# Mong đợi: HTTP 400 Bad Request, loi "studentId va answerText la bat buoc."
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -50,12 +57,12 @@ Content-Type: application/json
   "studentId": "SV004"
 }
 
-### 8. JSON hong (400 Bad Request)
+### 8. JSON hong
+# Mong đợi: HTTP 400 Bad Request, khong dua vao hang doi
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 9. Ghi chu ca tat RabbitMQ (500 BrokerUnreachableException)
-# Khi tat container RabbitMQ (docker stop edusubmit-rabbitmq) roi gui POST {{baseUrl}}/api/submissions:
-# API khong ket noi duoc toi broker cong 5672 -> tra ve HTTP 500 Internal Server Error (BrokerUnreachableException).
+### 9. Ghi chu ca tat RabbitMQ
+# Mong đợi: HTTP 500 Internal Server Error (BrokerUnreachableException) khi tat container RabbitMQ

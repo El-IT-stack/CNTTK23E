@@ -1,12 +1,6 @@
 <Solution>
-  <Folder Name="/AsyncQueueSubmissionSystem/">
-    <Project Path="AsyncQueueSubmissionSystem/src/EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
-    <Project Path="AsyncQueueSubmissionSystem/src/Submission.Api/Submission.Api.csproj" />
-    <Project Path="AsyncQueueSubmissionSystem/src/Grading.Worker/Grading.Worker.csproj" />
-  </Folder>
-  <Folder Name="/TaskQueueDemo/">
-    <Project Path="TaskQueueDemo/src/TaskQueueDemo.Contracts/TaskQueueDemo.Contracts.csproj" />
-    <Project Path="TaskQueueDemo/src/TaskQueueDemo.Sender/TaskQueueDemo.Sender.csproj" />
-    <Project Path="TaskQueueDemo/src/TaskQueueDemo.Worker/TaskQueueDemo.Worker.csproj" />
-  </Folder>
+  <Project Path="MessageSender/MessageSender.csproj" />
+  <Project Path="TaskProcessor/TaskProcessor.csproj" />
+  <Project Path="Submission.Api/Submission.Api.csproj" />
+  <Project Path="Grading.Worker/Grading.Worker.csproj" />
 </Solution>
