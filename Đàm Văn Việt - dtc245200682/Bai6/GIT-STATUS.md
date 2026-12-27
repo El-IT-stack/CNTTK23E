@@ -8,3 +8,9 @@
 - Đã push nhánh nộp lại và mở [PR #339](https://github.com/PTUDPTK23/CNTTK23E/pull/339) vào main repo lớp; đã xác nhận open, không draft.
 - Đã kiểm tra qua API GitHub: 9 commit mới; 85 file thay đổi chỉ thuộc Bai6; không bin/obj. Biên nhận tại evidence/resubmission-receipt.json.
 - Commit mã nguồn/kiểm thử trong ảnh: 6e21638; các commit sau ghi nhận ảnh, log và báo cáo.
+
+## Sửa PR #383 ngày 27/12/2026
+- PR hiện tại: https://github.com/PTUDPTK23/CNTTK23E/pull/383 (tiếp tục nhánh cũ, không mở PR mới).
+- Gộp main mới nhất, khôi phục đủ 32 tệp minh chứng cũ. Chênh lệch với main chỉ trong Bai6; không xóa tệp.
+- Mã nguồn giữ nguyên so với bản đã nộp. Hai solution build thành công, 0 lỗi; có cảnh báo NU1900 do không truy cập được dịch vụ kiểm tra lỗ hổng NuGet.
+- Không chạy lại RabbitMQ; giữ bằng chứng kiểm thử thực tế trước đó. Biên nhận: evidence/pr383-repair.json.

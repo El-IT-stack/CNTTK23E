@@ -1,0 +1,47 @@
+# Hoàng Tiến Anh - dtc235200025. Có thể chạy lại ca 3; các ca sau tự lấy ID từ phản hồi.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. 200 Submission.Api
+# Mong đợi: HTTP 200, có MSSV.
+GET {{api}}/
+
+### 2. 200 Notification.Api, có MSSV
+# Mong đợi: HTTP 200, student=dtc235200025.
+GET {{noti}}/
+
+### 3. 202 Processing
+# Mong đợi: HTTP 202, status=Processing, submissionId theo MSSV.
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc235200025","answerText":"Su kien la mot su that da xay ra, publisher khong biet ai nhan."}
+
+### 4. 200 Processing, kể cả sau khi worker chấm
+# Mong đợi: HTTP 200, status=Processing.
+GET {{api}}/api/submissions/{{id}}
+
+### 5. 200 Graded + score; đợi ít nhất 2 giây sau ca 3
+# Mong đợi: HTTP 200, status=Graded, score=8.
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. 404
+# Mong đợi: HTTP 404, chưa có thông báo cho bài không tồn tại.
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. 404
+# Mong đợi: HTTP 404, bài không tồn tại ở Submission.Api.
+GET {{api}}/api/submissions/99999
+
+### 8. 400 JSON hỏng có chủ ý
+# Mong đợi: HTTP 400 do JSON không hoàn chỉnh.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 9. 200 connectionId, availableTransports
+# Mong đợi: HTTP 200, có connectionId và availableTransports.
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

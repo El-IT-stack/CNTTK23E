@@ -6,7 +6,7 @@ Môn Phát triển ứng dụng phân tán · Giảng viên: TS. Dương Thu Mâ
 Ngày chạy kiểm chứng: 17/12/2026. Hạn nộp lại theo thông báo: **21:00 ngày 17/12/2026**.
 
 Nhánh nộp lại: `bai6-nop-lai-dtc245200682`. Chỉ sửa `Đàm Văn Việt - dtc245200682/Bai6/`.
-PR cũ [#287](https://github.com/PTUDPTK23/CNTTK23E/pull/287) đã được giảng viên merge, trạng thái closed; không còn PR cũ đang mở cần đóng. PR nộp lại: [#339](https://github.com/PTUDPTK23/CNTTK23E/pull/339). Biên nhận xem [GIT-STATUS.md](GIT-STATUS.md).
+PR cũ [#287](https://github.com/PTUDPTK23/CNTTK23E/pull/287) đã được giảng viên merge, trạng thái closed; không còn PR cũ đang mở cần đóng. PR nộp lại hiện tại: [#383](https://github.com/PTUDPTK23/CNTTK23E/pull/383), tiếp tục từ PR #339 đã đóng. Ngày 27/12/2026: gộp main, khôi phục 32 tệp minh chứng cũ theo yêu cầu review; giữ nguyên mã nguồn và minh chứng nộp lại. Biên nhận xem [GIT-STATUS.md](GIT-STATUS.md).
 
 ## Dự án và điều kiện chạy
 

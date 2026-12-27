@@ -1,0 +1,51 @@
+﻿@base = http://localhost:5000
+
+### Dịch vụ EduSubmit
+# Mong đợi: 200 OK, JSON chứa thông tin service và queue.
+GET {{base}}/
+
+### Nộp bài hợp lệ, priority mặc định = 1
+# Mong đợi: 202 Accepted; Location là /api/submissions/{submissionId}; body có status Processing và statusUrl.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Cau tra loi day du cho bai tap."}
+
+### Nộp bài hợp lệ, priority = 3
+# Mong đợi: 202 Accepted; body priority được chuyển tới worker để ghi log.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":2,"studentId":"SV002","answerText":"Tra loi muc uu tien cao.","priority":3}
+
+### Priority không hợp lệ
+# Mong đợi: 400 Bad Request; không publish grading job.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Noi dung","priority":9}
+
+### Trạng thái bài đầu tiên sau khi API khởi động mới
+# Mong đợi: 200 OK với submissionId=1001 và status=Processing (worker chỉ ghi log ở Bài 6).
+GET {{base}}/api/submissions/1001
+
+### Submission không tồn tại
+# Mong đợi: 404 Not Found.
+GET {{base}}/api/submissions/9999
+
+### Thiếu answerText
+# Mong đợi: 400 Bad Request; không publish grading job.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### JSON hỏng
+# Mong đợi: 400 Bad Request; body không hợp lệ không vào queue.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+# Phá thử broker: tắt RabbitMQ rồi POST hợp lệ -> mong đợi 500 (BrokerUnreachableException/AlreadyClosedException).
+# Phá thử worker: tắt Grading.Worker rồi POST hợp lệ -> mong đợi 202; Ready tăng, Unacked=0.

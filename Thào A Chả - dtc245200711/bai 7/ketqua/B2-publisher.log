@@ -1,0 +1,6 @@
+[DTC245200711] [08:43:17] Da phat EVT-0711-0f7644 key=order.created (155 byte)
+[DTC245200711] [08:43:17] Da phat EVT-0711-ffc9e1 key=order.paid (149 byte)
+[DTC245200711] [08:43:17] Da phat EVT-0711-e41f53 key=order.shipped (155 byte)
+[DTC245200711] [08:43:17] Da phat EVT-0711-412bb2 key=user.registered (157 byte)
+[DTC245200711] [08:43:17] Da phat EVT-0711-06cdb5 key=user.updated (153 byte)
+[DTC245200711] Xong. Publisher khong biet ai da nhan.

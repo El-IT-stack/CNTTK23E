@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5001
+
+### 1. Kiem tra API - 200
+# Mong đợi: 200, service Submission.Api và status Running.
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - 202
+# Mong đợi: 202, có submissionId, Processing và statusUrl.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200211",
+  "answerText": "Day la bai lam mon phat trien ung dung phan tan cua Trinh Ngoc Tuong."
+}
+
+### 3. Kiem tra trang thai - 200
+# Mong đợi: 200 Processing nếu 1001 tồn tại; thay bằng mã từ POST vừa gửi.
+GET {{baseUrl}}/api/submissions/1001
+
+### 4. Ma bai khong ton tai - 404
+# Mong đợi: 404.
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. Thieu answerText - 400
+# Mong đợi: mặc định 400; PT1 bật Lab__LegacyMissingAnswer=true ở API và Worker thì 202, worker lỗi và Unacked 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200211"
+}
+
+### 6. JSON hong - 400
+# Mong đợi: 400 do không đọc được JSON, không gửi vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. Priority hop le - 202
+# Mong đợi: 202, Worker in priority=3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "dtc245200211",
+  "answerText": "Day la bai nop co muc do uu tien cao.",
+  "priority": 3
+}
+
+### 8. Priority khong hop le - 400
+# Mong đợi: 400, Priority chỉ nhận 1–3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "dtc245200211",
+  "answerText": "Kiem tra muc do uu tien khong hop le.",
+  "priority": 9
+}
+
+### 9. Tat RabbitMQ truoc khi gui - du kien 500
+# Mong đợi: tắt broker thử nghiệm trước khi gửi, API trả 500 BrokerUnreachableException.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 4,
+  "studentId": "dtc245200211",
+  "answerText": "Kiem tra khi RabbitMQ ngung hoat dong."
+}

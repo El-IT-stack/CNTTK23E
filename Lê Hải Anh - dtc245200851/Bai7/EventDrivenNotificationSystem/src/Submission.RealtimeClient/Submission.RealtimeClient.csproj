@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><OutputType>Exe</OutputType></PropertyGroup>
+<ItemGroup>
+<PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
+<ProjectReference Include="../EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
+</ItemGroup>
+</Project>

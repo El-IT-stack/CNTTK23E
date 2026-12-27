@@ -1,0 +1,26 @@
+﻿event-worker-1  | {"sink":"notification","eventId":"3aa14d52-04bd-470a-95a7-6ffff1431876","submissionId":"3aa14d52-04bd-470a-95a7-6ffff1431876"}
+event-worker-1  | {"sink":"audit","eventId":"3aa14d52-04bd-470a-95a7-6ffff1431876","submissionId":"3aa14d52-04bd-470a-95a7-6ffff1431876"}
+event-worker-1  | {"sink":"notification","eventId":"f9825ad6-d409-4188-9734-54c155f4fa61","submissionId":"f9825ad6-d409-4188-9734-54c155f4fa61"}
+event-worker-1  | {"sink":"audit","eventId":"f9825ad6-d409-4188-9734-54c155f4fa61","submissionId":"f9825ad6-d409-4188-9734-54c155f4fa61"}
+event-worker-1  | {"sink":"notification","eventId":"7b74c621-bb9a-442f-9f7a-052950737066","submissionId":"7b74c621-bb9a-442f-9f7a-052950737066"}
+event-worker-1  | {"sink":"audit","eventId":"7b74c621-bb9a-442f-9f7a-052950737066","submissionId":"7b74c621-bb9a-442f-9f7a-052950737066"}
+event-worker-1  | [AMQP reconnect] connect ECONNREFUSED 172.19.0.3:5672
+event-worker-1  | [AMQP reconnect] connect ECONNREFUSED 172.19.0.3:5672
+event-worker-1  | {"sink":"audit","eventId":"c52fbf60-d8ed-4f4d-aa6b-e5b4233ce080","submissionId":"c52fbf60-d8ed-4f4d-aa6b-e5b4233ce080"}
+event-worker-1  | {"sink":"notification","eventId":"c52fbf60-d8ed-4f4d-aa6b-e5b4233ce080","submissionId":"c52fbf60-d8ed-4f4d-aa6b-e5b4233ce080"}
+event-worker-1  | {"sink":"audit","eventId":"1c8c4d43-5461-42a0-9594-8503dffca6a9","submissionId":"1c8c4d43-5461-42a0-9594-8503dffca6a9"}
+event-worker-1  | {"sink":"notification","eventId":"1c8c4d43-5461-42a0-9594-8503dffca6a9","submissionId":"1c8c4d43-5461-42a0-9594-8503dffca6a9"}
+event-worker-1  | {"sink":"audit","eventId":"b27d0b55-2551-47e2-b17c-45ba193d19e0","submissionId":"b27d0b55-2551-47e2-b17c-45ba193d19e0"}
+event-worker-1  | {"sink":"notification","eventId":"b27d0b55-2551-47e2-b17c-45ba193d19e0","submissionId":"b27d0b55-2551-47e2-b17c-45ba193d19e0"}
+event-worker-1  | {"sink":"notification","eventId":"4fb69097-26db-4c5d-a59a-1aa0b8ba5150","submissionId":"4fb69097-26db-4c5d-a59a-1aa0b8ba5150"}
+event-worker-1  | {"sink":"audit","eventId":"4fb69097-26db-4c5d-a59a-1aa0b8ba5150","submissionId":"4fb69097-26db-4c5d-a59a-1aa0b8ba5150"}
+event-worker-1  | {"sink":"audit","eventId":"479e37c8-6223-4f72-8776-0e6ade392537","submissionId":"479e37c8-6223-4f72-8776-0e6ade392537"}
+event-worker-1  | {"sink":"notification","eventId":"479e37c8-6223-4f72-8776-0e6ade392537","submissionId":"479e37c8-6223-4f72-8776-0e6ade392537"}
+event-worker-1  | {"sink":"notification","eventId":"9657e831-e5af-4034-bb07-6984591de69e","submissionId":"9657e831-e5af-4034-bb07-6984591de69e"}
+event-worker-1  | {"sink":"audit","eventId":"9657e831-e5af-4034-bb07-6984591de69e","submissionId":"9657e831-e5af-4034-bb07-6984591de69e"}
+event-worker-1  | {"sink":"audit","eventId":"1022be18-cc52-4d21-951b-faefec36681d","submissionId":"1022be18-cc52-4d21-951b-faefec36681d"}
+event-worker-1  | {"sink":"notification","eventId":"1022be18-cc52-4d21-951b-faefec36681d","submissionId":"1022be18-cc52-4d21-951b-faefec36681d"}
+event-worker-1  | {"sink":"audit","eventId":"d6a2a39b-fe1b-4998-922b-ae9857ebf0f9","submissionId":"d6a2a39b-fe1b-4998-922b-ae9857ebf0f9"}
+event-worker-1  | {"sink":"notification","eventId":"d6a2a39b-fe1b-4998-922b-ae9857ebf0f9","submissionId":"d6a2a39b-fe1b-4998-922b-ae9857ebf0f9"}
+event-worker-1  | {"sink":"notification","eventId":"17c6306f-a101-423a-a280-af2af7be5001","submissionId":"17c6306f-a101-423a-a280-af2af7be5001"}
+event-worker-1  | {"sink":"audit","eventId":"17c6306f-a101-423a-a280-af2af7be5001","submissionId":"17c6306f-a101-423a-a280-af2af7be5001"}

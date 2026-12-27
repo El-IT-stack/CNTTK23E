@@ -1,0 +1,6 @@
+PT2a - DURABLE NOTIFICATION QUEUE WHILE API IS STOPPED
+Notification.Api: stopped (Ctrl+C)
+POST submissions: 36303 and 36304
+Grading.Worker: graded 36303 score=6; graded 36304 score=6
+RabbitMQ queue: edusubmit.notifications.submission-graded
+Ready=2, Consumers=0

@@ -1,0 +1,15 @@
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.exe
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.deps.json
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.runtimeconfig.json
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.dll
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\bin\Debug\net10.0\Submission.GraphqlClient.pdb
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.GeneratedMSBuildEditorConfig.editorconfig
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.AssemblyInfoInputs.cache
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.AssemblyInfo.cs
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.csproj.CoreCompileInputs.cache
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.sourcelink.json
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.dll
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\refint\Submission.GraphqlClient.dll
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.pdb
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\Submission.GraphqlClient.genruntimeconfig.cache
+d:\CNTTK23E\Sìn Văn Cương - dtc245200041\Bai4\GraphqlSubmissionSystem\src\Submission.GraphqlClient\obj\Debug\net10.0\ref\Submission.GraphqlClient.dll

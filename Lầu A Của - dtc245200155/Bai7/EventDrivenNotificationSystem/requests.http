@@ -1,0 +1,50 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 15501
+
+### Ca 1. GET Submission.Api -> 200 OK
+# Mong đợi: 200 OK, thông tin Submission.Api và mssv = dtc245200155
+GET {{api}}/
+
+### Ca 2. GET Notification.Api -> 200 OK, có MSSV
+# Mong đợi: 200 OK, thông tin Notification.Api và mssv = dtc245200155
+GET {{noti}}/
+
+### Ca 3. POST nộp bài -> 202 Accepted (Processing)
+# Mong đợi: 202 Accepted, submissionId = 15501 (tăng dần theo MSSV), status = Processing
+# @name submitBai7
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "dtc245200155",
+  "answerText": "Kien truc Event-Driven ket hop RabbitMQ Topic Exchange va SignalR cho phep Submission.Api, Grading.Worker va Notification.Api tach roi nhau hoan toan."
+}
+
+### Ca 4. GET trạng thái bài vừa nộp -> 200 Processing
+# Mong đợi: 200 OK, status = Processing (Submission.Api không cập nhật từ Worker)
+GET {{api}}/api/submissions/{{id}}
+
+### Ca 5. GET thông báo chấm bài (chạy sau Ca 3 khoảng 2 giây) -> 200 Graded + Score
+# Mong đợi: 200 OK, submissionId = 15501, studentId = dtc245200155, status = Graded, score = 10
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### Ca 6. GET bài chưa có thông báo -> 404 Not Found
+# Mong đợi: 404 Not Found (chưa có thông báo chấm bài cho mã 15599)
+GET {{noti}}/api/submissions/15599/notifications
+
+### Ca 7. GET bài không tồn tại trên Submission.Api -> 404 Not Found
+# Mong đợi: 404 Not Found (không tìm thấy bài nộp 99999)
+GET {{api}}/api/submissions/99999
+
+### Ca 8. POST JSON lỗi / thiếu dữ liệu -> 400 Bad Request
+# Mong đợi: 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "dtc245200155",
+  "answerText":
+}

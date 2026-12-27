@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.jsonl
+Bai7_Hướng_dẫn_SV.pdf

@@ -1,0 +1,31 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5300
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Bai7
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200363] Notification.Api dang nghe event submission.graded
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200363] Nhan event submission.graded: submission 36303 score=6 -> da gui SignalR nhom submission:36303
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200363] Nhan event submission.graded: submission 36304 score=6 -> da gui SignalR nhom submission:36304
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost:5300/hubs/submissions/negotiate?negotiateVersion=1 - - 0
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint '/hubs/submissions/negotiate'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint '/hubs/submissions/negotiate'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost:5300/hubs/submissions/negotiate?negotiateVersion=1 - 200 316 application/json 41.4324ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:5300/hubs/submissions?id=w5YDN0IQDL_Xwi29XIBbFA - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint '/hubs/submissions'
+[dtc245200363] Ket noi lVW-DgGGj2svkGHPlijWRw theo doi submission:36305
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint '/hubs/submissions'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:5300/hubs/submissions?id=w5YDN0IQDL_Xwi29XIBbFA - 101 - - 15294.5857ms

@@ -1,0 +1,287 @@
+[
+  {
+    "ca": "P0-1",
+    "mong_doi": "rabbit@rmq-dtc245200711",
+    "thuc_te": "rabbit@rmq-dtc245200711",
+    "dat": true
+  },
+  {
+    "ca": "P0-2",
+    "mong_doi": "exchange mac dinh",
+    "thuc_te": [
+      "",
+      "amq.direct",
+      "amq.fanout",
+      "amq.headers",
+      "amq.match",
+      "amq.rabbitmq.trace",
+      "amq.topic"
+    ],
+    "dat": true
+  },
+  {
+    "ca": "P2-1..3",
+    "mong_doi": "MSSV, 5 key, EVT-0711",
+    "thuc_te": "[DTC245200711] Exchange se dung: demo.events\n[DTC245200711] So routing key: 5\n[DTC245200711] Vi du EventId: EVT-0711-7f87e1",
+    "dat": true
+  },
+  {
+    "ca": "P3-1..3",
+    "mong_doi": "topic durable, connection mang MSSV",
+    "thuc_te": "topic",
+    "dat": true
+  },
+  {
+    "ca": "P3-4",
+    "mong_doi": "406 PRECONDITION_FAILED",
+    "thuc_te": [
+      "Unhandled exception. RabbitMQ.Client.Exceptions.OperationInterruptedException: The AMQP operation was interrupted: AMQP close-reason, initiated by Peer, code=406, text='PRECONDITION_FAILED - inequivalent arg 'type' for exchange 'demo.events' in vhost '/': received 'fanout' but current is 'topic'', classId=40, methodId=10",
+      "   at RabbitMQ.Client.Impl.Channel.ExchangeDeclareAsync(String exchange, String type, Boolean durable, Boolean autoDelete, IDictionary`2 arguments, Boolean passive, Boolean noWait, CancellationToken cancellationToken)",
+      "   at RabbitMQ.Client.Impl.AutorecoveringChannel.ExchangeDeclareAsync(String exchange, String type, Boolean durable, Boolean autoDelete, IDictionary`2 arguments, Boolean passive, Boolean noWait, CancellationToken cancellationToken)"
+    ],
+    "dat": true
+  },
+  {
+    "ca": "P3-5",
+    "mong_doi": "BrokerUnreachableException",
+    "thuc_te": [
+      "Unhandled exception. RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable",
+      " ---> System.AggregateException: One or more errors occurred. (Connection failed, host 127.0.0.1:1)"
+    ],
+    "dat": true
+  },
+  {
+    "ca": "P4-1..3",
+    "mong_doi": "5 tin, khong co queue demo",
+    "thuc_te": {
+      "sent": 5,
+      "queues": []
+    },
+    "dat": true
+  },
+  {
+    "ca": "P5-1..4",
+    "mong_doi": "order Ready 3, hash Ready 5",
+    "thuc_te": {
+      "demo.subscriber.hash": 5,
+      "demo.subscriber.order.star": 3
+    },
+    "dat": true
+  },
+  {
+    "ca": "P6-1..5",
+    "mong_doi": "3 / 2 / 5",
+    "thuc_te": {
+      "order.*": 3,
+      "user.*": 2,
+      "#": 5
+    },
+    "dat": true
+  },
+  {
+    "ca": "P7-1",
+    "mong_doi": "Bo qua trung lap",
+    "thuc_te": true,
+    "dat": true
+  },
+  {
+    "ca": "P7-2",
+    "mong_doi": "v2.0",
+    "thuc_te": true,
+    "dat": true
+  },
+  {
+    "ca": "P7-3",
+    "mong_doi": "RESOURCE_LOCKED",
+    "thuc_te": [
+      "Unhandled exception. RabbitMQ.Client.Exceptions.OperationInterruptedException: The AMQP operation was interrupted: AMQP close-reason, initiated by Peer, code=405, text='RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star' in vhost '/'. It could be originally declared on another connection or the exclusive property value does not match that of the original declaration.', classId=50, methodId=10",
+      "   at RabbitMQ.Client.Impl.Channel.QueueDeclareAsync(String queue, Boolean durable, Boolean exclusive, Boolean autoDelete, IDictionary`2 arguments, Boolean passive, Boolean noWait, CancellationToken cancellationToken)"
+    ],
+    "dat": true
+  },
+  {
+    "ca": "PT1",
+    "mong_doi": "order.*: 0, order.#: 1",
+    "thuc_te": {
+      "star": 0,
+      "hash": 1
+    },
+    "dat": true
+  },
+  {
+    "ca": "PT4",
+    "mong_doi": "co chong trung: 1, tat: 2",
+    "thuc_te": {
+      "tat": 2,
+      "bat": true
+    },
+    "dat": true
+  },
+  {
+    "ca": "E3-1..2",
+    "mong_doi": "202, id 71101",
+    "thuc_te": {
+      "status": 202,
+      "body": {
+        "submissionId": 71101,
+        "status": "Processing",
+        "statusUrl": "/api/submissions/71101"
+      }
+    },
+    "dat": true
+  },
+  {
+    "ca": "E3-3",
+    "mong_doi": "Processing",
+    "thuc_te": {
+      "submissionId": 71101,
+      "status": "Processing"
+    },
+    "dat": true
+  },
+  {
+    "ca": "E3-6",
+    "mong_doi": "Ready 1",
+    "thuc_te": 1,
+    "dat": true
+  },
+  {
+    "ca": "E4-E5",
+    "mong_doi": "Da phat event submission.graded",
+    "thuc_te": true,
+    "dat": true
+  },
+  {
+    "ca": "E6-before-bind",
+    "mong_doi": "404 (su kien truoc khi bind mat)",
+    "thuc_te": 404,
+    "dat": true
+  },
+  {
+    "ca": "HTTP-1",
+    "mong_doi": "200",
+    "thuc_te": {
+      "status": 200,
+      "body": "Submission.Api (Bai 7) [DTC245200711] dang chay."
+    },
+    "dat": true
+  },
+  {
+    "ca": "HTTP-2",
+    "mong_doi": "200",
+    "thuc_te": {
+      "status": 200,
+      "body": {
+        "service": "Notification.Api",
+        "student": "DTC245200711",
+        "status": "running"
+      }
+    },
+    "dat": true
+  },
+  {
+    "ca": "HTTP-4",
+    "mong_doi": "200",
+    "thuc_te": {
+      "status": 200,
+      "body": {
+        "submissionId": 71101,
+        "status": "Processing"
+      }
+    },
+    "dat": true
+  },
+  {
+    "ca": "HTTP-6",
+    "mong_doi": "404",
+    "thuc_te": {
+      "status": 404,
+      "body": ""
+    },
+    "dat": true
+  },
+  {
+    "ca": "HTTP-7",
+    "mong_doi": "404",
+    "thuc_te": {
+      "status": 404,
+      "body": ""
+    },
+    "dat": true
+  },
+  {
+    "ca": "HTTP-8",
+    "mong_doi": "400",
+    "thuc_te": 400,
+    "dat": true
+  },
+  {
+    "ca": "E6-3 / HTTP-5",
+    "mong_doi": "200 Graded score 8",
+    "thuc_te": {
+      "status": 200,
+      "body": {
+        "submissionId": 71102,
+        "studentId": "DTC245200711",
+        "score": 8,
+        "status": "Graded",
+        "gradedAt": "2026-12-23T01:43:45.3679039+00:00"
+      }
+    },
+    "dat": true
+  },
+  {
+    "ca": "E6-5",
+    "mong_doi": "Processing",
+    "thuc_te": {
+      "submissionId": 71102,
+      "status": "Processing"
+    },
+    "dat": true
+  },
+  {
+    "ca": "E7-2",
+    "mong_doi": "200 connectionId",
+    "thuc_te": {
+      "status": 200,
+      "connectionId": "FfBXwM5kFpOpoNrmFW9N5w"
+    },
+    "dat": true
+  },
+  {
+    "ca": "E8",
+    "mong_doi": "SignalR nhan ket qua",
+    "thuc_te": "[DTC245200711] Da ket noi SignalR: http://localhost:5300/hubs/submissions\n[DTC245200711] Da nop submission 71103, status=Processing\n[DTC245200711] Dang theo doi submission:71103, cho toi da 15 giay...\n[DTC245200711] [08:43:50] SignalR: submission 71103 da cham xong, score=8",
+    "dat": true
+  },
+  {
+    "ca": "BT1",
+    "mong_doi": "received va graded",
+    "thuc_te": true,
+    "dat": true
+  },
+  {
+    "ca": "PT2a",
+    "mong_doi": "Ready 2, Consumers 0",
+    "thuc_te": {
+      "ready": 2,
+      "consumers": 0
+    },
+    "dat": true
+  },
+  {
+    "ca": "PT2b",
+    "mong_doi": "ca hai 200",
+    "thuc_te": [
+      200,
+      200
+    ],
+    "dat": true
+  },
+  {
+    "ca": "PT3",
+    "mong_doi": "worker phat, client timeout",
+    "thuc_te": "[DTC245200711] Da ket noi SignalR: http://localhost:5300/hubs/submissions\n[DTC245200711] Da nop submission 71106, status=Processing\n[DTC245200711] Dang theo doi submission:71106, cho toi da 15 giay...\n[DTC245200711] Qua thoi gian cho thong bao SubmissionGraded.",
+    "dat": true
+  }
+]

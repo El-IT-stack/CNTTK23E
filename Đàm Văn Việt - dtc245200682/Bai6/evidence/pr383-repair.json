@@ -1,0 +1,15 @@
+﻿{
+    "restored_old_files":  32,
+    "runtime_tests":  "Not rerun: source unchanged. Existing 19 integration and 4 broker results preserved.",
+    "previous_head":  "2d5a5682432b2372c68880aebe4bfc7bc5bede6a",
+    "base":  "88f80373fb6f64dab24cf964c99acc865da33c2b",
+    "changes_outside_bai6":  0,
+    "date":  "2026-12-27",
+    "builds":  {
+                   "TaskQueueDemo":  "passed, 0 errors, 4 NU1900 warnings",
+                   "AsyncQueueSubmissionSystem":  "passed, 0 errors, 6 NU1900 warnings"
+               },
+    "pr":  "https://github.com/PTUDPTK23/CNTTK23E/pull/383",
+    "deleted_files_vs_main":  0,
+    "source_changes_vs_submission":  0
+}

@@ -1,0 +1,86 @@
+@apiUrl = http://localhost:5000
+
+### 1. GET / - Kiem tra trang thai Submission.GrpcApi
+# Ket qua mong doi: 200 OK {"service":"Submission.GrpcApi","status":"running","gradingUrl":"http://localhost:5101"}
+# Ket qua thuc te: 200 OK
+GET {{apiUrl}}/
+
+### 2. POST /api/submissions - Nop bai hop le (>= 40 ky tu -> 8 diem)
+# Ket qua mong doi: 200 OK, score = 8, grader = "Grading.GrpcService"
+# Ket qua thuc te: 200 OK, score = 8, grader = "Grading.GrpcService", Grading log in "[Grading] cham bai 1001"
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "submissionId": 1001,
+  "assignmentId": 1,
+  "studentId": "DTC245200155",
+  "answerText": "Xay dung API voi gRPC va Protobuf dung ki thuat HTTP/2."
+}
+
+### 3. POST /api/submissions - Nop bai chi tiet (>= 80 ky tu -> 10 diem)
+# Ket qua mong doi: 200 OK, score = 10
+# Ket qua thuc te: 200 OK, score = 10
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "submissionId": 1002,
+  "assignmentId": 1,
+  "studentId": "DTC245200155",
+  "answerText": "He thong cham bai su dung gRPC voi giao thuc HTTP/2 va dinh dang nhi phan Protobuf de giam kich thuoc du lieu truyen tai giua API Gateway va Grading Service."
+}
+
+### 4. POST /api/submissions - Nop cau tra loi ngan (< 12 ky tu -> 3 diem)
+# Ket qua mong doi: 200 OK, score = 3
+# Ket qua thuc te: 200 OK, score = 3
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "submissionId": 1004,
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Ngan"
+}
+
+### 5. POST /api/submissions - Thieu answerText
+# Ket qua mong doi: 400 Bad Request, code = "INVALID_SUBMISSION"
+# Ket qua thuc te: 400 Bad Request {"code":"INVALID_SUBMISSION","message":"answerText khong duoc de trong."}
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "submissionId": 1005,
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 6. POST /api/submissions - JSON sai dinh dang
+# Ket qua mong doi: 400 Bad Request, code = "INVALID_JSON"
+# Ket qua thuc te: 400 Bad Request {"code":"INVALID_JSON","message":"Du lieu JSON khong hop le."}
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "submissionId": 1005,
+  "answerText":
+}
+
+### 7. GET /api/submissions/history - BT1 lay lich su da cham qua gRPC
+# Ket qua mong doi: 200 OK, danh sach cac luot nop da cham trong phien
+# Ket qua thuc te: 200 OK
+GET {{apiUrl}}/api/submissions/history
+
+### 8. POST /api/submissions - Tat Grading.GrpcService (503 Service Unavailable)
+# Ket qua mong doi: 503 Service Unavailable, code = "GRADING_SERVICE_UNAVAILABLE"
+# Ket qua thuc te: 503 Service Unavailable {"code":"GRADING_SERVICE_UNAVAILABLE","rpcStatus":"Unavailable","message":"Error connecting to subchannel."}
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "submissionId": 1006,
+  "assignmentId": 1,
+  "studentId": "DTC245200155",
+  "answerText": "Kiem tra khi Grading.GrpcService da tat."
+}

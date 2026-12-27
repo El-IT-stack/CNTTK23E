@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f3f5f8;font:19px Arial;color:#152336}header{padding:22px 32px;background:#133455;color:white}h1{font-size:25px;margin:0 0 8px}main{padding:22px 32px}pre{background:white;border:1px solid #ccd5df;padding:18px;font:17px Consolas,monospace;white-space:pre-wrap;line-height:1.45}p{margin:8px 0}small{font-size:15px}</style><header><h1>Hoàng Tiến Anh — dtc235200025 — Bài 6</h1><div>02. MessageSender và TaskProcessor</div></header><main><p>Minh chứng từ kết quả chạy thật, ngày 17/12/2026.</p><small>Trang báo cáo hiển thị log/phản hồi đã lưu; không phải ảnh cửa sổ terminal.</small><pre>MessageSender (sender.log)
+Da gui TASK-50f3a3081ddf42eeb89ed75866d41147-0001: Cham bai 1, priority=1, 140 byte
+Da gui TASK-af42d9c92a6f496782c8f6d3a97fa4af-0002: Cham bai 2, priority=1, 140 byte
+Da gui TASK-14405a41b8d34537b050406b749fa7f8-0003: Cham bai 3, priority=1, 140 byte
+Da gui TASK-f9c127629aec4a89963b5c1b44716362-0004: Cham bai 4, priority=1, 140 byte
+Da gui TASK-9e3b430845704bba8c190c29185bb0a7-0005: Cham bai 5, priority=1, 140 byte
+
+TaskProcessor (demo-worker.log)
+[Demo-W1] Nhan TASK-50f3a3081ddf42eeb89ed75866d41147-0001 (priority=1)
+[Demo-W1] Xong TASK-50f3a3081ddf42eeb89ed75866d41147-0001 -&gt; ack
+[Demo-W1] Nhan TASK-af42d9c92a6f496782c8f6d3a97fa4af-0002 (priority=1)
+[Demo-W1] Xong TASK-af42d9c92a6f496782c8f6d3a97fa4af-0002 -&gt; ack
+[Demo-W1] Nhan TASK-14405a41b8d34537b050406b749fa7f8-0003 (priority=1)
+[Demo-W1] Xong TASK-14405a41b8d34537b050406b749fa7f8-0003 -&gt; ack
+[Demo-W1] Nhan TASK-f9c127629aec4a89963b5c1b44716362-0004 (priority=1)
+[Demo-W1] Xong TASK-f9c127629aec4a89963b5c1b44716362-0004 -&gt; ack
+[Demo-W1] Nhan TASK-9e3b430845704bba8c190c29185bb0a7-0005 (priority=1)
+[Demo-W1] Xong TASK-9e3b430845704bba8c190c29185bb0a7-0005 -&gt; ack</pre></main>

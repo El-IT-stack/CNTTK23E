@@ -1,0 +1,10 @@
+# === CD2 - Worker tat, API van nhan bai 202 va hang doi giu Ready = 1 ===
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "Bai nop khi worker dang tat."}
+HTTP 202
+{"submissionId":1002,"status":"Processing","statusUrl":"/api/submissions/1002"}
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	1	0	0
