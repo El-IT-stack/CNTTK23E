@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay (GET /)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (tra 202 Accepted ngay)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam co do dai du lon hon 40 ky tu de duoc 8 diem."
+}
+
+### 3. BT1 - Nop bai voi priority = 3 (khan) -> tra 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop uu tien muc 3 voi noi dung day du hon 80 ky tu de kiem tra diem toi da cua he thong cham bai tu dong.",
+  "priority": 3
+}
+
+### 4. BT1 - Nop bai voi priority = 9 (ngoai 1..3) -> tra 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Noi dung bai nop hop le nhung priority sai",
+  "priority": 9
+}
+
+### 5. Hoi trang thai bai nop -> 200 OK
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. Hoi ma khong ton tai -> 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. Thieu answerText -> 400 Bad Request (khong vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 8. JSON hong -> 400 Bad Request (Minimal API tu choi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Ghi chu ca tat RabbitMQ:
+# Khi tat container edusubmit-rabbitmq roi gui POST /api/submissions -> API tra 500 BrokerUnreachableException.
