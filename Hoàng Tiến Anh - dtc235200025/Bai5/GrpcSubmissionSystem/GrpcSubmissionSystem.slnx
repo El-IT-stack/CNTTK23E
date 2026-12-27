@@ -1,5 +1,0 @@
-﻿<Solution>
-  <Project Path="src/Grading.GrpcService/Grading.GrpcService.csproj" />
-  <Project Path="src/Submission.GrpcApi/Submission.GrpcApi.csproj" />
-  <Project Path="src/Submission.GrpcClient/Submission.GrpcClient.csproj" />
-</Solution>

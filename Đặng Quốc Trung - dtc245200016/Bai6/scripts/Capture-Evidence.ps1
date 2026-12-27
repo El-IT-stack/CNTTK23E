@@ -14,6 +14,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 Add-Type -AssemblyName System.Drawing
+if (-not ('EvidenceWindow' -as [type])) {
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -72,6 +73,7 @@ public static class EvidenceWindow
     }
 }
 '@
+}
 
 $resolvedLogs = foreach ($path in $LogPath) {
     (Resolve-Path -LiteralPath $path).Path

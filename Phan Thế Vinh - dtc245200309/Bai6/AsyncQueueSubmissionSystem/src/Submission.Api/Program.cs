@@ -13,6 +13,14 @@ builder.Services.AddHostedService<GradingResultListener>();
 
 var app = builder.Build();
 
+app.MapGet("/", (IOptions<RabbitMqOptions> options) => Results.Ok(new
+{
+    service = "Submission.Api",
+    status = "Running",
+    queue = options.Value.JobsQueueName,
+    resultsQueue = options.Value.ResultsQueueName
+}));
+
 app.MapGet("/health", async (
     RabbitMqSubmissionService rabbitMq,
     IOptions<RabbitMqOptions> options,

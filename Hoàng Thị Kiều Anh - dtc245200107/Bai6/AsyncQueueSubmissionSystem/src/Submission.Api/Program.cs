@@ -20,10 +20,9 @@ app.MapPost("/api/submissions", async (
     CancellationToken cancellationToken) =>
 {
     if (request is null || request.AssignmentId <= 0 ||
-        string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+        string.IsNullOrWhiteSpace(request.StudentId))
     {
-        return Results.BadRequest(new { error = "studentId va answerText la bat buoc; assignmentId phai lon hon 0." });
+        return Results.BadRequest(new { error = "studentId bat buoc; assignmentId phai lon hon 0." });
     }
 
     if (request.Priority is < 1 or > 3)

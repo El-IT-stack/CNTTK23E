@@ -1,0 +1,92 @@
+@baseUrl = http://localhost:5000
+
+### API health
+# Mong đợi: HTTP 200.
+GET {{baseUrl}}/
+
+### Submit a normal-priority assignment
+# Mong đợi: HTTP 202 và trả submissionId.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ stores the job in a durable queue and the worker grades it asynchronously.",
+  "priority": 2
+}
+
+### Submit a high-priority assignment
+# Mong đợi: HTTP 202, priority 3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "Priority three is processed before lower-priority queued jobs.",
+  "priority": 3
+}
+
+### Submit a low-priority assignment
+# Mong đợi: HTTP 202, priority 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "SV003",
+  "answerText": "A concise answer.",
+  "priority": 1
+}
+
+### Reject priority below the supported range
+# Mong đợi: HTTP 400.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Invalid priority.",
+  "priority": 0
+}
+
+### Reject priority above the supported range
+# Mong đợi: HTTP 400.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Invalid priority.",
+  "priority": 4
+}
+
+### Reject a missing student
+# Mong đợi: HTTP 400.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": " ",
+  "answerText": "Missing student id.",
+  "priority": 2
+}
+
+### Submit without answerText for PT1
+# Mong đợi: API HTTP 202; worker lỗi và NACK, queue có Unacked 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006",
+  "priority": 2
+}
+
+### Check a submission (replace with an id returned by HTTP 202)
+# Mong đợi: HTTP 200 khi id tồn tại, HTTP 404 khi id không tồn tại.
+GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000000

@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5200
+
+### 1. GET thong tin dich vu (Mong doi: 200 OK)
+GET {{baseUrl}}/
+
+### 2. Truy van rut gon - id va title (Mong doi: 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### 3. Truy van day du - ca 5 truong (Mong doi: 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### 4. Truy van truong khong ho tro - price (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### 5. Truy van rong (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Pha thu - sai hoa thuong Title (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}
+
+### 7. Pha thu - dung argument chua ho tro book(id: 3) (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ book(id: 3) { title } }"
+}
+
+### 8. Pha thu - sai phuong thuc HTTP GET /graphql (Mong doi: 405 Method Not Allowed)
+GET {{baseUrl}}/graphql?query=%7B%20books%20%7B%20id%20%7D%20%7D
+
+### 9. Pha thu - thieu header Content-Type (Mong doi: 415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { books { id title } }"
+}

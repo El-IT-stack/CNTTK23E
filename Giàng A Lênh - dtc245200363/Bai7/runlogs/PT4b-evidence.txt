@@ -1,0 +1,5 @@
+PT4b - IDEMPOTENCY CHECK TEMPORARILY COMMENTED OUT
+Publisher sent the same EventId twice: EVT-0363-38e7e3 [order.paid]
+Subscriber: Nhan EVT-0363-38e7e3 (first delivery)
+Subscriber: Nhan EVT-0363-38e7e3 (second delivery)
+Code was restored and rebuilt after the experiment.

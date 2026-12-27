@@ -1,0 +1,14 @@
+# === PT3a - W1 dang cham 60s, chua ACK -> Unacked = 1 ===
+PS> $env:RabbitMq__Port='5679'; $env:WORKER_NAME='PT3-W1'; $env:GRADING_DELAY_SECONDS='60'; dotnet run --project src/Grading.Worker
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "PT3 kiem tra giao lai khi worker sap."}
+HTTP 202
+{"submissionId":1002,"status":"Processing","statusUrl":"/api/submissions/1002"}
+[PT3-W1] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[PT3-W1] Nhan #1002 (priority=1) , cham 60s...
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	0	1	1

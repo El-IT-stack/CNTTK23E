@@ -1,12 +1,18 @@
-# Bài 6 – Phần 2: TaskQueueDemo
+# Bai 6 - Phan 2: TaskQueueDemo
 
-Ví dụ này minh họa đúng luồng hàng đợi trong bài giảng:
+TaskQueueDemo dung hai project theo bai giang:
 
-`Producer mở connection/channel → khai báo queue → gửi JSON → Worker nhận → xử lý → ACK sau khi xong`.
+- `MessageSender`: console producer mo connection/channel, khai bao queue ben vung va gui thong diep JSON persistent.
+- `TaskProcessor`: Worker Service consumer dung `autoAck=false`, `prefetch=1` va chi ACK sau khi xu ly xong.
 
-## 1. Chạy RabbitMQ
+## Chay RabbitMQ
 
-Nếu máy chưa có RabbitMQ, chạy container theo lệnh thực hành:
+```powershell
+docker start rabbitmq
+Test-NetConnection localhost -Port 5672
+```
+
+Neu container chua ton tai:
 
 ```powershell
 docker run -d --hostname rabbit --name rabbitmq `
@@ -14,28 +20,34 @@ docker run -d --hostname rabbit --name rabbitmq `
   rabbitmq:3-management
 ```
 
-RabbitMQ mặc định dùng `guest/guest` tại `localhost:5672`.
+## Build
 
-## 2. Build
-
-Chạy trong `C:\Code_demo\Bai6\TaskQueueDemo`:
+Chay trong thu muc `Bai6/TaskQueueDemo`:
 
 ```powershell
-dotnet build TaskQueueDemo.slnx
+dotnet build .\TaskQueueDemo.slnx
 ```
 
-## 3. Thực hành
+## Chay thu
 
-Mở terminal 1:
+Terminal 1 - Worker:
 
 ```powershell
-dotnet run --project .\src\Worker
+dotnet run --project .\src\TaskProcessor
 ```
 
-Mở terminal 2:
+Terminal 2 - Producer:
 
 ```powershell
-dotnet run --project .\src\Producer -- 5
+dotnet run --project .\src\MessageSender -- 5
 ```
 
-Tham số `5` là số thông điệp JSON cần gửi. Worker dùng `prefetch=1`, `autoAck=false` và chỉ `BasicAckAsync` sau `Task.Delay` mô phỏng xử lý hoàn tất. Nếu xử lý lỗi, thông điệp được `NACK` và đưa lại queue.
+Quan sat RabbitMQ Management: `Ready` la so message dang nam cho trong queue; `Unacked` la message da giao cho consumer nhung consumer chua ACK. Khi `TaskProcessor` xu ly xong, `Unacked` giam va message bi xoa khoi queue.
+
+## Co che RabbitMQ
+
+- Queue `task_queue` co `durable=true`; message co `Persistent=true` va `ContentType=application/json`.
+- Consumer dung `BasicQosAsync(0, 1, false)` de moi worker chi nhan mot message chua hoan tat.
+- Consumer dung `BasicConsumeAsync(..., autoAck: false, ...)`, goi `BasicAckAsync` sau `Task.Delay` xu ly xong, va `BasicNackAsync(..., requeue: true)` neu gap loi.
+- Co the chay nhieu instance `TaskProcessor` cung doc `task_queue`; RabbitMQ se phan phoi moi message cho mot worker va `prefetch=1` giup phan phoi cong bang.
+- Neu co `Notification.Worker` can nhan moi su kien, khong cho hai loai worker dung chung mot queue; hay publish qua exchange va tao queue rieng cho Notification.Worker de moi queue nhan mot ban sao su kien.

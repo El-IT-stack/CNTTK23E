@@ -1,0 +1,18 @@
+[dtc245200211] Analytics.Worker dang nghe submission.received + submission.graded
+[dtc245200211] Nhan Ctrl+C de dung.
+[dtc245200211] [10:50:10] submission.received {"SubmissionId":21101,"AssignmentId":1,"StudentId":"dtc245200211","ReceivedAt":"2026-12-23T03:50:10.293064+00:00"}
+[dtc245200211] Thong ke: da nhan 1 bai, da cham 0 bai
+[dtc245200211] [10:50:12] submission.graded {"SubmissionId":21101,"AssignmentId":1,"StudentId":"dtc245200211","Score":8,"Status":"Graded","GradedAt":"2026-12-23T03:50:12.4947707+00:00"}
+[dtc245200211] Thong ke: da nhan 1 bai, da cham 1 bai
+[dtc245200211] [10:50:13] submission.received {"SubmissionId":21102,"AssignmentId":1,"StudentId":"dtc245200211","ReceivedAt":"2026-12-23T03:50:13.129045+00:00"}
+[dtc245200211] Thong ke: da nhan 2 bai, da cham 1 bai
+[dtc245200211] [10:50:15] submission.graded {"SubmissionId":21102,"AssignmentId":1,"StudentId":"dtc245200211","Score":8,"Status":"Graded","GradedAt":"2026-12-23T03:50:15.2058907+00:00"}
+[dtc245200211] Thong ke: da nhan 2 bai, da cham 2 bai
+[dtc245200211] [10:50:22] submission.received {"SubmissionId":21103,"AssignmentId":1,"StudentId":"dtc245200211","ReceivedAt":"2026-12-23T03:50:22.0220576+00:00"}
+[dtc245200211] Thong ke: da nhan 3 bai, da cham 2 bai
+[dtc245200211] [10:50:22] submission.received {"SubmissionId":21104,"AssignmentId":1,"StudentId":"dtc245200211","ReceivedAt":"2026-12-23T03:50:22.2460939+00:00"}
+[dtc245200211] Thong ke: da nhan 4 bai, da cham 2 bai
+[dtc245200211] [10:50:24] submission.graded {"SubmissionId":21103,"AssignmentId":1,"StudentId":"dtc245200211","Score":8,"Status":"Graded","GradedAt":"2026-12-23T03:50:24.1053534+00:00"}
+[dtc245200211] Thong ke: da nhan 4 bai, da cham 3 bai
+[dtc245200211] [10:50:26] submission.graded {"SubmissionId":21104,"AssignmentId":1,"StudentId":"dtc245200211","Score":8,"Status":"Graded","GradedAt":"2026-12-23T03:50:26.1215474+00:00"}
+[dtc245200211] Thong ke: da nhan 4 bai, da cham 4 bai

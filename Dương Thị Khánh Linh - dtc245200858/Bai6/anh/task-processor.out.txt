@@ -1,0 +1,18 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Code_demo\CNTTK23E\Dương Thị Khánh Linh - dtc245200858\Bai6
+info: QueueWorker[0]
+      [TaskWorker] Da xu ly 790988d0e04a443594b983a2a80c51b2: Cong viec 1, priority=1
+info: QueueWorker[0]
+      [TaskWorker] Da xu ly b99576b9058146258be91fa004020205: Cong viec 2, priority=1
+info: QueueWorker[0]
+      [TaskWorker] Da xu ly 9386db2c6a534f3daacd0cfce58427d1: Cong viec 3, priority=1
+info: QueueWorker[0]
+      [TaskWorker] Da xu ly 93ff5cef26e74f798e3d5708ebcb9b89: Cong viec 4, priority=1
+info: QueueWorker[0]
+      [TaskWorker] Da xu ly da90575c9e7c4221887b909bef3377aa: Cong viec 5, priority=1
+info: QueueWorker[0]
+      [TaskWorker] Da xu ly 892967a0322044408cf3b5cfd40d8c72: tam-thoi, priority=1 GIAO LAI

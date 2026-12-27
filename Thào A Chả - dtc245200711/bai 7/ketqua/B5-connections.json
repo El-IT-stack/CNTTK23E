@@ -1,0 +1,59 @@
+[
+  {
+    "name": "172.17.0.1:45016 -> 172.17.0.2:5672",
+    "client_properties": {
+      "capabilities": {
+        "authentication_failure_close": true,
+        "basic.nack": true,
+        "connection.blocked": true,
+        "consumer_cancel_notify": true,
+        "exchange_exchange_bindings": true,
+        "publisher_confirms": true
+      },
+      "connection_name": "Grading.Worker-DTC245200711",
+      "copyright": "Copyright (c) 2007-2026 Broadcom.",
+      "information": "Licensed under the MPL. See https://www.rabbitmq.com/",
+      "platform": ".NET",
+      "product": "RabbitMQ",
+      "version": "7.2.2+740faf07f04ade7d35d3539e20613c6ac6b9b46f"
+    }
+  },
+  {
+    "name": "172.17.0.1:45024 -> 172.17.0.2:5672",
+    "client_properties": {
+      "capabilities": {
+        "authentication_failure_close": true,
+        "basic.nack": true,
+        "connection.blocked": true,
+        "consumer_cancel_notify": true,
+        "exchange_exchange_bindings": true,
+        "publisher_confirms": true
+      },
+      "connection_name": "Notification.Api-DTC245200711",
+      "copyright": "Copyright (c) 2007-2026 Broadcom.",
+      "information": "Licensed under the MPL. See https://www.rabbitmq.com/",
+      "platform": ".NET",
+      "product": "RabbitMQ",
+      "version": "7.2.2+740faf07f04ade7d35d3539e20613c6ac6b9b46f"
+    }
+  },
+  {
+    "name": "172.17.0.1:45326 -> 172.17.0.2:5672",
+    "client_properties": {
+      "capabilities": {
+        "authentication_failure_close": true,
+        "basic.nack": true,
+        "connection.blocked": true,
+        "consumer_cancel_notify": true,
+        "exchange_exchange_bindings": true,
+        "publisher_confirms": true
+      },
+      "connection_name": "Analytics.Worker-DTC245200711",
+      "copyright": "Copyright (c) 2007-2026 Broadcom.",
+      "information": "Licensed under the MPL. See https://www.rabbitmq.com/",
+      "platform": ".NET",
+      "product": "RabbitMQ",
+      "version": "7.2.2+740faf07f04ade7d35d3539e20613c6ac6b9b46f"
+    }
+  }
+]

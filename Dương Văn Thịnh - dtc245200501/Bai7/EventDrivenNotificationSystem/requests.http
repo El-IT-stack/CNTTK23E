@@ -1,0 +1,37 @@
+# Bai 7 - PI 7.3. All services should be running before the end-to-end checks.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 50103
+
+### 1. Expected: 200 - Submission.Api is running
+GET {{api}}/
+
+### 2. Expected: 200 - Notification.Api is running and shows the student ID
+GET {{noti}}/
+
+### 3. Expected: 202 Processing - submit an assignment
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200501", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Expected: 200 Processing - Submission.Api does not receive the grading result
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Expected: 200 Graded with score - wait about 3 seconds after request 3
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Expected: 404 - no notification for this submission
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Expected: 404 - submission does not exist
+GET {{api}}/api/submissions/99999
+
+### 8. Expected: 400 - invalid JSON
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Expected: 200 - SignalR negotiate endpoint is available
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

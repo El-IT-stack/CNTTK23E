@@ -21,13 +21,7 @@ app.MapPost("/api/submissions", async (
     RabbitMqPublisher publisher,
     CancellationToken ct) =>
 {
-    // Kiểm tra đầu vào (Slide 59, 61)
-    if (string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
-    {
-        return Results.BadRequest(new { error = "studentId va answerText la bat buoc." });
-    }
-
-    // BT1 (bắt buộc): Priority chỉ nhận 1..3
+    // BT1 (bắt buộc): Priority chỉ nhận 1..3; để trống answerText sẽ đi qua để minh họa phá thử PT1 (Slide 59)
     if (request.Priority is < 1 or > 3)
     {
         return Results.BadRequest(new { error = "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)." });
@@ -37,8 +31,8 @@ app.MapPost("/api/submissions", async (
     var job = new GradingJobMessage(
         SubmissionId: submissionId,
         AssignmentId: request.AssignmentId,
-        StudentId: request.StudentId.Trim(),
-        AnswerText: request.AnswerText,
+        StudentId: (request.StudentId ?? "UNKNOWN").Trim(),
+        AnswerText: request.AnswerText!,
         SubmittedAt: DateTimeOffset.UtcNow,
         Priority: request.Priority);
 

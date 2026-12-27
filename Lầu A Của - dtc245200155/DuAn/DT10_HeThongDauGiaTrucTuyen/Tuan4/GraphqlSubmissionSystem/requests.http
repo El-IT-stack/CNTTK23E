@@ -1,0 +1,97 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET thong tin dich vu (Mong doi: 200 OK)
+GET {{baseUrl}}/
+
+### 2. GET /api/assignments - Diem cuoi REST de so sanh kich thuoc (Mong doi: 200 OK)
+GET {{baseUrl}}/api/assignments
+
+### 3. Truy van hop le 1 - Danh sach bai tap gon cho sinh vien (Mong doi: 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 4. Truy van hop le 2 - Bang dieu khien giang vien (Mong doi: 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 5. Truy van hop le 3 (BT1) - Them truong maxPoints (Mong doi: 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 6. Truy van loi - Truong khong ho tro: score (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 7. Truy van loi - Truy van rong (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. Pha thu - Sai hoa thuong ten truong: Title (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 9. Pha thu - Truy van long chua ho tro (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### 10. Pha thu - Argument chua ho tro (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### 11. Pha thu - Trung truong id (Mong doi: 200 OK, chi tra 1 lan)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### 12. Pha thu - Thieu header Content-Type (Mong doi: 415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### 13. Pha thu - Sai phuong thuc HTTP GET /graphql (Mong doi: 405 Method Not Allowed)
+GET {{baseUrl}}/graphql?query=%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### 14. Pha thu - Sai ten khoa JSON {"q": "..."} (Mong doi: 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id title } }"
+}

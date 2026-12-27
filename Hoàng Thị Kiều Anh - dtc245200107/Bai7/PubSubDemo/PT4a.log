@@ -1,0 +1,8 @@
+[dtc245200107] Listening demo.events pattern=order.* queue=demo.subscriber.order.star.dtc245200107
+Press Ctrl+C to stop.
+[dtc245200107] Received EVT-0107-ea4cb1e68e [order.created] v1.0; count=1
+[dtc245200107] Duplicate ignored: EVT-0107-ea4cb1e68e
+[dtc245200107] Received EVT-0107-f3d2fb9e67 [order.paid] v1.0; count=1
+[dtc245200107] Duplicate ignored: EVT-0107-f3d2fb9e67
+[dtc245200107] Received EVT-0107-a8a84b569e [order.shipped] v1.0; count=1
+[dtc245200107] Duplicate ignored: EVT-0107-a8a84b569e

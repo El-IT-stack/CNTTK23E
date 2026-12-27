@@ -1,0 +1,43 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. Mong doi 200 - Submission.Api
+GET {{api}}/
+
+### 2. Mong doi 200 - Notification.Api, MSSV dtc245200682
+GET {{noti}}/
+
+### 3. Mong doi 202 Processing. Gui ca nay truoc ca 4, 5.
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200682","answerText":"Pub/sub giup worker phat su kien ma khong can biet dich vu nao se nhan."}
+
+### 4. Mong doi 200 Processing (ket qua khong quay ve Submission.Api)
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Doi it nhat 3 giay sau ca 3. Mong doi 200 Graded, score 8.
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong doi 404 - chua co thong bao
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mong doi 404 - khong co bai nop
+GET {{api}}/api/submissions/99999
+
+### 8. Mong doi 400 - JSON hong
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Mong doi 200 - SignalR co connectionId va availableTransports
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+
+### 10. Mong doi 400 - du lieu rong
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":0,"studentId":"","answerText":""}

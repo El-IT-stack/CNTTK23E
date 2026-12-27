@@ -1,2 +1,0 @@
-COMMAND: git --version
-git version 2.55.0.windows.5

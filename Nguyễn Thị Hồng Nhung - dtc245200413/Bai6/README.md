@@ -3,7 +3,7 @@
 - **Họ và tên:** Nguyễn Thị Hồng Nhung
 - **MSSV:** DTC245200413
 - **Môn học:** Phát triển ứng dụng phân tán — ICTU
-- **Thư mục bài nộp:** `Bai6/` (`TaskQueueDemo/`, `AsyncQueueSubmissionSystem/`, `requests.http`, `images/`, `README.md`)
+- **Thư mục bài nộp:** `Bai6/` (`TaskQueueDemo/`, `AsyncQueueSubmissionSystem/`, `requests.http`, `anh/`, `README.md`)
 
 ---
 
@@ -64,7 +64,7 @@ Mở các terminal trong thư mục `Bai6\AsyncQueueSubmissionSystem`:
   ```powershell
   dotnet run --project src/Submission.Api
   ```
-  *(Kiểm tra log cổng thực tế khi chạy, ví dụ `http://localhost:5246` hoặc `http://localhost:5000`, và đồng bộ biến `@baseUrl` trong `requests.http`).*
+  *(Kiểm tra log cổng thực tế khi chạy, ví dụ `http://localhost:5246`, và đồng bộ biến `@baseUrl` trong `requests.http`).*
 - **Terminal chạy `Grading.Worker`:**
   ```powershell
   dotnet run --project src/Grading.Worker
@@ -74,7 +74,7 @@ Mở các terminal trong thư mục `Bai6\AsyncQueueSubmissionSystem`:
 
 ## 4. Ý nghĩa trạng thái `Ready` và `Unacked` trên RabbitMQ
 
-Trên tab **Queues** của RabbitMQ Management (`http://localhost:15672`):
+Trên tab **Queues and Streams** của RabbitMQ Management (`http://localhost:15672`):
 - **`Ready`:** Số thông điệp đang nằm trong hàng đợi, chờ được giao cho consumer (khi tắt worker và gửi bài, `Ready` tăng lên; thông điệp vẫn nằm an toàn nhờ queue `durable: true` và message `Persistent = true`).
 - **`Unacked`:** Số thông điệp broker đã giao (`deliver`) cho consumer nhưng **chưa nhận `ACK`** (đang được worker xử lý).
   - Nếu worker xử lý xong và gọi `BasicAckAsync`: broker xóa thông điệp, `Unacked` giảm.
@@ -82,7 +82,38 @@ Trên tab **Queues** của RabbitMQ Management (`http://localhost:15672`):
 
 ---
 
-## 5. Bài tập cuối chương: BT1, BT2 và BT4
+## 5. Ảnh chạy đúng (`CD1`, `CD2`)
+
+| STT | Mô tả | Ảnh minh chứng |
+| :--- | :--- | :--- |
+| **CD1** | Chạy hệ thống đúng (`Submission.Api`, `Grading.Worker`, `POST /api/submissions` trả `202 Accepted`) | ![CD1](anh/CD1.png) |
+| **CD2** | Trang quản trị RabbitMQ (`http://localhost:15672`) tab **Queues and Streams** thấy hàng đợi `edusubmit.grading.jobs` và các cột `Ready`, `Unacked` | ![CD2](anh/CD2.png) |
+
+---
+
+## 6. Bảng Phá thử (khớp với ảnh minh chứng)
+
+| Mã | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **PT1** | `POST /api/submissions` thiếu `answerText` (để trống `""`) khi tạm tắt validation ở API | API vẫn trả `202 Accepted`, đẩy việc vào queue; worker nhận bài lỗi hoặc xử lý giá trị rỗng | Khi tạm comment validation trong `Program.cs`, API trả `202 Accepted` và worker xử lý an toàn bằng cách chấm `score=0` (không treo `Unacked=1`). Đã khôi phục lại validation `400 Bad Request` trong code nộp cuối. | Cần kiểm tra `answerText` ngay tại cửa vào API để từ chối sớm (`400 Bad Request`) và không đẩy dữ liệu không hợp lệ vào hàng đợi. | ![PT1](anh/PT1.png) |
+| **PT2** | Tắt RabbitMQ (broker) rồi gọi `POST /api/submissions` | API báo lỗi không kết nối được tới broker | API trả về **`HTTP/1.1 500 Internal Server Error`** kèm lỗi **`RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable`**. | Producer (`Submission.Api`) cần kết nối tới broker AMQP (cổng `5672`) để publish thông điệp. | ![PT2](anh/PT2.png) |
+| **PT3** | Tắt `Grading.Worker` khi đang nộp bài, sau đó bật lại Worker | Khi worker dừng, bài nộp nằm chờ trong queue (`Ready = 1`). Khi bật lại worker, bài được lấy ra chấm và `Ready` về `0`. | **Trước (PT3a):** Worker dừng, `POST` bài `1006` trả `202 Accepted`, RabbitMQ hiện `Ready = 1`, `Unacked = 0`, `Total = 1`.<br>**Sau (PT3b):** Bật lại worker, worker chấm xong bài `1006` (`score=8`), RabbitMQ về `Ready = 0`, `Unacked = 0`, `Total = 0`. | Nhờ queue `durable: true` và message `Persistent = true`, việc không bị mất khi worker dừng; broker giao lại khi có worker hoạt động (**at-least-once**). | ![PT3a](anh/PT3a.png)<br>![PT3b](anh/PT3b.png) |
+| **PT4** | Tắt `Grading.Worker`, nộp liên tiếp 3 bài (`1008`, `1009`, `1010`), sau đó bật lại Worker | Khi tắt worker, hàng đợi tích lũy `Ready = 3`. Khi bật lại worker, worker chấm lần lượt cả 3 bài và `Ready` về `0`. | **Trước (PT4a):** Worker dừng, nộp 3 bài liên tiếp, RabbitMQ hiện `Ready = 3`, `Unacked = 0`, `Total = 3`.<br>**Sau (PT4b):** Bật lại worker, worker chấm xong cả 3 bài (`1008`, `1009`, `1010`), RabbitMQ về `Ready = 0`, `Unacked = 0`, `Total = 0`. | Hàng đợi giúp tách rời thời gian giữa producer và consumer, giữ toàn bộ bài nộp tồn đọng và xử lý dần khi worker khôi phục. | ![PT4a](anh/PT4a.png)<br>![PT4b](anh/PT4b.png) |
+
+---
+
+## 7. Trả lời ba câu hỏi đầu giờ
+
+1. **Chấm một bài mất 2 giây. Cách đồng bộ (gọi và chờ) và cách hàng đợi: máy khách nhận phản hồi sau bao nhiêu mili giây?**
+   - Cách đồng bộ phải chờ trọn thời gian xử lý (khoảng `2.000+ ms`, ví dụ $\approx 2.018\text{ ms}$). Cách dùng hàng đợi trả về **`202 Accepted` sau khoảng $\approx 10\text{ ms}$** (sau khi ghi nhận và đẩy job vào queue). Thời gian chấm thực tế của worker vẫn là $2\text{ giây}$ — hàng đợi không làm hàm chấm chạy nhanh hơn mà dời phần chờ ra khỏi kết nối HTTP.
+2. **Dịch vụ chấm bài tắt 10 phút đúng lúc nhiều sinh viên nộp bài trước hạn. Bài nộp đi đâu, có mất không?**
+   - Bài nộp vẫn được API tiếp nhận (`202 Accepted`) và nằm chờ trong hàng đợi RabbitMQ (`Ready` tăng). Với queue `durable: true` và message `Persistent = true`, bài không bị mất; khi worker bật lại sẽ lấy các bài tồn đọng ra chấm tiếp.
+3. **Chạy nhiều tiến trình chấm bài cùng lúc và gửi nhiều bài. Mỗi bài được chấm mấy lần, ai chấm bài nào?**
+   - Mỗi bài được giao cho **đúng một worker** đang rảnh xử lý (competing consumers), các worker chia nhau công việc. Nếu một worker sập trước khi `ACK`, thông điệp quay lại hàng đợi (`Ready`) và được giao lại cho worker khác (cơ chế *at-least-once*).
+
+---
+
+## 8. Bài tập cuối chương: BT1, BT2 và BT4
 
 ### BT1 — Priority (`1..3`) và kiểm tra lỗi `400`
 - Thêm trường `Priority` (mặc định `1`) vào hợp đồng dữ liệu (`SubmitAssignmentRequest` và `GradingJobMessage`).
@@ -107,81 +138,3 @@ Khi chạy đồng thời 3 tiến trình worker (`W1`, `W2`, `W3`) cùng lắng
 ### BT4 — Nhiều consumer cùng nghe chung một hàng đợi (`Notification.Worker` / worker thứ hai)
 - **Kết quả:** Khi nhiều consumer cùng nghe chung **một hàng đợi** (`edusubmit.grading.jobs`), RabbitMQ hoạt động theo cơ chế **competing consumers**: mỗi message chỉ được giao cho **một** consumer xử lý (các consumer **chia nhau** công việc, không phải ai cũng nhận bản sao của mọi message). Nếu một consumer phụ lấy message mà không hoàn tất/cập nhật trạng thái đúng luồng, các bài đó có thể bị giữ ở `Processing` hoặc không được chấm theo kỳ vọng của luồng chính.
 - **Đề xuất cách sửa:** Nếu muốn nhiều dịch vụ/bên cùng nhận thông báo khi một sự kiện xảy ra (ví dụ sự kiện chấm xong bài), chuyển từ gửi thẳng 1 queue sang dùng **Exchange kiểu `fanout`**, mỗi bên tiêu thụ (`Grading` / `Notification` / `AuditLog`) có **hàng đợi riêng** bind vào exchange đó để mỗi bên nhận một bản sao sự kiện độc lập.
-
----
-
-## 6. Bảng Phá thử (tối thiểu 4 dòng, 4 cột — có ca thiếu `answerText`)
-
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-| :--- | :--- | :--- | :--- |
-| `POST /api/submissions` thiếu `answerText` (để trống `""`) | Bị từ chối `400 Bad Request` hoặc lỗi nếu không validate chặt trước khi xử lý | Trả `400 Bad Request` khi kiểm tra đầu vào ở API (hoặc gây lỗi/kẹt `Unacked` nếu thiếu validation và ném lỗi trước `BasicAckAsync`) | Cần kiểm tra `answerText` ngay tại cửa vào API để từ chối sớm và không đẩy dữ liệu không hợp lệ vào hàng đợi |
-| `POST /api/submissions` gửi JSON hỏng cú pháp (`{ "assignmentId": 1...`) | API trả `400 Bad Request`, không vào queue | Trả `400 Bad Request`, thông điệp không được đưa vào hàng đợi | Lớp xử lý body/JSON từ chối payload sai định dạng trước khi gọi publisher |
-| Tắt `Grading.Worker` rồi gửi bài `POST /api/submissions` | API vẫn trả `202 Accepted`, queue tăng `Ready` | Trả `202 Accepted` ngay, `Ready` tăng trên RabbitMQ, bật worker lại thì chấm tiếp | Hàng đợi tách rời thời gian giữa producer và consumer; `durable` + `persistent` giữ việc không mất |
-| Tắt RabbitMQ (broker) rồi gọi `POST /api/submissions` | API báo lỗi không kết nối được tới broker | Trả lỗi `500` (`BrokerUnreachableException` / lỗi kết nối RabbitMQ) | Producer cần kết nối tới broker AMQP (cổng `5672`) để publish thông điệp |
-| Khai báo lại queue cùng tên nhưng khác tham số `durable` | Broker báo lỗi xung đột tham số | Lỗi `406 PRECONDITION_FAILED` (`inequivalent arg 'durable'`) | Hàng đợi đã tồn tại phải được khai báo với cùng tham số cấu hình |
-
----
-
-## 7. Trả lời ba câu hỏi đầu giờ
-
-1. **Chấm một bài mất 2 giây. Cách đồng bộ (gọi và chờ) và cách hàng đợi: máy khách nhận phản hồi sau bao nhiêu mili giây?**
-   - Cách đồng bộ phải chờ trọn thời gian xử lý (khoảng `2.000+ ms`, ví dụ $\approx 2.018\text{ ms}$). Cách dùng hàng đợi trả về **`202 Accepted` sau khoảng $\approx 10\text{ ms}$** (sau khi ghi nhận và đẩy job vào queue). Thời gian chấm thực tế của worker vẫn là $2\text{ giây}$ — hàng đợi không làm hàm chấm chạy nhanh hơn mà dời phần chờ ra khỏi kết nối HTTP.
-2. **Dịch vụ chấm bài tắt 10 phút đúng lúc nhiều sinh viên nộp bài trước hạn. Bài nộp đi đâu, có mất không?**
-   - Bài nộp vẫn được API tiếp nhận (`202 Accepted`) và nằm chờ trong hàng đợi RabbitMQ (`Ready` tăng). Với queue `durable: true` và message `Persistent = true`, bài không bị mất; khi worker bật lại sẽ lấy các bài tồn đọng ra chấm tiếp.
-3. **Chạy nhiều tiến trình chấm bài cùng lúc và gửi nhiều bài. Mỗi bài được chấm mấy lần, ai chấm bài nào?**
-   - Mỗi bài được giao cho **đúng một worker** đang rảnh xử lý (competing consumers), các worker chia nhau công việc. Nếu một worker sập trước khi `ACK`, thông điệp quay lại hàng đợi (`Ready`) và được giao lại cho worker khác (cơ chế *at-least-once*).
-
----
-
-## 8. Ảnh kết quả minh chứng (thư mục `images/`)
-
-### RabbitMQ & `TaskQueueDemo` (PI 6.2)
-
-**1. Giao diện quản trị RabbitMQ (`localhost:15672`):** `images/Bai6_b1_RabbitMQ_management.png`  
-![Giao diện quản trị RabbitMQ](images/Bai6_b1_RabbitMQ_management.png)
-
-**2. Tạo solution và các project:** `images/Bai6 - B2 tao solution.png`  
-![Tạo solution và project](images/Bai6%20-%20B2%20tao%20solution.png)
-
-**3. Định nghĩa hợp đồng dữ liệu / `TaskMessage`:** `images/Bai6_b3_hop_dong_TaskMessage.png`  
-![Hợp đồng TaskMessage](images/Bai6_b3_hop_dong_TaskMessage.png)
-
-**4. `MessageSender` gửi việc vào hàng đợi:** `images/Bai6 - B4 MessageSender gui viec.png`  
-![MessageSender gửi việc](images/Bai6%20-%20B4%20MessageSender%20gui%20viec.png)
-
-**5. Cấu hình khởi tạo `TaskProcessor`:** `images/Bai6_b5_TaskProcessor_Program.png`  
-![Cấu hình TaskProcessor Program](images/Bai6_b5_TaskProcessor_Program.png)
-
-**6. Consumer nhận thông điệp trong worker:** `images/Bai6_b6_QueueWorker_consumer.png`  
-![QueueWorker consumer](images/Bai6_b6_QueueWorker_consumer.png)
-
-**7. Cơ chế `ACK` / `NACK` của worker:** `images/Bai6_b7_worker_ack_nack.png`  
-![Worker ACK / NACK](images/Bai6_b7_worker_ack_nack.png)
-
-**8. Cấu hình `appsettings` cho worker `W2`:** `images/Bai6_pi62_b8_appsettings_w2.png`  
-![Cấu hình appsettings W2](images/Bai6_pi62_b8_appsettings_w2.png)
-
-**9. Luyện tập mức ưu tiên `3`:** `images/Bai6_luyen_tap_pi62_uu_tien_3.png`  
-![Luyện tập mức ưu tiên 3](images/Bai6_luyen_tap_pi62_uu_tien_3.png)
-
-### `AsyncQueueSubmissionSystem` (PI 6.3)
-
-**10. Kiểm tra `POST` trả `202 Accepted` và hàng đợi có `Ready = 4`:** `images/Bai6_pi63_b3_kiem_tra_202_ready_4.png`  
-![Kiểm tra 202 và Ready = 4](images/Bai6_pi63_b3_kiem_tra_202_ready_4.png)
-
-**11. Kiểm tra hàng đợi `Ready = 4` và worker chấm bài:** `images/Bai6_pi63_b3_b5_kiem_tra_ready_4_va_worker_cham.png`  
-![Kiểm tra Ready = 4 và worker chấm](images/Bai6_pi63_b3_b5_kiem_tra_ready_4_va_worker_cham.png)
-
-**12. `Grading.Worker` chấm bài nền và in kết quả:** `images/Bai6_E5_Grading_Worker_cham_bai.png`  
-![Grading.Worker chấm bài](images/Bai6_E5_Grading_Worker_cham_bai.png)
-
-**13. Kiểm tra truy vấn trạng thái theo `statusUrl`:** `images/Bai6_pi63_b6_kiem_tra_statusUrl.png`  
-![Kiểm tra statusUrl](images/Bai6_pi63_b6_kiem_tra_statusUrl.png)
-
-### Bài tập cuối chương (BT1 & BT4)
-
-**14. BT1 — Kiểm thử `priority = 3` và các ca trả `400` (`priority = 9`, thiếu `answerText`):** `images/Bai6_BT1_priority_va_400.png`  
-![Minh chứng BT1 priority và 400](images/Bai6_BT1_priority_va_400.png)
-
-**15. BT4 — Nhiều worker cùng nghe một queue và chia nhau xử lý bài nộp:** `images/Bai6_BT4_cung_queue_chia_nhau.png`  
-![Minh chứng BT4 cùng queue chia nhau](images/Bai6_BT4_cung_queue_chia_nhau.png)

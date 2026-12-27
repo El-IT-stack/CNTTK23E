@@ -11,11 +11,17 @@ public sealed class Worker : BackgroundService
 {
     private readonly RabbitMqOptions _options;
     private readonly ILogger<Worker> _logger;
+    private readonly string _workerName;
+    private readonly int _gradingDelaySeconds;
 
     public Worker(IOptions<RabbitMqOptions> options, ILogger<Worker> logger)
     {
         _options = options.Value;
         _logger = logger;
+        _workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
+        _gradingDelaySeconds = int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var delay) && delay > 0
+            ? delay
+            : 2;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -67,22 +73,29 @@ public sealed class Worker : BackgroundService
                             return;
                         }
 
+                        var redeliveredTag = ea.Redelivered ? " GIAO LAI" : string.Empty;
                         _logger.LogInformation(
-                            "Grading Submission {SubmissionId} (Student: {StudentId}, Priority: {Priority})...",
+                            "[{Worker}] Nhan submission {SubmissionId} (Student: {StudentId}, priority={Priority}){Redelivered}, cham {Delay}s...",
+                            _workerName,
                             job.SubmissionId,
                             job.StudentId,
-                            job.Priority);
+                            job.Priority,
+                            redeliveredTag,
+                            _gradingDelaySeconds);
 
                         // Simulate grading workload
-                        await Task.Delay(2000, stoppingToken);
+                        await Task.Delay(TimeSpan.FromSeconds(_gradingDelaySeconds), stoppingToken);
 
-                        var score = Math.Clamp(60 + (job.AnswerText.Length % 41), 0, 100);
+                        var score = job.AnswerText.Length >= 80 ? 10
+                            : job.AnswerText.Length >= 40 ? 8
+                            : job.AnswerText.Length >= 12 ? 6
+                            : 3;
                         var result = new GradingResultMessage(
                             SubmissionId: job.SubmissionId,
                             StudentId: job.StudentId,
                             Priority: job.Priority,
                             Score: score,
-                            Feedback: score >= 80 ? "Good work" : "Acceptable",
+                            Feedback: score >= 8 ? "Good work" : "Acceptable",
                             GradedAtUtc: DateTimeOffset.UtcNow);
 
                         var resultBytes = JsonSerializer.SerializeToUtf8Bytes(result);
@@ -104,9 +117,13 @@ public sealed class Worker : BackgroundService
                         await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
 
                         _logger.LogInformation(
-                            "Completed & ACKed Submission {SubmissionId} (Score: {Score})",
+                            "[{Worker}] Da cham submission {SubmissionId}: score={Score}, student={StudentId}, priority={Priority}{Redelivered}",
+                            _workerName,
                             job.SubmissionId,
-                            score);
+                            score,
+                            job.StudentId,
+                            job.Priority,
+                            redeliveredTag);
                     }
                     catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                     {

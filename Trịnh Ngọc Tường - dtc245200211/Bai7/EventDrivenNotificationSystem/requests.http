@@ -1,0 +1,43 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+# Chạy ca 3 trước ca 4 và ca 5; lấy mã từ phản hồi lần nộp mới nhất.
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. Mong đợi: 200 - Submission.Api chạy
+GET {{api}}/
+
+### 2. Mong đợi: 200 - Notification.Api chạy
+GET {{noti}}/
+
+### 3. Mong đợi: 202 Processing - nộp bài
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200211",
+  "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan."
+}
+
+### 4. Mong đợi: 200 Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Mong đợi: 200 Graded sau khi hệ thống chấm xong
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 404 - chưa có thông báo cho bài này
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mong đợi: 404 - bài nộp không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400 - JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+
+### 9. Mong đợi: 200 - SignalR hub sẵn sàng
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

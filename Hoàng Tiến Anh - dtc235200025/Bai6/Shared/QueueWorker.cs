@@ -60,6 +60,13 @@ public sealed class QueueWorker(IConfiguration config, ILogger<QueueWorker> log,
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { /* Closing connection requeues unacked delivery. */ }
             catch (Exception ex) when (ex is JsonException or FormatException or KeyNotFoundException or InvalidOperationException)
             {
+                if (mode.Kind == "grading" && config.GetValue<bool>("Lab:SlideFaults"))
+                {
+                    // PT1 reproduces the lecture's missing-ACK bug; closing this
+                    // connection releases the delivery for a normal worker to reject.
+                    log.LogError(ex, "[{Worker}] PT1 Lab:SlideFaults=true: worker loi; khong ACK/NACK, Unacked=1", name);
+                    return;
+                }
                 nacks++;
                 log.LogWarning(ex, "[{Worker}] Thong diep hong -> nack requeue=false", name);
                 await channel.BasicNackAsync(ea.DeliveryTag, false, false, stoppingToken);

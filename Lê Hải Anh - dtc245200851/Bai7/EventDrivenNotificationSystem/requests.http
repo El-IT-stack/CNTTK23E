@@ -1,0 +1,58 @@
+# Lê Hải Anh - dtc245200851. Chạy API, Notification, Worker trước.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 85101
+
+### 1. Submission.Api
+# Mong đợi: 200, có MSSV
+GET {{api}}/
+
+### 2. Notification.Api
+# Mong đợi: 200, student=dtc245200851
+GET {{noti}}/
+
+### 3. Nộp bài (lần đầu sau khi khởi động API là 85101)
+# Mong đợi: 202 Processing, Location; cập nhật @id theo phản hồi nếu đã nộp trước đó
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200851", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Trạng thái ở API vẫn Processing
+# Mong đợi: 200 Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Đợi ít nhất 2 giây sau ca 3
+# Mong đợi: 200 Graded, score=8, studentId đúng MSSV
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Chưa có kết quả
+# Mong đợi: 404
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mã bài không tồn tại
+# Mong đợi: 404
+GET {{api}}/api/submissions/99999
+
+### 8. JSON hỏng có chủ ý
+# Mong đợi: 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. SignalR negotiate
+# Mong đợi: 200 có connectionId và availableTransports
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+
+### 10. Hub không phải trang web thường
+# Mong đợi: 400 Connection ID required
+GET {{noti}}/hubs/submissions
+
+### 11. Thiếu answerText
+# Mong đợi: 400, không publish job
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200851" }

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\EduSubmit.Contracts\EduSubmit.Contracts.csproj" />
+    <Compile Include="..\EduSubmit.Contracts\Messages.cs" Link="Messages.cs" />
   </ItemGroup>
 
   <ItemGroup>

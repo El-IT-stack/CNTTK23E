@@ -1,0 +1,21 @@
+[dtc245200363] Subscriber dang lang nghe: exchange=demo.events, pattern=#
+[dtc245200363] Queue: demo.subscriber.hash
+[dtc245200363] Nhan Ctrl+C de dung.
+[dtc245200363] [09:54:12] Nhan: EVT-0363-b57e46 [order.created] v1.0 - Su kien order.created
+[dtc245200363] [09:54:12] Nhan: EVT-0363-50e0ef [order.paid] v1.0 - Su kien order.paid
+[dtc245200363] [09:54:13] Nhan: EVT-0363-c428cf [order.shipped] v1.0 - Su kien order.shipped
+[dtc245200363] [09:54:13] Nhan: EVT-0363-0e8844 [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [09:54:14] Nhan: EVT-0363-367be6 [user.updated] v1.0 - Su kien user.updated
+[dtc245200363] [09:56:16] Nhan: EVT-0363-c8cc93 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200363] [09:56:16] Bo qua trung lap: EVT-0363-c8cc93
+[dtc245200363] [09:56:19] Nhan: EVT-0363-dd767e [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)
+[dtc245200363] [09:56:22] Nhan: EVT-0363-88a568 [order.created.v2] v1.0 - Su kien order.created.v2 #1
+[dtc245200363] [09:56:23] Nhan: EVT-0363-f38d30 [order.created.v2] v1.0 - Su kien order.created.v2 #2
+[dtc245200363] [09:56:23] Nhan: EVT-0363-873521 [order.created.v2] v1.0 - Su kien order.created.v2 #3
+[dtc245200363] [10:19:54] Nhan: EVT-0363-29c465 [order.created] v1.0 - Su kien order.created
+[dtc245200363] [10:19:55] Nhan: EVT-0363-32d07b [order.paid] v1.0 - Su kien order.paid
+[dtc245200363] [10:19:55] Nhan: EVT-0363-42e325 [order.shipped] v1.0 - Su kien order.shipped
+[dtc245200363] [10:19:56] Nhan: EVT-0363-68054b [user.registered] v1.0 - Su kien user.registered
+[dtc245200363] [10:19:56] Nhan: EVT-0363-f5648f [user.updated] v1.0 - Su kien user.updated
+[dtc245200363] [10:31:11] Nhan: EVT-0363-070d6b [order.created.v2] v1.0 - Su kien order.created.v2 #1
+[dtc245200363] [10:34:03] Nhan: EVT-0363-f2c679 [order.created.v2] v1.0 - Su kien order.created.v2 #1

@@ -53,14 +53,10 @@ dotnet run --project src/MessageSender -- 3 gap 3
 
 ---
 
-## 3. Ảnh minh chứng kết quả (chụp trực tiếp trong Terminal IDE)
+## 3. Ảnh minh chứng kết quả
 
-### Ảnh 1: Gửi 5 công việc khi chưa bật worker → `demo.task.queue` (`Ready = 5, Unacked = 0, durable = true`)
-![TaskQueueDemo Ready 5](../AnhKetQua/02a-messagesender-ready-5.png)
-
-### Ảnh 2: Hai worker `W1` và `W2` chia việc, xử lý `tam-thoi` (`nack, requeue=true` → `GIAO LAI`), `hong` (`nack, requeue=false`) và `gap 3` (`uu tien 3 -> 1s`)
-![TaskQueueDemo Worker W1](../AnhKetQua/02b-taskprocessor-w1-ack-nack.png)
-![TaskQueueDemo Worker W2](../AnhKetQua/02c-taskprocessor-w2-ack-nack.png)
+- Chạy đúng `MessageSender`, `TaskProcessor`, `Submission.Api`, `Grading.Worker`: ![CD1](../anh/CD1.png)
+- Trang quản trị RabbitMQ `http://localhost:15672/#/queues` (`demo.task.queue` & `edusubmit.grading.jobs`): ![CD2](../anh/CD2.png)
 
 ---
 

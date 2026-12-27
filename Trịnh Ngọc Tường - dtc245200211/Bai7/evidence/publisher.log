@@ -1,0 +1,13 @@
+[dtc245200211] [10:49:58] Da phat EVT-0211-6d8405 key=order.created (155 byte)
+[dtc245200211] [10:49:58] Da phat EVT-0211-7b7319 key=order.paid (149 byte)
+[dtc245200211] [10:49:58] Da phat EVT-0211-9c6683 key=order.shipped (154 byte)
+[dtc245200211] [10:49:58] Da phat EVT-0211-2ea126 key=user.registered (157 byte)
+[dtc245200211] [10:49:58] Da phat EVT-0211-65e74f key=user.updated (153 byte)
+[dtc245200211] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.
+[dtc245200211] [10:50:01] Da phat EVT-0211-5c9f1c key=order.paid (158 byte)
+[dtc245200211] [10:50:01] Da phat EVT-0211-5c9f1c key=order.paid (166 byte)
+[dtc245200211] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.
+[dtc245200211] [10:50:02] Da phat EVT-0211-1b09f4 key=order.created (193 byte)
+[dtc245200211] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.
+[dtc245200211] [10:50:03] Da phat EVT-0211-652f1e key=order.created.v2 (164 byte)
+[dtc245200211] Xong. Publisher khong biet ai da nhan - do la viec cua exchange.

@@ -1,57 +1,72 @@
 @baseUrl = http://localhost:5000
 
-### 1. Health check RabbitMQ connection
+### 0. Kiểm tra dịch vụ gốc (Root endpoint)
+# Mong đợi: 200 OK, trả về thông tin service = "Submission.Api", status = "Running", queue = "edusubmit.grading.jobs"
+GET {{baseUrl}}/
+
+### 1. Kiểm tra kết nối RabbitMQ (Health Check)
+# Mong đợi: 200 OK, status = "Healthy", rabbitmq = "Connected" (nếu tắt RabbitMQ trả 503 Service Unavailable)
 GET {{baseUrl}}/health
 
-### 2. Submit valid assignment (Priority 1 - High) -> 202 Accepted
-# @name submitHigh
+### 2. Nộp bài hợp lệ (Priority 1 - Thường)
+# Mong đợi: 202 Accepted, header Location trỏ tới /api/submissions/{submissionId}, status = "Queued"
+# @name submitNormal
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
-  "studentId": "SV001",
+  "studentId": "dtc245200309",
   "assignmentId": "BT6",
   "answerText": "RabbitMQ durable queue ensures messages survive broker restarts when Persistent=true.",
   "priority": 1
 }
 
-### 3. Submit valid assignment (Priority 2 - Normal) -> 202 Accepted
+### 3. Nộp bài hợp lệ (Priority 2 - Cao)
+# Mong đợi: 202 Accepted, trả về submissionId và status = "Queued"
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "studentId": "SV002",
   "assignmentId": "BT6",
-  "answerText": "Using BasicQos prefetch=1 with autoAck=false prevents worker overload.",
+  "answerText": "Using BasicQos prefetch=1 with autoAck=false prevents worker overload and enables fair dispatch.",
   "priority": 2
 }
 
-### 4. Submit valid assignment (Priority 3 - Low) -> 202 Accepted
+### 4. Nộp bài hợp lệ (Priority 3 - Khẩn, BT1)
+# Mong đợi: 202 Accepted, Grading.Worker in log kèm priority=3 và chấm điểm thành công
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "studentId": "SV003",
   "assignmentId": "BT6",
-  "answerText": "AsyncQueueSubmissionSystem decouples Submission.Api from Grading.Worker.",
+  "answerText": "AsyncQueueSubmissionSystem decouples Submission.Api from Grading.Worker via RabbitMQ.",
   "priority": 3
 }
 
-### 5. Get submission status by ID (replace with submissionId from case 2)
-GET {{baseUrl}}/api/submissions/{{submitHigh.response.body.submissionId}}
+### 5. Truy vấn trạng thái bài nộp vừa gửi
+# Mong đợi: 200 OK, trả về thông tin bài nộp (Queued/Processing hoặc Graded nếu worker đã chấm xong)
+GET {{baseUrl}}/api/submissions/{{submitNormal.response.body.submissionId}}
 
-### 6. Validation error: missing studentId -> 400 Bad Request
+### 6. Truy vấn bài nộp không tồn tại
+# Mong đợi: 404 Not Found kèm thông báo không tìm thấy submission
+GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000009999
+
+### 7. Phá thử / Validation: Thiếu studentId
+# Mong đợi: 400 Bad Request, lỗi validation studentId, không đẩy job vào RabbitMQ
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "studentId": "",
   "assignmentId": "BT6",
-  "answerText": "Sample answer",
+  "answerText": "Sample answer text for validation test",
   "priority": 2
 }
 
-### 7. Validation error: missing answerText -> 400 Bad Request
+### 8. Phá thử / Validation: Thiếu answerText (bắt buộc)
+# Mong đợi: 400 Bad Request, lỗi validation answerText, không đẩy job vào hàng đợi (tránh worker lỗi kẹt Unacked)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -62,14 +77,34 @@ Content-Type: application/json
   "priority": 2
 }
 
-### 8. Validation error: priority out of range (1..3) -> 400 Bad Request
+### 9. Validation BT1: Priority ngoài khoảng 1..3 (priority = 9)
+# Mong đợi: 400 Bad Request, lỗi validation priority must be between 1 and 3
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "studentId": "SV005",
   "assignmentId": "BT6",
-  "answerText": "Priority 5 should fail validation.",
-  "priority": 5
+  "answerText": "Priority 9 should fail validation according to BT1.",
+  "priority": 9
 }
 
+### 10. Phá thử: JSON hỏng cú pháp
+# Mong đợi: 400 Bad Request, Minimal API từ chối khi đọc body JSON hỏng, không đẩy vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 11. Phá thử: Tắt RabbitMQ rồi POST nộp bài
+# Ghi chú: Chạy `Stop-Service RabbitMQ` (hoặc tắt container RabbitMQ) trước khi gửi request này.
+# Mong đợi: 500 Internal Server Error (BrokerUnreachableException) vì API không kết nối được tới broker.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV006",
+  "assignmentId": "BT6",
+  "answerText": "Test submitting when RabbitMQ broker is stopped.",
+  "priority": 1
+}

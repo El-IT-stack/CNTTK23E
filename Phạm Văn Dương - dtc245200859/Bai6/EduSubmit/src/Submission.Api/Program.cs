@@ -29,19 +29,18 @@ app.MapPost("/api/submissions", async (
     if (request is null ||
         request.AssignmentId <= 0 ||
         string.IsNullOrWhiteSpace(request.StudentCode) ||
-        string.IsNullOrWhiteSpace(request.RepositoryUrl) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+        string.IsNullOrWhiteSpace(request.RepositoryUrl))
     {
         return Results.BadRequest(new ApiError(
             "INVALID_SUBMISSION",
-            "AssignmentId, studentCode, repositoryUrl va answerText khong duoc de trong."));
+            "AssignmentId, studentCode va repositoryUrl khong duoc de trong."));
     }
 
     var submission = store.Create(
         request.AssignmentId,
         request.StudentCode.Trim(),
         request.RepositoryUrl.Trim(),
-        request.AnswerText.Trim());
+        request.AnswerText?.Trim() ?? string.Empty);
 
     try
     {
@@ -61,7 +60,7 @@ app.MapPost("/api/submissions", async (
         return Results.Problem(
             title: "RabbitMQ khong san sang",
             detail: exception.Message,
-            statusCode: StatusCodes.Status503ServiceUnavailable);
+            statusCode: StatusCodes.Status500InternalServerError);
     }
 
     return Results.Accepted(
@@ -264,6 +263,27 @@ public sealed class GradingResultConsumer : BackgroundService
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await ConsumeResultsAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception exception)
+            {
+                logger.LogWarning(exception,
+                    "RabbitMQ chua san sang; thu lai ket noi queue ket qua sau 2 giay");
+                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+            }
+        }
+    }
+
+    private async Task ConsumeResultsAsync(CancellationToken stoppingToken)
     {
         var factory = new ConnectionFactory
         {

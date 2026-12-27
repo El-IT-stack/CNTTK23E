@@ -45,10 +45,18 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
-    if (job is null || string.IsNullOrWhiteSpace(job.StudentId) || string.IsNullOrWhiteSpace(job.AnswerText))
+    if (job is null || string.IsNullOrWhiteSpace(job.StudentId))
     {
         Console.Error.WriteLine($"[{workerName}] Thong diep khong hop le, nack requeue=false: {json}");
         await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
+
+    if (string.IsNullOrWhiteSpace(job.AnswerText))
+    {
+        // PT1 deliberately demonstrates a consumer failure before ACK/NACK.
+        // Leave the delivery unacknowledged so RabbitMQ shows Unacked = 1.
+        Console.Error.WriteLine($"[{workerName}] LOI cham bai #{job.SubmissionId}: answerText bi thieu; message chua ack, Unacked tang.");
         return;
     }
 
