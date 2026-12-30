@@ -1,6 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Booking.Contracts/Booking.Contracts.csproj" />
+    <Project Path="src/Schedule.Grpc/Schedule.Grpc.csproj" />
     <Project Path="src/Booking.Api/Booking.Api.csproj" />
+    <Project Path="src/Queue.Worker/Queue.Worker.csproj" />
+    <Project Path="src/Notification.Api/Notification.Api.csproj" />
     <Project Path="src/Booking.Client/Booking.Client.csproj" />
   </Folder>
 </Solution>

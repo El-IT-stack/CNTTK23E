@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>An Tâm Care — Đặt lịch khám &amp; Hàng đợi trực tiếp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0037B0',
+            'primary-hover': '#1D4ED8',
+            'surface-bg': '#F7F9FC',
+            'surface-low': '#F0F4FA',
+            'surface-tab': '#E8EEF7',
+            borderline: '#C4C5D7',
+            ink: '#1A1B23',
+            muted: '#434655',
+            success: '#15803D',
+            'success-bg': '#DCFCE7',
+            'success-ink': '#14532D',
+            warning: '#B45309',
+            'warning-bg': '#FEF3C7',
+            'warning-ink': '#78350F',
+            danger: '#BA1A1A',
+            'danger-bg': '#FFDAD6',
+            'danger-ink': '#93000A',
+            rosechip: '#FFEDEB',
+            roseink: '#69000E'
+          },
+          fontFamily: {
+            headline: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-surface-bg text-ink font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Shared App Shell Header (bám sát mẫu An Tâm Care) -->
+  <header class="sticky top-0 z-30 bg-surface-bg/95 backdrop-blur border-b border-borderline">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <a href="#booking" class="flex items-center gap-2.5 shrink-0" onclick="App.switchTab('booking'); return false;">
+          <div class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">medical_services</span>
+          </div>
+          <div>
+            <p class="font-headline text-[15px] font-bold leading-tight text-ink">An Tâm Care</p>
+            <p class="text-[12px] text-muted leading-tight">Phòng khám Đa khoa</p>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <!-- Trạng thái SignalR Realtime -->
+          <span id="rt-badge" role="status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-surface-tab text-muted border border-borderline">
+            <span id="rt-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="rt-text">Đang kết nối...</span>
+          </span>
+
+          <!-- Nút tài khoản / Đăng nhập -->
+          <button id="auth-btn" type="button" onclick="App.openAuthModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-borderline text-[13px] font-semibold text-ink hover:bg-surface-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors min-h-[40px]">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">person</span>
+            <span id="auth-label" class="max-w-[120px] truncate">Đăng nhập</span>
+          </button>
+
+          <button id="logout-btn" type="button" hidden onclick="App.logout()" aria-label="Đăng xuất"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white border border-borderline text-muted hover:text-danger hover:bg-danger-bg/40 transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Tabs Navigation -->
+      <nav aria-label="Điều hướng chính">
+        <div role="tablist" class="flex overflow-x-auto gap-1 p-1 rounded-lg bg-surface-tab border border-borderline">
+          <button role="tab" data-tab="booking" aria-selected="true" onclick="App.switchTab('booking')"
+            class="nav-tab flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-[13px] font-semibold whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+            <span>Đặt lịch khám</span>
+          </button>
+          <button role="tab" data-tab="queue" aria-selected="false" onclick="App.switchTab('queue')"
+            class="nav-tab flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-[13px] font-semibold whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">confirmation_number</span>
+            <span>Hàng đợi trực tiếp</span>
+          </button>
+          <button role="tab" data-tab="history" aria-selected="false" onclick="App.switchTab('history')"
+            class="nav-tab flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-[13px] font-semibold whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_note</span>
+            <span>Lịch hẹn</span>
+          </button>
+          <button role="tab" data-tab="staff" id="tab-staff" hidden aria-selected="false" onclick="App.switchTab('staff')"
+            class="nav-tab flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-[13px] font-semibold whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stethoscope</span>
+            <span>Điều phối</span>
+          </button>
+          <button role="tab" data-tab="admin" id="tab-admin" hidden aria-selected="false" onclick="App.switchTab('admin')"
+            class="nav-tab flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-[13px] font-semibold whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Quản trị</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-28">
+
+    <!-- Banner mất kết nối SignalR -->
+    <div id="rt-alert" hidden role="alert" class="mb-4 px-4 py-2.5 rounded-lg bg-warning-bg border border-amber-300 text-warning-ink text-[13px] flex items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">wifi_off</span>
+        <span>Mất kết nối thời gian thực. Hệ thống đang tự động kết nối lại...</span>
+      </span>
+      <button type="button" onclick="App.refreshCurrentTab()" class="font-semibold underline shrink-0">Đồng bộ ngay</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: ĐẶT LỊCH KHÁM                                                -->
+    <!-- =================================================================== -->
+    <section id="view-booking" class="flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-[22px] sm:text-[26px] font-bold text-ink">Đặt lịch khám cho gia đình</h1>
+          <p class="text-[14px] text-muted mt-1">Chọn chuyên khoa, bác sĩ và khung giờ trống để nhận số thứ tự trực tuyến.</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input id="doctor-search" type="search" placeholder="Tìm bác sĩ, chuyên khoa..." oninput="App.filterDoctors()"
+            class="w-full pl-9 pr-3 py-2 rounded-lg border border-borderline bg-white text-[14px] focus:border-primary focus:ring-primary min-h-[42px]">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cột trái: Chuyên khoa + Bác sĩ -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div>
+            <h2 class="font-headline text-[15px] font-semibold text-ink mb-2.5">Chuyên khoa</h2>
+            <div id="specialty-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="font-headline text-[15px] font-semibold text-ink">Bác sĩ &amp; ngày khám</h2>
+              <span id="selected-date-label" class="font-mono text-[12px] font-semibold text-muted tabular-nums"></span>
+            </div>
+
+            <div id="date-strip" class="grid grid-cols-3 gap-2 mb-4"></div>
+
+            <div id="doctor-list" class="flex flex-col gap-3">
+              <div class="skeleton h-20 rounded-xl"></div>
+              <div class="skeleton h-20 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Khung giờ & Xác nhận đặt lịch -->
+        <div class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-36">
+          <div class="bg-white border border-borderline rounded-xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-[15px] font-semibold text-ink">Khung giờ còn trống</h2>
+              <span class="text-[12px] font-semibold text-muted">30 phút/khung</span>
+            </div>
+
+            <div id="slot-grid" class="grid grid-cols-3 gap-2">
+              <p class="col-span-3 text-[13px] text-muted">Chọn bác sĩ để xem khung giờ...</p>
+            </div>
+
+            <div>
+              <label for="booking-reason" class="block text-[13px] font-semibold text-ink mb-1">Triệu chứng / lý do khám (tùy chọn)</label>
+              <input id="booking-reason" type="text" maxlength="200" placeholder="Ví dụ: Sốt nhẹ, ho 2 ngày..."
+                class="w-full px-3 py-2 rounded-lg border border-borderline bg-surface-bg text-[14px] focus:border-primary focus:ring-primary min-h-[42px]">
+            </div>
+
+            <div id="guest-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-borderline">
+              <div>
+                <label for="guest-name" class="block text-[12px] font-semibold text-muted mb-1">Họ tên bệnh nhân</label>
+                <input id="guest-name" type="text" placeholder="Nguyễn Văn A"
+                  class="w-full px-3 py-2 rounded-lg border border-borderline bg-white text-[14px] min-h-[40px]">
+              </div>
+              <div>
+                <label for="guest-phone" class="block text-[12px] font-semibold text-muted mb-1">Số điện thoại</label>
+                <input id="guest-phone" type="tel" placeholder="0912345678"
+                  class="w-full px-3 py-2 rounded-lg border border-borderline bg-white text-[14px] min-h-[40px]">
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-borderline flex flex-col gap-3">
+              <div class="flex items-center justify-between text-[13px] gap-2">
+                <span id="summary-doctor" class="font-semibold text-ink truncate">Chưa chọn bác sĩ</span>
+                <span id="summary-time" class="font-mono font-semibold text-primary tabular-nums shrink-0">—</span>
+              </div>
+              <button id="confirm-booking-btn" type="button" onclick="App.submitBooking()" disabled
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary text-white text-[14px] font-semibold hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+                <span id="confirm-btn-text">Chọn khung giờ để đặt lịch</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thông báo sau khi đặt lịch (202 Accepted -> SignalR cấp số) -->
+          <article id="booking-result" hidden role="status" class="bg-success-bg border border-green-300 rounded-xl p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-success-ink">
+                <span id="result-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">hourglass_top</span>
+                <h3 id="result-title" class="font-headline text-[15px] font-bold">Đã tiếp nhận yêu cầu</h3>
+              </div>
+              <span id="result-ticket" class="font-mono text-[15px] font-bold text-success-ink tabular-nums">Đang cấp số...</span>
+            </div>
+            <p id="result-detail" class="text-[13px] text-success-ink"></p>
+            <button type="button" onclick="App.switchTab('queue')" class="self-start inline-flex items-center gap-1 text-[13px] font-semibold text-primary underline mt-1">
+              <span>Theo dõi hàng đợi trực tiếp</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: HÀNG ĐỢI TRỰC TIẾP                                           -->
+    <!-- =================================================================== -->
+    <section id="view-queue" hidden class="flex flex-col gap-6">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-[22px] font-bold text-ink">Số thứ tự của bạn</h1>
+          <p class="text-[13px] text-muted">Cập nhật lúc <span id="queue-updated-at" class="font-mono font-semibold tabular-nums">--:--</span></p>
+        </div>
+        <button type="button" onclick="App.loadQueues()" aria-label="Làm mới hàng đợi"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-borderline text-[13px] font-semibold text-ink hover:bg-surface-low transition-colors min-h-[40px]">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span class="hidden sm:inline">Làm mới</span>
+        </button>
+      </div>
+
+      <!-- Hero Ticket Card -->
+      <article id="hero-ticket-card" class="bg-white border-2 border-primary rounded-xl p-5 sm:p-6 flex flex-col gap-4"></article>
+
+      <!-- Live Rooms Calling Now -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-[18px] font-bold text-ink">Đang gọi tại các phòng khám</h2>
+          <span id="active-rooms-count" class="text-[12px] font-semibold text-muted">—</span>
+        </div>
+        <div id="live-rooms-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: LỊCH HẸN CỦA TÔI & HỒ SƠ                                     -->
+    <!-- =================================================================== -->
+    <section id="view-history" hidden class="flex flex-col gap-6">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-[22px] font-bold text-ink">Lịch hẹn của tôi</h1>
+          <p class="text-[13px] text-muted">Dữ liệu tổng hợp qua GraphQL (<code class="font-mono text-[12px]">patientOverview</code>).</p>
+        </div>
+        <button type="button" onclick="App.loadHistory()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-borderline text-[13px] font-semibold hover:bg-surface-low min-h-[40px]">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span>Tải lại</span>
+        </button>
+      </div>
+      <div id="history-content" class="flex flex-col gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: ĐIỀU PHỐI BÁC SĨ / NHÂN VIÊN                                 -->
+    <!-- =================================================================== -->
+    <section id="view-staff" hidden class="flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-[22px] font-bold text-ink">Điều phối hàng đợi &amp; Gọi lượt</h1>
+          <p class="text-[13px] text-muted">Dữ liệu đọc qua GraphQL (<code class="font-mono text-[12px]">doctorDashboard</code>), cập nhật thời gian thực qua RabbitMQ + SignalR.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="staff-doctor-select" onchange="App.loadStaffDashboard()"
+            class="rounded-lg border border-borderline bg-white text-[14px] px-3 py-2 min-h-[42px]"></select>
+          <button type="button" onclick="App.callNext()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-[14px] font-semibold hover:bg-primary-hover min-h-[42px] whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+            <span>Gọi lượt tiếp</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="staff-dashboard-content" class="flex flex-col gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: QUẢN TRỊ VIÊN                                                -->
+    <!-- =================================================================== -->
+    <section id="view-admin" hidden class="flex flex-col gap-6">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-[22px] font-bold text-ink">Tổng quan &amp; Quản trị hệ thống</h1>
+          <p class="text-[13px] text-muted">Truy vấn qua GraphQL (<code class="font-mono text-[12px]">managementDashboard</code>) và API quản trị.</p>
+        </div>
+        <button type="button" onclick="App.loadAdminDashboard()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-borderline text-[13px] font-semibold hover:bg-surface-low min-h-[40px]">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span>Làm mới</span>
+        </button>
+      </div>
+
+      <div id="admin-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Form tạo lịch khung giờ mới -->
+        <div class="bg-white border border-borderline rounded-xl p-5 flex flex-col gap-3">
+          <h2 class="font-headline text-[16px] font-bold text-ink">Tạo lịch &amp; khung giờ khám</h2>
+          <form onsubmit="App.createSlots(event)" class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label class="block text-[12px] font-semibold text-muted mb-1">Bác sĩ</label>
+              <select id="admin-slot-doctor" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]"></select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Ngày làm việc</label>
+              <input id="admin-slot-date" type="date" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Thời lượng (phút)</label>
+              <input id="admin-slot-minutes" type="number" value="30" min="15" max="90" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Giờ bắt đầu</label>
+              <input id="admin-slot-start" type="time" value="08:00" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Giờ kết thúc</label>
+              <input id="admin-slot-end" type="time" value="11:30" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <button type="submit" class="col-span-2 py-2.5 px-4 rounded-lg bg-primary text-white text-[14px] font-semibold hover:bg-primary-hover min-h-[42px]">
+              Tạo khung giờ tự động
+            </button>
+          </form>
+        </div>
+
+        <!-- Form thêm bác sĩ mới -->
+        <div class="bg-white border border-borderline rounded-xl p-5 flex flex-col gap-3">
+          <h2 class="font-headline text-[16px] font-bold text-ink">Thêm bác sĩ mới</h2>
+          <form onsubmit="App.createDoctor(event)" class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label class="block text-[12px] font-semibold text-muted mb-1">Họ tên bác sĩ</label>
+              <input id="admin-doc-name" type="text" required placeholder="BS. Phạm Thu Hà" class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Chuyên khoa</label>
+              <select id="admin-doc-spec" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]"></select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Phòng khám</label>
+              <select id="admin-doc-clinic" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]"></select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Mã tiền tố phiếu</label>
+              <input id="admin-doc-prefix" type="text" maxlength="2" value="D" required class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-muted mb-1">Mô tả ngắn</label>
+              <input id="admin-doc-desc" type="text" placeholder="Chuyên khoa..." class="w-full rounded-lg border border-borderline text-[14px] min-h-[40px]">
+            </div>
+            <button type="submit" class="col-span-2 py-2.5 px-4 rounded-lg bg-primary text-white text-[14px] font-semibold hover:bg-primary-hover min-h-[42px]">
+              Thêm bác sĩ
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bảng tài khoản người dùng -->
+      <div class="bg-white border border-borderline rounded-xl overflow-hidden">
+        <div class="px-5 py-3 border-b border-borderline flex items-center justify-between">
+          <h2 class="font-headline text-[16px] font-bold text-ink">Quản lý tài khoản &amp; phân quyền</h2>
+          <a href="/swagger" target="_blank" class="text-[13px] font-semibold text-primary underline">Swagger API</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-[13px]">
+            <thead class="bg-surface-low text-muted border-b border-borderline">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">Họ tên</th>
+                <th class="px-4 py-2.5 font-semibold">Email</th>
+                <th class="px-4 py-2.5 font-semibold">Vai trò</th>
+                <th class="px-4 py-2.5 font-semibold">Trạng thái</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-borderline"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom quick bar -->
+  <footer class="border-t border-borderline bg-white py-3 px-4 text-center text-[12px] text-muted">
+    An Tâm Care · Đề tài 09 — RESTful API · SignalR · GraphQL · gRPC · RabbitMQ · MySQL (Laragon) ·
+    <a href="/swagger" target="_blank" class="text-primary font-semibold hover:underline">Swagger</a> ·
+    <a href="/graphql" target="_blank" class="text-primary font-semibold hover:underline">GraphQL IDE</a> ·
+    <a href="/health/ready" target="_blank" class="text-primary font-semibold hover:underline">Health</a>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" hidden class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="bg-white rounded-2xl border border-borderline w-full max-w-md p-6 flex flex-col gap-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 id="auth-modal-title" class="font-headline text-[18px] font-bold text-ink">Đăng nhập An Tâm Care</h2>
+        <button type="button" onclick="App.closeAuthModal()" aria-label="Đóng" class="w-9 h-9 rounded-lg hover:bg-surface-low flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 rounded-lg bg-surface-tab border border-borderline text-[13px] font-semibold">
+        <button id="auth-tab-login" type="button" onclick="App.setAuthMode('login')" class="py-1.5 rounded-md bg-white text-primary border border-borderline">Đăng nhập</button>
+        <button id="auth-tab-register" type="button" onclick="App.setAuthMode('register')" class="py-1.5 rounded-md text-muted">Đăng ký</button>
+      </div>
+
+      <form id="auth-form" onsubmit="App.submitAuth(event)" class="flex flex-col gap-3">
+        <div id="reg-extra" hidden class="flex flex-col gap-3">
+          <div>
+            <label for="auth-name" class="block text-[12px] font-semibold text-muted mb-1">Họ và tên</label>
+            <input id="auth-name" type="text" placeholder="Nguyễn Minh Anh" class="w-full rounded-lg border border-borderline text-[14px] min-h-[42px]">
+          </div>
+          <div>
+            <label for="auth-phone" class="block text-[12px] font-semibold text-muted mb-1">Số điện thoại</label>
+            <input id="auth-phone" type="tel" placeholder="0912345678" class="w-full rounded-lg border border-borderline text-[14px] min-h-[42px]">
+          </div>
+        </div>
+        <div>
+          <label for="auth-email" class="block text-[12px] font-semibold text-muted mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="benhnhan@antam.vn" class="w-full rounded-lg border border-borderline text-[14px] min-h-[42px]">
+        </div>
+        <div>
+          <label for="auth-password" class="block text-[12px] font-semibold text-muted mb-1">Mật khẩu</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••" class="w-full rounded-lg border border-borderline text-[14px] min-h-[42px]">
+        </div>
+        <p id="auth-error" hidden class="text-[13px] text-danger font-medium"></p>
+        <button id="auth-submit-btn" type="submit" class="py-2.5 rounded-lg bg-primary text-white text-[14px] font-semibold hover:bg-primary-hover min-h-[44px]">Đăng nhập</button>
+      </form>
+
+      <!-- Tài khoản mẫu để kiểm thử nhanh từng vai trò -->
+      <div class="pt-3 border-t border-borderline">
+        <p class="text-[12px] font-semibold text-muted mb-2">Điền nhanh tài khoản demo:</p>
+        <div class="grid grid-cols-2 gap-1.5 text-[12px]">
+          <button type="button" onclick="App.fillDemo('benhnhan@antam.vn','Patient@123')" class="px-2 py-1.5 rounded border border-borderline hover:bg-surface-low text-left"><strong>Bệnh nhân</strong></button>
+          <button type="button" onclick="App.fillDemo('bs.vy@antam.vn','Doctor@123')" class="px-2 py-1.5 rounded border border-borderline hover:bg-surface-low text-left"><strong>Bác sĩ Vy</strong></button>
+          <button type="button" onclick="App.fillDemo('staff@antam.vn','Staff@123')" class="px-2 py-1.5 rounded border border-borderline hover:bg-surface-low text-left"><strong>Nhân viên</strong></button>
+          <button type="button" onclick="App.fillDemo('admin@antam.vn','Admin@123')" class="px-2 py-1.5 rounded border border-borderline hover:bg-surface-low text-left"><strong>Quản trị viên</strong></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

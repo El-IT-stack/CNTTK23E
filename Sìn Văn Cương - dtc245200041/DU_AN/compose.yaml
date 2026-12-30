@@ -1,0 +1,105 @@
+# Chương 8: Docker Compose chạy đồng bộ toàn hệ thống An Tâm Care
+# Sử dụng tên service DNS nội bộ (mysql, rabbitmq, schedule-grpc), không dùng localhost giữa các container.
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: antam-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_change_me}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-antam_queue}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root_dev_change_me}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: antam-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  schedule-grpc:
+    build:
+      context: .
+      dockerfile: docker/Schedule.Grpc.Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-antam_queue};User=root;Password=${MYSQL_ROOT_PASSWORD:-root_dev_change_me};"
+      Ports__Grpc: "5201"
+      Ports__Health: "5211"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:5211/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  booking-api:
+    build:
+      context: .
+      dockerfile: docker/Booking.Api.Dockerfile
+    ports:
+      - "${BOOKING_API_PORT:-5225}:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-antam_queue};User=root;Password=${MYSQL_ROOT_PASSWORD:-root_dev_change_me};"
+      RabbitMq__HostName: rabbitmq
+      Services__ScheduleGrpcUrl: http://schedule-grpc:5201
+      Services__NotificationHubUrl: http://localhost:${NOTIFICATION_API_PORT:-5202}/hubs/queue
+      Jwt__Secret: ${JWT_SECRET:-AnTamCare_Dev_Jwt_Secret_Key_At_Least_32_Chars_2026!}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      schedule-grpc:
+        condition: service_started
+
+  queue-worker:
+    build:
+      context: .
+      dockerfile: docker/Queue.Worker.Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-antam_queue};User=root;Password=${MYSQL_ROOT_PASSWORD:-root_dev_change_me};"
+      RabbitMq__HostName: rabbitmq
+      Ports__Health: "5203"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: docker/Notification.Api.Dockerfile
+    ports:
+      - "${NOTIFICATION_API_PORT:-5202}:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-antam_queue};User=root;Password=${MYSQL_ROOT_PASSWORD:-root_dev_change_me};"
+      RabbitMq__HostName: rabbitmq
+      Ports__Http: "8080"
+      Jwt__Secret: ${JWT_SECRET:-AnTamCare_Dev_Jwt_Secret_Key_At_Least_32_Chars_2026!}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

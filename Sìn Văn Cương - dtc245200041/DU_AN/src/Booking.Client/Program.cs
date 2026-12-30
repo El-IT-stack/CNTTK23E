@@ -1,97 +1,80 @@
-﻿using System.Net;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Booking.Contracts;
 using Microsoft.AspNetCore.SignalR.Client;
 
-var apiBaseUrl = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5000";
+// Console Client kiểm thử toàn bộ luồng E2E: Login -> REST -> gRPC Slots -> 202 Accepted -> SignalR TicketIssued -> Call Next
+var apiBaseUrl = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5225";
+var hubBaseUrl = args.Length > 1 ? args[1].TrimEnd('/') : "http://localhost:5202/hubs/queue";
 
-// 1. Khởi tạo HttpClient để gọi RESTful API (Mục 2.2.5)
 using var http = new HttpClient { BaseAddress = new Uri(apiBaseUrl) };
 
-// 2. Thiết lập kết nối SignalR và bật tự động kết nối lại (Mục 3.2.3 & 3.2.5)
+// 1. Đăng nhập bệnh nhân demo
+var loginRes = await http.PostAsJsonAsync("/auth/login", new LoginRequest("benhnhan@antam.vn", "Patient@123"));
+if (!loginRes.IsSuccessStatusCode)
+{
+    Console.WriteLine($"Đăng nhập thất bại: {(int)loginRes.StatusCode}");
+    return;
+}
+var auth = await loginRes.Content.ReadFromJsonAsync<AuthResponse>();
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
+Console.WriteLine($"Đăng nhập thành công: {auth.User.FullName}");
+
+// 2. Kết nối SignalR Hub (/hubs/queue trên Notification.Api)
 await using var connection = new HubConnectionBuilder()
-    .WithUrl($"{apiBaseUrl}/hubs/queues")
+    .WithUrl(hubBaseUrl, o => o.AccessTokenProvider = () => Task.FromResult<string?>(auth.AccessToken))
     .WithAutomaticReconnect()
     .Build();
 
-var numberAssignedTcs = new TaskCompletionSource<int>();
-
-// Đăng ký lắng nghe sự kiện được cấp số thứ tự (Mục 3.2.3)
-connection.On<QueueAssignedMessage>("QueueNumberAssigned", msg =>
+var ticketTcs = new TaskCompletionSource<QueueDomainEvent>();
+connection.On<QueueDomainEvent>("QueueTicketIssued", evt =>
 {
-    Console.WriteLine($"[SignalR] Lịch hẹn {msg.AppointmentId} đã được cấp số thứ tự: #{msg.QueueNumber} (Trạng thái: {msg.Status})");
-    numberAssignedTcs.TrySetResult(msg.QueueNumber);
+    Console.WriteLine($"[SignalR] Đã cấp số: {evt.TicketCode} (Appointment={evt.AppointmentId})");
+    ticketTcs.TrySetResult(evt);
+});
+connection.On<QueueDomainEvent>("NowServingChanged", evt =>
+{
+    Console.WriteLine($"[SignalR] Phòng BS #{evt.DoctorId} đang mời: {evt.TicketCode}");
 });
 
-// Đăng ký lắng nghe sự kiện hàng đợi của bác sĩ thay đổi
-connection.On<QueueUpdatedMessage>("QueueProgressUpdated", msg =>
+try
 {
-    Console.WriteLine($"[SignalR] Phòng khám BS #{msg.DoctorId} đang mời số: #{msg.CurrentServingNumber} ({msg.ServingPatientName})");
-});
+    await connection.StartAsync();
+    await connection.InvokeAsync("WatchMyPatientChannel");
+    await connection.InvokeAsync("WatchDoctorQueue", 1);
+    Console.WriteLine("Đã kết nối SignalR Notification.Api.");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Chưa kết nối được SignalR ({ex.Message}) — tiếp tục kiểm thử REST/Polling.");
+}
 
-await connection.StartAsync();
-Console.WriteLine("Đã kết nối kênh thời gian thực SignalR.\n");
-
-// 3. Gọi GET /doctors để xem danh sách bác sĩ
+// 3. Tra cứu danh sách bác sĩ & khung giờ (REST -> gRPC)
 var doctors = await http.GetFromJsonAsync<List<DoctorDto>>("/doctors");
-Console.WriteLine("Danh sách bác sĩ:");
-foreach (var d in doctors ?? [])
-{
-    Console.WriteLine($"- [{d.Id}] {d.FullName} ({d.Specialty}) - Đang khám số: {d.CurrentServingNumber}");
-}
+var doctor = doctors?.FirstOrDefault();
+if (doctor is null) { Console.WriteLine("Không có bác sĩ nào."); return; }
+Console.WriteLine($"Bác sĩ: {doctor.FullName} ({doctor.Specialty}) - Đang phục vụ: {doctor.CurrentServingCode}");
 
-// 4. Gọi GET /doctors/1/slots để lấy khung giờ trống
-var slots = await http.GetFromJsonAsync<List<TimeSlotDto>>("/doctors/1/slots");
-var selectedSlot = slots?.FirstOrDefault();
-if (selectedSlot is null)
+var slots = await http.GetFromJsonAsync<List<TimeSlotDto>>($"/doctors/{doctor.Id}/slots");
+var freeSlot = slots?.FirstOrDefault(s => !s.IsBooked);
+if (freeSlot is null) { Console.WriteLine("Không còn khung giờ trống."); return; }
+
+// 4. Đặt lịch khám (POST /appointments -> 202 Accepted)
+var bookRes = await http.PostAsJsonAsync("/appointments", new CreateAppointmentRequest(doctor.Id, freeSlot.Id, "Kiểm thử E2E"));
+if (bookRes.StatusCode != HttpStatusCode.Accepted)
 {
-    Console.WriteLine("Không còn khung giờ trống.");
+    Console.WriteLine($"Đặt lịch lỗi {(int)bookRes.StatusCode}: {await bookRes.Content.ReadAsStringAsync()}");
     return;
 }
 
-// 5. Gọi POST /appointments để đặt lịch khám
-var createRequest = new CreateAppointmentRequest("Lê Minh Tâm", "0912345678", 1, selectedSlot.Id);
-var createResponse = await http.PostAsJsonAsync("/appointments", createRequest);
+var accepted = await bookRes.Content.ReadFromJsonAsync<AppointmentAcceptedResponse>();
+Console.WriteLine($"Đã tiếp nhận (202): AppointmentId={accepted!.AppointmentId}, Status={accepted.Status}");
 
-// Mục 2.2.5 & 2.3.2: Luôn kiểm tra mã trạng thái HTTP trước khi đọc dữ liệu
-if (createResponse.StatusCode != HttpStatusCode.Accepted)
+// 5. Chờ RabbitMQ Worker cấp số qua SignalR hoặc fallback REST polling
+if (connection.State == HubConnectionState.Connected)
 {
-    await PrintApiErrorAsync(createResponse);
-    return;
+    await Task.WhenAny(ticketTcs.Task, Task.Delay(TimeSpan.FromSeconds(8)));
 }
-
-var createdAppointment = await createResponse.Content.ReadFromJsonAsync<AppointmentDto>();
-Console.WriteLine($"\nĐã gửi yêu cầu đặt lịch. Mã lịch hẹn: {createdAppointment!.Id}, Trạng thái ban đầu: {createdAppointment.Status}");
-
-// 6. Tham gia nhóm SignalR để nhận thông báo riêng cho lịch hẹn và hàng đợi bác sĩ (Mục 3.2.4)
-await connection.InvokeAsync("WatchAppointment", createdAppointment.Id.ToString());
-await connection.InvokeAsync("WatchDoctorQueue", 1);
-
-// Chờ nhận số thứ tự từ SignalR
-await Task.WhenAny(numberAssignedTcs.Task, Task.Delay(TimeSpan.FromSeconds(5)));
-
-// 7. Gọi GET /queues/1 để kiểm tra trạng thái hàng đợi hiện tại
-var queueInfo = await http.GetFromJsonAsync<QueueStatusDto>("/queues/1");
-Console.WriteLine($"\nTrạng thái hàng đợi {queueInfo?.DoctorName}: Đang khám #{queueInfo?.CurrentServingNumber}, Đang chờ: {queueInfo?.TotalWaiting} người.");
-
-// 8. Mô phỏng bác sĩ bấm gọi bệnh nhân tiếp theo
-Console.WriteLine("\n--- Bác sĩ gọi lượt tiếp theo ---");
-await http.PostAsync("/queues/1/next", null);
-await Task.Delay(500);
-
-// Hàm tiện ích đọc DTO lỗi ApiError (Mục 2.3.2)
-static async Task PrintApiErrorAsync(HttpResponseMessage response)
-{
-    var error = await response.Content.ReadFromJsonAsync<ApiError>();
-    Console.WriteLine($"Lỗi {(int)response.StatusCode} ({response.StatusCode}): [{error?.Code}] {error?.Message}");
-}
-
-// Các record DTO khớp hợp đồng dữ liệu với Server
-record DoctorDto(int Id, string FullName, string Specialty, int CurrentServingNumber);
-record TimeSlotDto(int Id, int DoctorId, string TimeRange, bool IsBooked);
-record CreateAppointmentRequest(string PatientName, string PhoneNumber, int DoctorId, int SlotId);
-record AppointmentDto(Guid Id, string PatientName, string PhoneNumber, int DoctorId, int SlotId, int? QueueNumber, string Status, DateTimeOffset CreatedAt);
-record QueueItemDto(Guid AppointmentId, int QueueNumber, string PatientName);
-record QueueStatusDto(int DoctorId, string DoctorName, int CurrentServingNumber, int TotalWaiting, List<QueueItemDto> WaitingList);
-record QueueAssignedMessage(Guid AppointmentId, int QueueNumber, string Status);
-record QueueUpdatedMessage(int DoctorId, int CurrentServingNumber, string ServingPatientName, DateTimeOffset UpdatedAt);
-record ApiError(string Code, string Message);
+var finalApp = await http.GetFromJsonAsync<AppointmentDto>($"/appointments/{accepted.AppointmentId}");
+Console.WriteLine($"Trạng thái lịch hẹn hiện tại: {finalApp?.Status}, TicketCode={finalApp?.TicketCode ?? "(chưa cấp - hãy bật RabbitMQ & Queue.Worker)"}");
