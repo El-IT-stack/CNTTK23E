@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Health
+GET {{web}}/health
+
+### 2. Ready
+GET {{web}}/health/ready
+
+### 3. Config
+GET {{web}}/api/config
+
+### 4. Status
+GET {{web}}/api/status
+
+### 5. Bat loi 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Status sau retry
+GET {{web}}/api/status
+
+### 7. Bat loi cham
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Status timeout
+GET {{web}}/api/status
+
+### 9. Bat loi 503 nhieu lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Status 503
+GET {{web}}/api/status
+
+### 11. Tat loi
+DELETE {{be}}/admin/fault
+
+### 12. Mat phan hoi
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. POST khong Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bat lai mat phan hoi
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. POST co Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200041-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Danh sach task
+GET {{be}}/api/tasks
+
+### 17. JSON hong
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Job binh thuong
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }

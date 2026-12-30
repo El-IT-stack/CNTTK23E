@@ -1,0 +1,39 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 4101
+
+### 1. Submission health
+GET {{api}}/health
+
+### 2. Notification health
+GET {{noti}}/health
+
+### 3. Notification root
+GET {{noti}}/
+
+### 4. Submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200041", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Notification result
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Submission status
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Missing submission
+GET {{api}}/api/submissions/99999
+
+### 8. Invalid JSON
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Submit when RabbitMQ stopped
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200041", "answerText": "Nop luc RabbitMQ tat" }
