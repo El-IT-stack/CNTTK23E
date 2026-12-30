@@ -1,0 +1,19 @@
+# Thu mục build và cấu hình tạm bắt buộc bỏ qua theo đề bài
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+
+# Các file cấu hình cá nhân / tạm của Visual Studio / .NET
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.cache
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# File hệ điều hành
+.DS_Store
+Thumbs.db
