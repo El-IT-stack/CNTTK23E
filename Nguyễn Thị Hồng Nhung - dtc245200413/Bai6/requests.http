@@ -3,19 +3,13 @@
 ### Nếu bạn chạy API ở cổng 5000 (như slide), hãy đổi @baseUrl = http://localhost:5000
 @baseUrl = http://localhost:5246
 
-# ---------------------------------------------------------------------------
-# 1. GET / — Kiểm tra đường dẫn gốc / tình trạng dịch vụ
-# Kỳ vọng: 200 OK (hoặc 404 nếu API chỉ khai báo các route /api/submissions)
-# ---------------------------------------------------------------------------
+### 1. GET / — Kiểm tra đường dẫn gốc / tình trạng dịch vụ
+# Mong đợi: 200 OK (hoặc 404 Not Found nếu API chỉ khai báo các route /api/submissions)
 GET {{baseUrl}}/
 Accept: application/json
 
-# ---------------------------------------------------------------------------
-# 2. POST hợp lệ (priority 1..3) -> 202 Accepted
-# Kỳ vọng: Trả về 202 Accepted kèm submissionId, status = "Processing" và statusUrl
-# ---------------------------------------------------------------------------
-
-### Ca 2a: Nộp bài hợp lệ với mức ưu tiên thường (priority = 1)
+### 2a. POST nộp bài hợp lệ với mức ưu tiên thường (priority = 1)
+# Mong đợi: 202 Accepted, trả về submissionId, status = "Processing" và statusUrl
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -26,7 +20,8 @@ Content-Type: application/json
   "priority": 1
 }
 
-### Ca 2b (BT1): Nộp bài hợp lệ với mức ưu tiên cao nhất trong phạm vi cho phép (priority = 3)
+### 2b (BT1). POST nộp bài hợp lệ với mức ưu tiên cao nhất (priority = 3)
+# Mong đợi: 202 Accepted, trả về submissionId, status = "Processing" và statusUrl
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -37,25 +32,19 @@ Content-Type: application/json
   "priority": 3
 }
 
-# ---------------------------------------------------------------------------
-# 3. GET /api/submissions/{id} — Hỏi trạng thái bài nộp theo statusUrl
-# Kỳ vọng: 200 OK kèm submissionId và trạng thái ("Processing" hoặc "Graded")
+### 3. GET /api/submissions/{id} — Hỏi trạng thái bài nộp theo statusUrl
 # (Đổi số 1001 thành submissionId thực tế nhận được ở bước POST bên trên)
-# ---------------------------------------------------------------------------
+# Mong đợi: 200 OK, trả về trạng thái bài nộp (Processing hoặc Graded kèm điểm)
 GET {{baseUrl}}/api/submissions/1001
 Accept: application/json
 
-# ---------------------------------------------------------------------------
-# 4. GET /api/submissions/9999 — Hỏi bài nộp không tồn tại -> 404 Not Found
-# Kỳ vọng: 404 Not Found
-# ---------------------------------------------------------------------------
+### 4. GET /api/submissions/9999 — Hỏi bài nộp không tồn tại
+# Mong đợi: 404 Not Found
 GET {{baseUrl}}/api/submissions/9999
 Accept: application/json
 
-# ---------------------------------------------------------------------------
-# 5. POST thiếu answerText (để trống) -> 400 Bad Request
-# Kỳ vọng: 400 Bad Request, từ chối nhận bài và không đẩy vào hàng đợi
-# ---------------------------------------------------------------------------
+### 5. POST thiếu answerText (để trống)
+# Mong đợi: 400 Bad Request (kèm thông báo thiếu hoặc sai assignmentId, studentId, answerText)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -66,10 +55,8 @@ Content-Type: application/json
   "priority": 1
 }
 
-# ---------------------------------------------------------------------------
-# 5b (BT1). POST sai priority (vượt quá 1..3, ví dụ priority = 9) -> 400 Bad Request
-# Kỳ vọng: 400 Bad Request
-# ---------------------------------------------------------------------------
+### 5b (BT1). POST sai priority (vượt quá 1..3, ví dụ priority = 9)
+# Mong đợi: 400 Bad Request (Priority phai nam trong khoang 1..3.)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -80,17 +67,14 @@ Content-Type: application/json
   "priority": 9
 }
 
-# ---------------------------------------------------------------------------
-# 6. POST JSON hỏng cú pháp -> 400 Bad Request
-# Kỳ vọng: 400 Bad Request, thông điệp không được đưa vào hàng đợi
-# ---------------------------------------------------------------------------
+### 6. POST JSON hỏng cú pháp
+# Mong đợi: 400 Bad Request (lỗi parse JSON)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 { "assignmentId": 1, "studentId": "SV105", "answerText": "JSON hỏng cú pháp }
 
-# ---------------------------------------------------------------------------
-# 7. GHI CHÚ KHI TẮT RABBITMQ
+### 7. GHI CHÚ KHI TẮT RABBITMQ
 # - Khi dừng / tắt RabbitMQ (cổng AMQP 5672) rồi gửi POST /api/submissions:
 #   + API không kết nối được tới broker và trả về lỗi 500
 #     (BrokerUnreachableException / lỗi kết nối RabbitMQ).
@@ -98,4 +82,3 @@ Content-Type: application/json
 #   + POST vẫn trả về 202 Accepted ngay, bài nằm chờ trong hàng đợi
 #     `edusubmit.grading.jobs` (Ready tăng), bật lại worker sẽ chấm tiếp
 #     và không làm mất bài.
-# ---------------------------------------------------------------------------

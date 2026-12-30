@@ -61,7 +61,7 @@ public sealed class Worker : BackgroundService
                 return;
             }
 
-            if (job is null || job.SubmissionId <= 0 || string.IsNullOrWhiteSpace(job.StudentId) || string.IsNullOrWhiteSpace(job.AnswerText))
+            if (job is null || job.SubmissionId <= 0 || string.IsNullOrWhiteSpace(job.StudentId))
             {
                 _logger.LogError("[{Worker}] Du lieu GradingJobMessage khong hop le. NACK requeue=false.", _workerName);
                 await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
@@ -79,6 +79,11 @@ public sealed class Worker : BackgroundService
                     job.StudentId,
                     job.AssignmentId,
                     job.Priority);
+
+                if (string.IsNullOrWhiteSpace(job.AnswerText))
+                {
+                    throw new ArgumentNullException(nameof(job.AnswerText), $"Submission {job.SubmissionId} thieu AnswerText, khong the cham diem.");
+                }
 
                 await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
 
@@ -98,6 +103,10 @@ public sealed class Worker : BackgroundService
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 _logger.LogWarning("[{Worker}] Dung dot ngot khi chua ACK submission {SubmissionId}.", _workerName, job.SubmissionId);
+            }
+            catch (ArgumentNullException ex)
+            {
+                _logger.LogError(ex, "[{Worker}] Loi khi cham submission {SubmissionId} do thieu AnswerText (khong ACK -> Unacked=1).", _workerName, job.SubmissionId);
             }
             catch (Exception ex)
             {

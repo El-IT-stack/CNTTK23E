@@ -15,11 +15,11 @@
     "max_heap_size": 0,
     "min_bin_vheap_size": 46422,
     "min_heap_size": 233,
-    "minor_gcs": 8
+    "minor_gcs": 6
   },
   "head_message_timestamp": null,
   "incoming": [],
-  "memory": 34896,
+  "memory": 176768,
   "message_bytes": 201,
   "message_bytes_paged_out": 0,
   "message_bytes_persistent": 201,
@@ -27,15 +27,15 @@
   "message_bytes_ready": 201,
   "message_bytes_unacknowledged": 0,
   "message_stats": {
-    "ack": 21,
+    "ack": 18,
     "ack_details": {
       "rate": 0.0
     },
-    "deliver": 22,
+    "deliver": 19,
     "deliver_details": {
       "rate": 0.0
     },
-    "deliver_get": 22,
+    "deliver_get": 19,
     "deliver_get_details": {
       "rate": 0.0
     },
@@ -55,11 +55,11 @@
     "get_no_ack_details": {
       "rate": 0.0
     },
-    "publish": 18,
+    "publish": 19,
     "publish_details": {
-      "rate": 0.0
+      "rate": 0.2
     },
-    "redeliver": 2,
+    "redeliver": 1,
     "redeliver_details": {
       "rate": 0.0
     }
@@ -86,9 +86,9 @@
   "operator_policy": null,
   "policy": null,
   "recoverable_slaves": null,
-  "reductions": 104496,
+  "reductions": 84431,
   "reductions_details": {
-    "rate": 568.8
+    "rate": 428.6
   },
   "single_active_consumer_tag": null,
   "state": "running",

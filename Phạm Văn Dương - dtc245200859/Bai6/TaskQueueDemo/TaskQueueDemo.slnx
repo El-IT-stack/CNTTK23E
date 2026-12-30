@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="src/Producer/Producer.csproj" />
-  <Project Path="src/Worker/Worker.csproj" />
+  <Project Path="src/MessageSender/MessageSender.csproj" />
+  <Project Path="src/TaskProcessor/TaskProcessor.csproj" />
 </Solution>

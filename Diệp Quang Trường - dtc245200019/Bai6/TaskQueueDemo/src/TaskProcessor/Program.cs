@@ -1,5 +1,8 @@
+using System.Text;
 using RabbitMQ.Client;
 using TaskProcessor;
+
+Console.OutputEncoding = Encoding.UTF8;
 
 var builder = Host.CreateApplicationBuilder(args);
 

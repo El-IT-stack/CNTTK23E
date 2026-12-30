@@ -11,8 +11,8 @@ var factory = new ConnectionFactory {
 await using var connection = await factory.CreateConnectionAsync();
 await using var channel = await connection.CreateChannelAsync();
 var queue = Environment.GetEnvironmentVariable("GRADING_QUEUE") ?? MessagingNames.GradingQueue;
-await channel.QueueDeclareAsync(queue, true, false, false);
-await channel.BasicQosAsync(0, 1, false);
+await channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false);
+await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, e) =>
 {
@@ -21,13 +21,13 @@ consumer.ReceivedAsync += async (_, e) =>
     catch (JsonException) { job = null; }
     if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
     {
-        await channel.BasicNackAsync(e.DeliveryTag, false, false);
+        await channel.BasicNackAsync(e.DeliveryTag, multiple: false, requeue: false);
         return;
     }
     Console.WriteLine($"[{name}] Ghi nhat ky submission {job.SubmissionId} cua {job.StudentId}");
-    await channel.BasicAckAsync(e.DeliveryTag, false);
+    await channel.BasicAckAsync(e.DeliveryTag, multiple: false);
 };
-await channel.BasicConsumeAsync(queue, false, consumer);
+await channel.BasicConsumeAsync(queue, autoAck: false, consumer: consumer);
 Console.WriteLine($"[{name}] Listening {queue}");
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };

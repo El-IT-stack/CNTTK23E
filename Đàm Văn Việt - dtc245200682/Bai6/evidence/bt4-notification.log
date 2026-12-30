@@ -1,5 +1,8 @@
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Notification.Worker
+command: dotnet Notification.Worker.dll 
+environment: {"WORKER_NAME": "Notification"}
 [Notification] Listening edusubmit.grading.jobs
-[09:14:52.383] [Notification] Nhan #1016 (priority=1) 
+[17:12:24.886] [Notification] Nhan #1016 (priority=1) 
 [Notification] Ghi nhat ky submission 1016, student=dtc245200682
-[09:14:54.404] [Notification] Nhan #1018 (priority=1) 
+[17:12:26.912] [Notification] Nhan #1018 (priority=1) 
 [Notification] Ghi nhat ky submission 1018, student=dtc245200682

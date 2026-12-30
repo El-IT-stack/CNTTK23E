@@ -1,0 +1,5 @@
+PT1 - WILDCARD ROUTING (dtc245200363)
+Publisher: Da phat EVT-0363-6a2070 key=order.created.v2
+Subscriber order.*: did not receive this three-word routing key
+Subscriber order.#: Nhan EVT-0363-6a2070 [order.created.v2]
+Result: * matches exactly one word; # matches zero or more words.

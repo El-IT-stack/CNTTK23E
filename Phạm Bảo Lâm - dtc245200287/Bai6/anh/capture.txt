@@ -1,3 +1,0 @@
-Run started: 2026-12-17T09:28:02.7792638+07:00
-Screenshot skipped by -NoScreenshots: buoc1-rabbitmq-ready.png
-Screenshot skipped by -NoScreenshots: buoc2-build.png

@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>PT1 - BT1: priority va dau vao khong hop le</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:09</p></header><h2>POST priority 3 -&gt; 202</h2><pre>{
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+    &quot;data&quot;: {
+      &quot;assignmentId&quot;: 1,
+      &quot;studentId&quot;: &quot;dtc245200682&quot;,
+      &quot;answerText&quot;: &quot;Hang doi giup tach roi producer va consumer ve thoi gian.&quot;,
+      &quot;priority&quot;: 3
+    }
+  },
+  &quot;status&quot;: 202,
+  &quot;body&quot;: {
+    &quot;submissionId&quot;: 1001,
+    &quot;status&quot;: &quot;Processing&quot;,
+    &quot;statusUrl&quot;: &quot;/api/submissions/1001&quot;
+  },
+  &quot;location&quot;: &quot;/api/submissions/1001&quot;,
+  &quot;elapsedMs&quot;: 2425.25
+}</pre><h2>POST priority 9 -&gt; 400</h2><pre>{
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+    &quot;data&quot;: {
+      &quot;assignmentId&quot;: 1,
+      &quot;studentId&quot;: &quot;SV001&quot;,
+      &quot;answerText&quot;: &quot;Valid answer&quot;,
+      &quot;priority&quot;: 9
+    }
+  },
+  &quot;status&quot;: 400,
+  &quot;body&quot;: {
+    &quot;error&quot;: &quot;priority chi nhan 1 (thuong), 2 (cao), 3 (khan).&quot;
+  },
+  &quot;location&quot;: null,
+  &quot;elapsedMs&quot;: 4.88
+}</pre><h2>POST thieu answerText -&gt; 400</h2><pre>{
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+    &quot;data&quot;: {
+      &quot;assignmentId&quot;: 1,
+      &quot;studentId&quot;: &quot;SV001&quot;
+    }
+  },
+  &quot;status&quot;: 400,
+  &quot;body&quot;: {
+    &quot;error&quot;: &quot;assignmentId &gt; 0; studentId va answerText la bat buoc.&quot;
+  },
+  &quot;location&quot;: null,
+  &quot;elapsedMs&quot;: 61.07
+}</pre><h2>JSON hong -&gt; 400</h2><pre>{
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;url&quot;: &quot;http://127.0.0.1:5000/api/submissions&quot;,
+    &quot;data&quot;: &quot;{ abc&quot;
+  },
+  &quot;status&quot;: 400,
+  &quot;body&quot;: &quot;&quot;,
+  &quot;location&quot;: null,
+  &quot;elapsedMs&quot;: 9.31
+}</pre>

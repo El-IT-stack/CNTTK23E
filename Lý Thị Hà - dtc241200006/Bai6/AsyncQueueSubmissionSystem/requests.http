@@ -1,9 +1,11 @@
 @baseUrl = http://localhost:5000
 
-### 1: Kiem tra trang thai Submission.Api (200 OK)
+### Ca 1: Kiem tra trang thai Submission.Api
+# Mong đợi: 200 OK, tra JSON thong tin dich vu Submission.Api, hang doi edusubmit.grading.jobs va danh sach endpoint.
 GET {{baseUrl}}/
 
-### 2: Nop bai hop le - do uu tien mac dinh 1 (202 Accepted + Location header)
+### Ca 2: Nop bai hop le - do uu tien mac dinh 1
+# Mong đợi: 202 Accepted (phan hoi < 50ms), header Location: /api/submissions/{id}, body status = "Processing", priority = 1; Grading.Worker in "Da cham submission ...".
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -13,7 +15,8 @@ Content-Type: application/json
   "answerText": "Hang doi RabbitMQ giup tach phan nhan bai cua API va phan cham diem cua Worker, giam do tre phan hoi xuong vai chuc mili giay."
 }
 
-### 3 (BT1): Nop bai khan cap voi priority = 3 (202 Accepted)
+### Ca 3 (BT1): Nop bai khan cap voi priority = 3
+# Mong đợi: 202 Accepted, priority = 3; Grading.Worker nhan bai va in "priority=3" trong log cham diem.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,7 +27,8 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 4 (BT1): Nop bai voi priority = 2 - muc cao (202 Accepted)
+### Ca 4 (BT1): Nop bai voi priority = 2 (muc cao)
+# Mong đợi: 202 Accepted, priority = 2; tin nhan duoc day vao hang doi edusubmit.grading.jobs.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -35,7 +39,8 @@ Content-Type: application/json
   "priority": 2
 }
 
-### 5 (BT1 - Pha thu): Priority ngoai khoang 1..3 (priority = 9 -> 400 Bad Request)
+### Ca 5 (BT1 - Pha thu): Priority ngoai khoang 1..3 (priority = 9)
+# Mong đợi: 400 Bad Request voi thong bao {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, khong day vao hang doi.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -46,13 +51,16 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 6: Tra cuu trang thai bai nop 1001 (200 OK - Processing hoac Graded neu bat API_BASE_URL)
+### Ca 6: Tra cuu trang thai bai nop 1001
+# Mong đợi: 200 OK, tra thong tin bai nop #1001 (status = "Processing", hoac "Graded" kem score neu bat API_BASE_URL tren Worker).
 GET {{baseUrl}}/api/submissions/1001
 
-### 7 (Pha thu): Tra cuu ma bai nop khong ton tai (404 Not Found)
+### Ca 7 (Pha thu): Tra cuu ma bai nop khong ton tai
+# Mong đợi: 404 Not Found voi thong bao khong tim thay bai nop #9999.
 GET {{baseUrl}}/api/submissions/9999
 
-### 8 (Pha thu - Bat buoc Slide 59): Thieu answerText -> 400 Bad Request (da sua loi thay vi cho qua)
+### Ca 8 (PT1 - Pha thu bat buoc): Gui thieu truong answerText
+# Mong đợi: 400 Bad Request {"error":"answerText khong duoc de trong."} (da sua loi validate o API; neu bo validate nhu ban goc slide se tra 202 va lam worker loi, Unacked = 1).
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -61,7 +69,8 @@ Content-Type: application/json
   "studentId": "dtc241200006"
 }
 
-### 9 (Pha thu): Thieu studentId -> 400 Bad Request
+### Ca 9 (Pha thu): Gui thieu truong studentId
+# Mong đợi: 400 Bad Request {"error":"studentId khong duoc de trong."}, khong day vao hang doi.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -70,13 +79,15 @@ Content-Type: application/json
   "answerText": "Bai nop thieu ma sinh vien."
 }
 
-### 10 (Pha thu): JSON sai cu phap -> 400 Bad Request
+### Ca 10 (Pha thu): JSON sai cu phap
+# Mong đợi: 400 Bad Request (Minimal API tu choi ngay khi giai ma JSON), khong vao hang doi.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 11 (So sanh dong bo vs bat dong bo - Slide 15): Goi endpoint dong bo (doi 2s -> 200 OK)
+### Ca 11 (So sanh dong bo vs bat dong bo): Goi endpoint cham dong bo
+# Mong đợi: 200 OK sau khoang 2000ms (blocking 2 giay), cho thay su khac biet ro ret voi 202 Accepted (< 50ms) o Ca 2.
 POST {{baseUrl}}/api/submissions/sync-demo
 Content-Type: application/json
 
@@ -86,15 +97,13 @@ Content-Type: application/json
   "answerText": "So sanh thoi gian phan hoi giua cham dong bo (~2000ms) va hang doi bat dong bo (<50ms)."
 }
 
-### 12 (Pha thu): Tat container RabbitMQ roi goi lai Ca 2
-# Thao tac: docker stop edusubmit-rabbitmq
-# Du doan: API khong ket noi duoc broker -> 500 Internal Server Error (BrokerUnreachableException)
-# Khoi phuc: docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+### Ca 12 (PT2 - Pha thu): Tat container RabbitMQ (docker stop edusubmit-rabbitmq) roi gui POST
+# Mong đợi: 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException), khong tao ban ghi ao trong SubmissionStore.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "assignmentId": 101,
   "studentId": "dtc241200006",
-  "answerText": "Kiem thu khi RabbitMQ bi tat."
+  "answerText": "Kiem thu PT2 khi RabbitMQ bi tat."
 }

@@ -1,0 +1,12 @@
+  EduSubmit.Contracts -> C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+  Submission.RealtimeClient -> C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\Bai7\EventDrivenNotificationSystem\src\Submission.RealtimeClient\bin\Debug\net10.0\Submission.RealtimeClient.dll
+  Analytics.Worker -> C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\Bai7\EventDrivenNotificationSystem\src\Analytics.Worker\bin\Debug\net10.0\Analytics.Worker.dll
+  Grading.Worker -> C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\Bai7\EventDrivenNotificationSystem\src\Grading.Worker\bin\Debug\net10.0\Grading.Worker.dll
+  Notification.Api -> C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\Bai7\EventDrivenNotificationSystem\src\Notification.Api\bin\Debug\net10.0\Notification.Api.dll
+  Submission.Api -> C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\Bai7\EventDrivenNotificationSystem\src\Submission.Api\bin\Debug\net10.0\Submission.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.92

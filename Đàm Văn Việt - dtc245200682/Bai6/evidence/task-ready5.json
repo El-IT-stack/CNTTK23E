@@ -18,14 +18,14 @@
     "minor_gcs": 3
   },
   "head_message_timestamp": null,
-  "idle_since": "2026-12-17T02:12:05.423+00:00",
+  "idle_since": "2026-12-17T10:10:07.035+00:00",
   "incoming": [],
-  "memory": 12592,
-  "message_bytes": 699,
+  "memory": 12576,
+  "message_bytes": 700,
   "message_bytes_paged_out": 0,
-  "message_bytes_persistent": 699,
+  "message_bytes_persistent": 700,
   "message_bytes_ram": 140,
-  "message_bytes_ready": 699,
+  "message_bytes_ready": 700,
   "message_bytes_unacknowledged": 0,
   "message_stats": {
     "publish": 5,
@@ -55,9 +55,9 @@
   "operator_policy": null,
   "policy": null,
   "recoverable_slaves": null,
-  "reductions": 21002,
+  "reductions": 20740,
   "reductions_details": {
-    "rate": 2072.0
+    "rate": 2121.2
   },
   "single_active_consumer_tag": null,
   "state": "running",

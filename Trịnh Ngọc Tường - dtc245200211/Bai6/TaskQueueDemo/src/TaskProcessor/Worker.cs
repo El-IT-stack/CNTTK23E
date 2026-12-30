@@ -17,6 +17,12 @@ public class Worker(IConfiguration configuration)
         var hostName =
             configuration["RabbitMQ:HostName"] ?? "localhost";
 
+        var port =
+            configuration.GetValue<int>("RabbitMQ:Port", 5672);
+
+        var queueName =
+            configuration["RabbitMQ:QueueName"] ?? QueueNames.TaskQueue;
+
         var workerName =
             configuration["Worker:Name"] ?? "W1";
 
@@ -29,6 +35,7 @@ public class Worker(IConfiguration configuration)
         var factory = new ConnectionFactory
         {
             HostName = hostName,
+            Port = port,
             AutomaticRecoveryEnabled = true
         };
 
@@ -40,7 +47,7 @@ public class Worker(IConfiguration configuration)
                 cancellationToken: stoppingToken);
 
         await channel.QueueDeclareAsync(
-            queue: QueueNames.TaskQueue,
+            queue: queueName,
             durable: true,
             exclusive: false,
             autoDelete: false,
@@ -125,7 +132,7 @@ public class Worker(IConfiguration configuration)
         };
 
         await channel.BasicConsumeAsync(
-            queue: QueueNames.TaskQueue,
+            queue: queueName,
             autoAck: false,
             consumer: consumer,
             cancellationToken: stoppingToken

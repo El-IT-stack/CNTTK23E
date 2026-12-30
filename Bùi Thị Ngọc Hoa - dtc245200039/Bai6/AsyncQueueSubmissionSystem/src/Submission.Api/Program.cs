@@ -13,14 +13,26 @@ builder.Services
 
 var app = builder.Build();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "EduSubmit Submission.Api",
+    status = "Running",
+    queue = MessagingNames.GradingQueue
+}));
+
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request,
     SubmissionStore store, RabbitMqPublisher publisher, CancellationToken ct) =>
 {
-    var submissionId = store.CreateProcessingSubmission();        // 1 cấp mã
+    if (request.Priority is < 1 or > 3)
+    {
+        return Results.BadRequest(new { error = "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)." });
+    }
+
+    var submissionId = store.CreateProcessingSubmission();        // 1 cap ma
     var job = new GradingJobMessage(submissionId, request.AssignmentId,
-        request.StudentId, request.AnswerText, DateTimeOffset.UtcNow);
-    await publisher.PublishAsync(job, ct);                        // 2 gửi việc
-    return Results.Accepted($"/api/submissions/{submissionId}",   // 3 trả 202
+        request.StudentId, request.AnswerText, DateTimeOffset.UtcNow, request.Priority);
+    await publisher.PublishAsync(job, ct);                        // 2 gui viec
+    return Results.Accepted($"/api/submissions/{submissionId}",   // 3 tra 202
         new SubmissionAcceptedResponse(submissionId, "Processing",
             $"/api/submissions/{submissionId}"));
 });
@@ -33,7 +45,7 @@ app.Run();
 public sealed class SubmissionStore
 {
     private readonly ConcurrentDictionary<int, string> _statuses = new();
-    private int _currentId;
+    private int _currentId = 1000;
 
     public int CreateProcessingSubmission()
     {

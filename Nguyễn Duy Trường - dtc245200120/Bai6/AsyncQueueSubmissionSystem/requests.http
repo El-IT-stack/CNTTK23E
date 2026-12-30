@@ -1,9 +1,11 @@
 @baseUrl = http://localhost:5000
 
 ### 1. Kiem tra API hoat dong
+# Mong đợi: HTTP 200 OK kèm thông tin dịch vụ EduSubmit Submission.Api và tên queue edusubmit.grading.jobs
 GET {{baseUrl}}/
 
-### 2. Nop bai hop le (Priority mac dinh = 1) -> 202 Accepted
+### 2. Nop bai hop le (Priority mac dinh = 1)
+# Mong đợi: HTTP 202 Accepted, header Location=/api/submissions/{id}, status="Processing"
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -13,7 +15,8 @@ Content-Type: application/json
   "answerText": "RabbitMQ giup tach phan nhan bai va phan cham bai bat dong bo qua hang doi."
 }
 
-### 3. Nop bai voi Priority = 1 (binh thuong) -> 202 Accepted
+### 3. Nop bai voi Priority = 1 (binh thuong)
+# Mong đợi: HTTP 202 Accepted, đẩy job Priority=1 vào queue edusubmit.grading.jobs
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,7 +27,8 @@ Content-Type: application/json
   "priority": 1
 }
 
-### 4. Nop bai voi Priority = 3 (khan) -> 202 Accepted
+### 4. Nop bai voi Priority = 3 (khan)
+# Mong đợi: HTTP 202 Accepted, đẩy job Priority=3 vào queue edusubmit.grading.jobs
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -35,22 +39,26 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 5. Truy van trang thai submission 1001 -> 200 OK
+### 5. Truy van trang thai submission 1001
+# Mong đợi: HTTP 200 OK với submissionId=1001 và status="Processing"
 GET {{baseUrl}}/api/submissions/1001
 
-### 6. Truy van submission khong ton tai -> 404 Not Found
+### 6. Truy van submission khong ton tai
+# Mong đợi: HTTP 404 Not Found kèm thông báo không tìm thấy submission 9999
 GET {{baseUrl}}/api/submissions/9999
 
-### 7. Thieu answerText -> 400 Bad Request
+### 7. PT1 - Thieu answerText
+# Mong đợi: HTTP 202 Accepted (API đẩy job thiếu answerText vào queue, Grading.Worker báo lỗi ArgumentNullException và không ACK -> Unacked = 1)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "assignmentId": "ASM-06",
-  "studentId": "SV004"
+  "studentId": "dtc245200120"
 }
 
-### 8. Priority = 9 (ngoai pham vi 1..3) -> 400 Bad Request
+### 8. Priority = 9 (ngoai pham vi 1..3)
+# Mong đợi: HTTP 400 Bad Request báo Priority không hợp lệ (chỉ chấp nhận 1..3)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -61,7 +69,8 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 9. JSON khong hop le -> 400 Bad Request
+### 9. JSON khong hop le
+# Mong đợi: HTTP 400 Bad Request do lỗi cú pháp JSON khi model binding
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 

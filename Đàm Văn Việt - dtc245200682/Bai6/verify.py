@@ -24,7 +24,7 @@ def http(path, data=None, method=None, management=False, raw=False):
  except urllib.error.HTTPError as r: status=r.code; content=r.read().decode(); location=r.headers.get('Location')
  try: content=json.loads(content)
  except ValueError: pass
- return {'status':status,'body':content,'location':location,'elapsedMs':round((time.perf_counter()-start)*1000,2)}
+ return {'request': {'method': method or ('POST' if data is not None else 'GET'), 'url': url, 'data': data}, 'status':status,'body':content,'location':location,'elapsedMs':round((time.perf_counter()-start)*1000,2)}
 def check(name,condition,details=None):
  checks.append({'name':name,'passed':bool(condition),'details':details})
  CHECK_FILE.write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -41,6 +41,8 @@ def wait(fn,timeout=60):
  raise TimeoutError('Condition not reached')
 def start(sol,project,label,env=None,args=()):
  log=E/(label+'.log'); stream=log.open('w',encoding='utf-8')
+ stream.write('cwd: '+str(ROOT/sol/'src'/project)+'\ncommand: dotnet '+project+'.dll '+' '.join(args)+'\nenvironment: '+json.dumps(env or {})+'\n')
+ stream.flush()
  proc=subprocess.Popen(['dotnet',str(ROOT/sol/'src'/project/'bin/Debug/net10.0'/(project+'.dll')),*args],cwd=ROOT/sol/'src'/project,env={**os.environ,**(env or {})},stdout=stream,stderr=subprocess.STDOUT)
  processes.append((proc,stream)); return proc,log
 def stop(proc):
@@ -48,7 +50,7 @@ def stop(proc):
 def read(log): return log.read_text(encoding='utf-8',errors='replace')
 def sender(*args):
  r=subprocess.run(['dotnet',str(ROOT/'TaskQueueDemo/src/MessageSender/bin/Debug/net10.0/MessageSender.dll'),*args],capture_output=True,text=True,encoding='utf-8',timeout=60)
- with (E/'sender.log').open('a',encoding='utf-8') as f:f.write(r.stdout+r.stderr)
+ with (E/'sender.log').open('a',encoding='utf-8') as f:f.write('dotnet MessageSender.dll '+' '.join(args)+'\n'+r.stdout+r.stderr)
  assert r.returncode==0,r.stderr
 def queue(name):
  r=http('/api/queues/%2F/'+name,management=True)

@@ -23,6 +23,12 @@ await using var channel = await connection.CreateChannelAsync(cancellationToken:
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue, durable: true,
     exclusive: false, autoDelete: false, arguments: null, cancellationToken: shutdown.Token);
 await channel.BasicQosAsync(0, 1, false, shutdown.Token);
+channel.CallbackExceptionAsync += (_, error) =>
+{
+    // A failed consumer callback has not acknowledged its delivery.
+    Console.Error.WriteLine($"[{workerName}] Worker loi: {error.Exception}");
+    return Task.CompletedTask;
+};
 var done = 0;
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, delivery) =>
@@ -31,7 +37,7 @@ consumer.ReceivedAsync += async (_, delivery) =>
     try { job = JsonSerializer.Deserialize<GradingJobMessage>(delivery.Body.Span); }
     catch (JsonException) { job = null; }
     if (job is null || string.IsNullOrWhiteSpace(job.StudentId)
-        || string.IsNullOrWhiteSpace(job.AnswerText) || job.Priority is < 1 or > 3)
+        || job.Priority is < 1 or > 3)
     {
         await channel.BasicNackAsync(delivery.DeliveryTag, false, false, shutdown.Token);
         Console.WriteLine($"[{workerName}] Thong diep hong -> nack requeue=false");
@@ -41,7 +47,9 @@ consumer.ReceivedAsync += async (_, delivery) =>
     {
         Console.WriteLine($"[{DateTimeOffset.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}) {(delivery.Redelivered ? "GIAO LAI" : "")}, cham {delay}s...");
         await Task.Delay(TimeSpan.FromSeconds(delay), shutdown.Token);
-        var score = job.AnswerText.Trim().Length switch
+        // PT1 intentionally demonstrates the baseline null failure before ACK.
+        // The proposed fix is to reject missing answerText at the API boundary.
+        var score = job.AnswerText!.Trim().Length switch
         {
             >= 80 => 10, >= 40 => 8, >= 12 => 6, _ => 3
         };

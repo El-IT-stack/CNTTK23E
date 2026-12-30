@@ -48,3 +48,21 @@ Da gui TASK-b9e7af944da047619e5e4715be576c6f-0001: gap 1, priority=3, 135 byte
 Da gui TASK-daf80cc37314444f898fbdab62fdcb32-0002: gap 2, priority=3, 135 byte
 Da gui TASK-1b2c36d964304ec58dcd2fc353dc480d-0003: gap 3, priority=3, 135 byte
 Da dua 3 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll 5
+Da gui TASK-59db4453ee864467aa318498d77c6a53-0001: Cham bai 1, priority=1, 140 byte
+Da gui TASK-f208a56452f94853b517a80ce87c938d-0002: Cham bai 2, priority=1, 140 byte
+Da gui TASK-95c7e23b54cd4413b7131988ccb43d3d-0003: Cham bai 3, priority=1, 140 byte
+Da gui TASK-a9aee5ebf4014c07850e808a92cb2714-0004: Cham bai 4, priority=1, 140 byte
+Da gui TASK-c9d04a1858a94d138783dbf429a54f6b-0005: Cham bai 5, priority=1, 140 byte
+Da dua 5 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll 1 tam-thoi
+Da gui TASK-c094d902a28246408f7346c957e0f8c3-0001: tam-thoi 1, priority=1, 140 byte
+Da dua 1 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll hong
+Da gui TASK-64f732734def4c27b6fd1c6ed802d36b-0001: Cham bai 1, priority=1, 21 byte
+Da dua 1 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll 3 gap 3
+Da gui TASK-12818c4034c04d00bd81844bc758642b-0001: gap 1, priority=3, 135 byte
+Da gui TASK-6b8b93397eb34fefa2dcea69ee065052-0002: gap 2, priority=3, 135 byte
+Da gui TASK-00c86b3413604c4e9c3bd3934cd0acf2-0003: gap 3, priority=3, 135 byte
+Da dua 3 viec vao demo.task.queue; khong cho xu ly.

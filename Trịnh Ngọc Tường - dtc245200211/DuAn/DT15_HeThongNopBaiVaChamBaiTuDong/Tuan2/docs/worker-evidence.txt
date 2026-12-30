@@ -1,0 +1,11 @@
+﻿worker-1  | {"workerId":"worker-773b0b9e","submissionId":"3aa14d52-04bd-470a-95a7-6ffff1431876","redelivered":false}
+worker-1  | {"workerId":"worker-773b0b9e","submissionId":"f9825ad6-d409-4188-9734-54c155f4fa61","redelivered":false}
+worker-1  | {"workerId":"worker-66553e1c","submissionId":"7b74c621-bb9a-442f-9f7a-052950737066","redelivered":false}
+worker-1  | [AMQP reconnect] connect ECONNREFUSED 172.19.0.3:5672
+worker-1  | [AMQP reconnect] connect ECONNREFUSED 172.19.0.3:5672
+worker-1  | {"workerId":"worker-66553e1c","submissionId":"c52fbf60-d8ed-4f4d-aa6b-e5b4233ce080","redelivered":false}
+worker-1  | {"workerId":"worker-66553e1c","submissionId":"1c8c4d43-5461-42a0-9594-8503dffca6a9","redelivered":false}
+worker-1  | {"workerId":"worker-66553e1c","submissionId":"479e37c8-6223-4f72-8776-0e6ade392537","redelivered":false}
+worker-1  | {"workerId":"worker-66553e1c","submissionId":"d6a2a39b-fe1b-4998-922b-ae9857ebf0f9","redelivered":false}
+worker-1  | {"workerId":"worker-8c6d3c86","submissionId":"d6a2a39b-fe1b-4998-922b-ae9857ebf0f9","redelivered":true}
+worker-1  | {"workerId":"worker-8c6d3c86","submissionId":"17c6306f-a101-423a-a280-af2af7be5001","redelivered":false}

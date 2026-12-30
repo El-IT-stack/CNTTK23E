@@ -1,19 +1,22 @@
 @baseUrl = http://localhost:5000
 
-### 1. Kiem tra API dang chay (GET /)
+### 1. Kiem tra API dang chay
+# Mong đợi: 200 OK, tra JSON gom service = "Submission.Api", status = "Running", queue = "edusubmit.grading.jobs"
 GET {{baseUrl}}/
 
-### 2. Nop bai hop le (mac dinh priority = 1) -> ky vong 202 Accepted
+### 2. Nop bai hop le (mac dinh priority = 1)
+# Mong đợi: 202 Accepted, co header Location (/api/submissions/{id}) va body JSON status = "Processing"
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {
   "assignmentId": 1,
-  "studentId": "SV001",
+  "studentId": "dtc245200156",
   "answerText": "RabbitMQ tach roi thoi gian giua Submission.Api va Grading.Worker bang hang doi ben vung."
 }
 
-### 3. Nop bai voi priority = 3 (khan, BT1) -> ky vong 202 Accepted
+### 3. Nop bai voi priority = 3 (khan, BT1)
+# Mong đợi: 202 Accepted, status = "Processing" va Grading.Worker in log co priority=3
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,7 +27,8 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 4. Nop bai voi priority = 9 (ngoai khoang 1..3, BT1) -> ky vong 400 Bad Request
+### 4. Nop bai voi priority = 9 (ngoai khoang 1..3, BT1)
+# Mong đợi: 400 Bad Request, tra JSON {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, khong day vao queue
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -35,13 +39,16 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 5. Hoi trang thai bai nop (doi 1001 theo submissionId vua nhan) -> ky vong 200 OK
+### 5. Hoi trang thai bai nop (doi 1001 theo submissionId vua nhan)
+# Mong đợi: 200 OK, tra JSON {"submissionId":1001,"status":"Processing"}
 GET {{baseUrl}}/api/submissions/1001
 
-### 6. Hoi trang thai ma khong ton tai -> ky vong 404 Not Found
+### 6. Hoi trang thai ma bai nop khong ton tai
+# Mong đợi: 404 Not Found
 GET {{baseUrl}}/api/submissions/9999
 
-### 7. Thieu answerText (bat buoc, BT1 + Pha thu) -> ky vong 400 Bad Request
+### 7. Thieu answerText (bat buoc, BT1 + Pha thu PT1)
+# Mong đợi: 400 Bad Request sau BT1 ({"error":"studentId va answerText la bat buoc."}); o ban co ban truoc BT1 (PT1) API tra 202 va worker loi de lai Unacked 1
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -51,13 +58,20 @@ Content-Type: application/json
   "answerText": ""
 }
 
-### 8. JSON hong cu phap -> ky vong 400 Bad Request (khong vao hang doi)
+### 8. JSON hong cu phap
+# Mong đợi: 400 Bad Request (BadHttpRequestException), khong tao submissionId va khong gui vao hang doi
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 9. Ca tat RabbitMQ (ghi chu):
-# Tat container RabbitMQ: docker stop edusubmit-rabbitmq
-# Sau do gui lai request #2 -> API tra 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
-# Bat lai RabbitMQ: docker run -d --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+### 9. Ca pha thu PT2 - Tat RabbitMQ roi gui POST
+# Mong đợi: 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException) khi container edusubmit-rabbitmq da dung
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Kiem thu PT2 khi RabbitMQ broker dang tat."
+}

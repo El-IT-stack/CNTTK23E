@@ -1,0 +1,21 @@
+$ python verify.py
+PASS broker management ready
+PASS initial queue empty demo.task.queue
+PASS initial queue empty edusubmit.grading.jobs
+PASS sender stores five tasks with no consumer
+PASS two TaskProcessor workers share five
+PASS temporary NACK redelivered; malformed rejected; priority 3 processed
+PASS missing answer -> 400
+PASS priority 9 -> 400
+PASS blank student -> 400
+PASS assignment zero -> 400
+PASS malformed JSON -> 400
+PASS GET missing -> 404
+PASS invalid input never queued
+PASS worker offline three POST -> 202 Ready=3
+PASS poll Processing
+PASS backlog three graded with priority
+PASS BT2 three workers ten unique submissions
+PASS BT3 killed before ACK -> redelivered
+PASS BT4 one queue splits work, does not broadcast
+ALL INTEGRATION CHECKS PASSED

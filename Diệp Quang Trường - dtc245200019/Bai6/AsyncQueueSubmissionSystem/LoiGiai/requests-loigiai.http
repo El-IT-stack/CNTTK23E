@@ -1,9 +1,11 @@
 @baseUrl = http://localhost:5000
 
-### 1. Kiem tra LoiGiai Submission.Api (Connection Singleton)
+### 1. Kiểm tra LoiGiai Submission.Api (Connection Singleton)
+# Mong đợi: HTTP 200 OK - "Submission.Api (LoiGiai - Connection Singleton) dang chay..."
 GET {{baseUrl}}/
 
-### 2. Nop bai uu tien khan cap (priority = 3)
+### 2. Nộp bài ưu tiên khẩn cấp (priority = 3)
+# Mong đợi: HTTP 202 Accepted (~4-8 ms), sau đó Grading.Worker chấm 1s rồi gọi PUT /result
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -14,5 +16,16 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 3. Kiem tra trang thai va diem sau khi Grading.Worker cham xong (Processing -> Graded)
+### 3. BT1 trong LoiGiai - Gửi thiếu answerText (kiểm tra đầu vào ở cửa vào)
+# Mong đợi: HTTP 400 Bad Request {"error":"studentId va answerText la bat buoc."}
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 4. Kiểm tra trạng thái và điểm sau khi Grading.Worker chấm xong (Processing -> Graded)
+# Mong đợi: HTTP 200 OK với "status":"Graded", có "score", "feedback" và "gradedBy":"W1"
 GET {{baseUrl}}/api/submissions/1001

@@ -1,0 +1,83 @@
+@api = http://localhost:5060
+
+### 1. Kiểm tra API đang chạy
+# Mong đợi: 200 OK, trả về thông tin dịch vụ EduSubmit.Submission.Api và tên queue edusubmit.grading.jobs
+GET {{api}}/
+
+### 2. Nộp bài bất đồng bộ hợp lệ (mặc định Priority = 1)
+# Mong đợi: 202 Accepted ngay lập tức (<50ms), trả về submissionId, status = Processing và statusUrl
+# @name submitDefault
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "dtc245200155",
+  "assignmentId": "BAI6-RABBITMQ",
+  "answerText": "RabbitMQ tach roi Producer va Consumer bang hang doi tin nhan durable."
+}
+
+### 3. Tra cứu trạng thái bài nộp vừa tạo
+# Mong đợi: 200 OK, trả về status = Processing (khi chưa chấm) hoặc Graded kèm score (sau khi Worker chấm ~2s)
+GET {{api}}/api/submissions/{{submitDefault.response.body.$.submissionId}}
+
+### 4. Tra cứu bài nộp không tồn tại
+# Mong đợi: 404 Not Found với mã lỗi SUBMISSION_NOT_FOUND
+GET {{api}}/api/submissions/00000000-0000-0000-0000-000000000000
+
+### 5. Mô phỏng xử lý đồng bộ để so sánh với bất đồng bộ
+# Mong đợi: 200 OK sau khoảng ~2000ms (API bị chặn chờ chấm xong mới trả lời)
+POST {{api}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "studentId": "dtc245200155",
+  "assignmentId": "BAI6-SYNC",
+  "answerText": "So sanh do tre giua xu ly dong bo va bat dong bo qua RabbitMQ."
+}
+
+### 6. BT1 - Nộp bài với Priority = 3 (hợp lệ trong khoảng 1..3)
+# Mong đợi: 202 Accepted với priority = 3; Grading.Worker in ra Priority: 3 khi nhận bài
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV002",
+  "assignmentId": "BAI6-BT1",
+  "answerText": "Bai nop co muc uu tien Priority = 3 hop le.",
+  "priority": 3
+}
+
+### 7. BT1 - Nộp bài với Priority = 9 (ngoài phạm vi 1..3)
+# Mong đợi: 400 Bad Request với thông báo Priority phải nằm trong khoảng 1 đến 3
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV003",
+  "assignmentId": "BAI6-BT1",
+  "answerText": "Kiem thu gia tri Priority ngoai pham vi cho phep.",
+  "priority": 9
+}
+
+### 8. PT1 - Phá thử gửi thiếu answerText
+# Mong đợi: API vẫn trả 202 Accepted; Grading.Worker báo lỗi [LOI - PT1] và không ACK khiến RabbitMQ giữ Unacked = 1
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "dtc245200155",
+  "assignmentId": "BAI6-PT1",
+  "priority": 1
+}
+
+### 9. Mô phỏng lỗi tạm thời (NACK requeue = true rồi giao lại thành công)
+# Mong đợi: 202 Accepted; Worker NACK requeue=true lần 1, nhận [GIAO LAI] lần 2 và ACK thành công
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV005",
+  "assignmentId": "BAI6-RETRY",
+  "answerText": "[TRANSIENT_ERROR] Mo phong loi tam thoi de kiem chung NACK requeue=true.",
+  "priority": 2
+}

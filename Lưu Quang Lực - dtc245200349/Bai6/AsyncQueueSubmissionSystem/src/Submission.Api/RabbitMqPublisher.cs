@@ -29,7 +29,7 @@ public sealed class RabbitMqPublisher(IConfiguration config) : IAsyncDisposable
 
         await using var channel = await active.CreateChannelAsync(new CreateChannelOptions(true, true), ct);
         const string queue = MessagingNames.GradingQueue;
-        await channel.QueueDeclareAsync(queue, true, false, false, cancellationToken: ct);
+        await channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false, cancellationToken: ct);
         var props = new BasicProperties {
             Persistent = true, ContentType = "application/json", MessageId = job.SubmissionId.ToString()
         };

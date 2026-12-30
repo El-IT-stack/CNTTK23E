@@ -18,8 +18,10 @@ sealed class QueueWorker(IConfiguration config) : BackgroundService
         await using var connection = await factory.CreateConnectionAsync(stop);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: stop);
         var queue = config["Worker:Queue"] ?? QueueNames.TaskQueue;
-        await channel.QueueDeclareAsync(queue, config.GetValue("Worker:Durable", true), false, false);
-        await channel.BasicQosAsync(0, config.GetValue<ushort>("Worker:PrefetchCount", 1), false);
+        await channel.QueueDeclareAsync(queue, durable: config.GetValue("Worker:Durable", true), exclusive: false, autoDelete: false);
+        var prefetch = config.GetValue<ushort>("Worker:PrefetchCount", 1);
+        if (prefetch == 0) throw new InvalidOperationException("Worker:PrefetchCount must be positive.");
+        await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: prefetch, global: false);
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, e) =>
         {
@@ -29,22 +31,22 @@ sealed class QueueWorker(IConfiguration config) : BackgroundService
             if (task is null || string.IsNullOrWhiteSpace(task.TaskName) || string.IsNullOrWhiteSpace(task.TaskId))
             {
                 Console.WriteLine($"[{name}] JSON hong -> nack requeue=false");
-                await channel.BasicNackAsync(e.DeliveryTag, false, false);
+                await channel.BasicNackAsync(e.DeliveryTag, multiple: false, requeue: false);
                 return;
             }
             Console.WriteLine($"[{name}] Nhan {task.TaskId} {task.TaskName} {(e.Redelivered ? "GIAO LAI" : "")}");
             if (task.TaskName.StartsWith("tam-thoi") && !e.Redelivered)
             {
                 Console.WriteLine($"[{name}] Loi tam -> nack requeue=true");
-                await channel.BasicNackAsync(e.DeliveryTag, false, true);
+                await channel.BasicNackAsync(e.DeliveryTag, multiple: false, requeue: true);
                 return;
             }
             try { await Task.Delay(delay, stop); }
             catch (OperationCanceledException) { return; }
-            await channel.BasicAckAsync(e.DeliveryTag, false);
+            await channel.BasicAckAsync(e.DeliveryTag, multiple: false);
             Console.WriteLine($"[{name}] Xong {task.TaskId} -> ack");
         };
-        await channel.BasicConsumeAsync(queue, false, consumer);
+        await channel.BasicConsumeAsync(queue, autoAck: false, consumer: consumer);
         Console.WriteLine($"[{name}] Listening {queue}");
         await Task.Delay(Timeout.Infinite, stop);
     }

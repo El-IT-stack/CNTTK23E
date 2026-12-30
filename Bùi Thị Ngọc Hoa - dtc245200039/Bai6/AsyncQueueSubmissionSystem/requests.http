@@ -1,17 +1,74 @@
-### Gui bai hop le -> 202 Accepted
+### 1. Kiem tra dich vu API dang chay
+# Mong đợi: 200 OK, tra ve JSON thong tin service EduSubmit Submission.Api va ten hang doi edusubmit.grading.jobs
+GET http://localhost:5000/
+
+### 2. Nop bai hop le (mac dinh priority = 1)
+# Mong đợi: 202 Accepted, header Location /api/submissions/{id}, body status="Processing" va statusUrl
 POST http://localhost:5000/api/submissions
 Content-Type: application/json
 
-{"assignmentId":101,"studentId":"SV001","answerText":"Bai lam cua sinh vien SV001"}
+{
+  "assignmentId": 101,
+  "studentId": "dtc245200039",
+  "answerText": "Bai lam day du chi tiet cua sinh vien Bui Thi Ngoc Hoa ve hang doi RabbitMQ va Worker Service"
+}
 
-### Xem trang thai -> 200
-GET http://localhost:5000/api/submissions/1
+### 3. Nop bai voi priority = 3 (khan - BT1)
+# Mong đợi: 202 Accepted, worker in "priority=3" va cham bai sau 2 giay
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
 
-### Ma khong ton tai -> 404
+{
+  "assignmentId": 102,
+  "studentId": "dtc245200039",
+  "answerText": "Bai nop uu tien khan cap muc 3 cua sinh vien dtc245200039",
+  "priority": 3
+}
+
+### 4. Nop bai voi priority = 9 khong hop le (BT1)
+# Mong đợi: 400 Bad Request, body {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, khong dua vao hang doi
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 103,
+  "studentId": "dtc245200039",
+  "answerText": "Bai nop sai muc uu tien",
+  "priority": 9
+}
+
+### 5. Hoi trang thai bai nop da ton tai
+# Mong đợi: 200 OK, body {"submissionId":1001,"status":"Processing"}
+GET http://localhost:5000/api/submissions/1001
+
+### 6. Hoi trang thai ma bai nop khong ton tai
+# Mong đợi: 404 Not Found
 GET http://localhost:5000/api/submissions/9999
 
-### JSON hong -> 400 (khong vao hang doi)
+### 7. Pha thu PT1: Gui thieu answerText
+# Mong đợi: API van tra 202 Accepted, worker nem NullReferenceException truoc khi ack -> RabbitMQ giu Unacked = 1 ket mai
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 104,
+  "studentId": "dtc245200039"
+}
+
+### 8. Gui JSON hong cu phap
+# Mong đợi: 400 Bad Request (Minimal API tu choi khi doc body, khong dua vao hang doi)
 POST http://localhost:5000/api/submissions
 Content-Type: application/json
 
 { abc
+
+### 9. Ghi chu pha thu PT2: Tat RabbitMQ (docker stop edusubmit-rabbitmq) roi gui POST /api/submissions
+# Mong đợi: 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException) vi khong ket noi duoc broker
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 105,
+  "studentId": "dtc245200039",
+  "answerText": "Kiem thu khi broker RabbitMQ bi tat"
+}

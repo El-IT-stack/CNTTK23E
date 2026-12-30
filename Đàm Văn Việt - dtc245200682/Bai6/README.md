@@ -1,105 +1,73 @@
-# Bài 6: Xử lý bất đồng bộ với RabbitMQ
+# Bài 6 — RabbitMQ và Worker Service (nộp lại)
 
-**Đàm Văn Việt — dtc245200682**  
-Email: dtc245200682@ictu.edu.vn · GitHub: Viet0810  
-Môn: Phát triển ứng dụng phân tán · Giảng viên: TS. Dương Thu Mây  
-Ngày thực hành: 17/12/2026
+Đàm Văn Việt — **dtc245200682**  
+Email Git: dtc245200682@ictu.edu.vn · GitHub: Viet0810  
+Môn Phát triển ứng dụng phân tán · Giảng viên: TS. Dương Thu Mây  
+Ngày chạy kiểm chứng: 17/12/2026. Hạn nộp lại theo thông báo: **21:00 ngày 17/12/2026**.
 
-Bài nộp: [PR #287](https://github.com/PTUDPTK23/CNTTK23E/pull/287), nhánh `bai6-dtc245200682`.
+Nhánh nộp lại: `bai6-nop-lai-dtc245200682`. Chỉ sửa `Đàm Văn Việt - dtc245200682/Bai6/`.
+PR cũ [#287](https://github.com/PTUDPTK23/CNTTK23E/pull/287) đã được giảng viên merge, trạng thái closed; không còn PR cũ đang mở cần đóng. PR nộp lại hiện tại: [#383](https://github.com/PTUDPTK23/CNTTK23E/pull/383), tiếp tục từ PR #339 đã đóng. Ngày 27/12/2026: gộp main, khôi phục 32 tệp minh chứng cũ theo yêu cầu review; giữ nguyên mã nguồn và minh chứng nộp lại. Biên nhận xem [GIT-STATUS.md](GIT-STATUS.md).
 
-Bài làm gồm TaskQueueDemo để thử gửi, nhận công việc và EduSubmit để chuyển việc chấm bài sang worker. Khi nộp bài, API gửi công việc vào RabbitMQ rồi trả về 202. Worker lấy bài ra chấm sau, nên có thể tắt worker mà API vẫn nhận bài được khi broker đang chạy.
+## Dự án và điều kiện chạy
 
-[Xem ảnh thực hành](ANH-MINH-CHUNG.md). Ảnh và log được lưu trong thư mục `evidence/`.
+Cần .NET SDK 10, Docker Desktop Linux containers; để chạy kiểm thử và chụp lại ảnh cần Python 3, Playwright (`python -m pip install playwright`) và Microsoft Edge.
+Cổng: API 5000, AMQP 5672, RabbitMQ Management 15672. Management đăng nhập guest/guest trong môi trường thực hành cục bộ.
 
-## Chuẩn bị và chạy chương trình
+| Chương trình | Vai trò |
+|---|---|
+| TaskQueueDemo/src/MessageSender | Console gửi công việc JSON |
+| TaskQueueDemo/src/TaskProcessor | Worker Service, prefetch=1, ACK/NACK thủ công |
+| AsyncQueueSubmissionSystem/src/Submission.Api | Nhận bài, trả 202, cung cấp URL trạng thái |
+| AsyncQueueSubmissionSystem/src/Grading.Worker | Nhận việc, chấm mô phỏng, ghi log, ACK |
 
-Máy cần .NET SDK 10, Docker Desktop chạy Linux containers. Các cổng sử dụng là 5000 cho API, 5672 cho AMQP và 15672 cho trang quản trị RabbitMQ. Lần chạy này dùng SDK 10.0.403, RabbitMQ.Client 7.2.2, Docker Engine 29.9.2 và RabbitMQ 3.13.7.
+Ngoài bốn chương trình chính còn hai thư viện Messaging.Contracts, EduSubmit.Contracts và Notification.Worker để thực hiện BT4.
+Priority là trường cuối record, mặc định 1 để tương thích máy khách cũ; nhận 1–3, ngoài khoảng trả 400. Bài này chỉ in priority, chưa cấu hình `x-max-priority` để xếp thứ tự thật.
 
-Mở PowerShell trong thư mục bài (`D:\ptudpt\bai6` trên máy em):
+Mở PowerShell tại thư mục có MSSV:
 
 ```powershell
+cd 'D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6'
 docker compose up -d --wait
 dotnet build TaskQueueDemo/TaskQueueDemo.slnx
 dotnet build AsyncQueueSubmissionSystem/AsyncQueueSubmissionSystem.slnx
 ```
 
-Vào http://localhost:15672, đăng nhập `guest / guest`. Container của bài tên `bai6-rabbitmq`. Compose dùng volume để giữ dữ liệu broker khi dừng/bật lại. Nếu cổng đã được dùng thì kiểm tra chương trình đang chạy trước khi bật thêm container.
-
-```text
-TaskQueueDemo/
-  src/Messaging.Contracts/     Hợp đồng TaskMessage và tên queue
-  src/MessageSender/           Console gửi công việc
-  src/TaskProcessor/           Worker Service xử lý công việc
-AsyncQueueSubmissionSystem/
-  src/EduSubmit.Contracts/     Hợp đồng bài nộp và công việc chấm
-  src/Submission.Api/          API nhận bài, trả 202 và đọc trạng thái
-  src/Grading.Worker/          Worker chấm bài
-  src/Notification.Worker/     Consumer dùng để thử BT4
-  requests.http
-evidence/                     Ảnh, log và kết quả kiểm tra
-```
-
-## TaskQueueDemo
-
-Khi chưa bật worker, gửi 5 việc:
+Gửi khi worker chưa bật, quan sát queue Ready, sau đó mở cửa sổ worker:
 
 ```powershell
 dotnet run --project TaskQueueDemo/src/MessageSender -- 5
-```
-
-Trong tab Queues, `demo.task.queue` hiện Ready=5, Unacked=0. Sau đó mở hai terminal:
-
-```powershell
 dotnet run --project TaskQueueDemo/src/TaskProcessor -- --Worker:Name=W1
 ```
 
-```powershell
-dotnet run --project TaskQueueDemo/src/TaskProcessor -- --Worker:Name=W2
-```
+Có thể mở worker thứ hai với `--Worker:Name=W2`. Thử lỗi tạm: sender `-- 1 tam-thoi`; JSON hỏng: `-- hong`. Lỗi tạm lần đầu NACK requeue=true, lần nhận lại ACK; JSON hỏng NACK requeue=false. Sender từ chối số lượng ngoài 1–1000, priority ngoài 1–3 và trả mã thoát 1 khi không kết nối được broker.
 
-Hai worker chia nhau xử lý. Mỗi worker chỉ giữ một việc chưa xác nhận vì đặt prefetch=1. Xử lý xong mới ACK; lỗi tạm thì NACK và đưa lại vào queue; thông điệp hỏng thì NACK, không đưa lại. Worker kế thừa BackgroundService, connection được dùng lâu dài và Host quản lý lúc khởi động/dừng.
-
-Các lệnh thử thêm:
-
-```powershell
-dotnet run --project TaskQueueDemo/src/MessageSender -- 1 tam-thoi
-dotnet run --project TaskQueueDemo/src/MessageSender -- hong
-dotnet run --project TaskQueueDemo/src/MessageSender -- 3 gap 3
-```
-
-`tam-thoi` mô phỏng lỗi ở lần nhận đầu. Khi được giao lại, worker xử lý tiếp. `hong` gửi JSON hỏng để thử nhánh NACK không requeue. Lệnh cuối gửi ba việc priority=3; mỗi việc được xử lý khoảng một giây. Log có timestamp ghi được lần lượt 1,015 giây, 1,006 giây và 1,013 giây giữa lúc nhận và ACK.
-
-Cấu hình worker nằm trong `appsettings.json`. Có thể đổi bằng `RabbitMQ__HostName`, `Worker__Name`, `Worker__DelaySeconds`, `Worker__PrefetchCount` hoặc đối số dòng lệnh. Ctrl+C để dừng; chương trình có phần in tổng số việc và số lần NACK. Sender từ chối số lượng ngoài 1–1000, priority ngoài 1–3 và trả mã thoát 1 khi nhập sai hoặc không kết nối được broker.
-
-## EduSubmit
-
-Giữ RabbitMQ chạy, mở terminal API:
+EduSubmit: mở API và worker ở hai cửa sổ riêng:
 
 ```powershell
 dotnet run --project AsyncQueueSubmissionSystem/src/Submission.Api -- --urls http://localhost:5000
 ```
-
-Mở [requests.http](AsyncQueueSubmissionSystem/requests.http) bằng REST Client để gửi các ca thử. Có thể gửi từ PowerShell:
-
-```powershell
-$body = @{ assignmentId=1; studentId='dtc245200682'; answerText='Hang doi tach roi producer va consumer ve thoi gian.'; priority=3 } | ConvertTo-Json
-$accepted = Invoke-RestMethod http://localhost:5000/api/submissions -Method Post -ContentType application/json -Body $body
-$accepted
-Invoke-RestMethod ("http://localhost:5000" + $accepted.statusUrl)
-```
-
-POST thành công trả 202, header Location và JSON gồm `submissionId`, `status: Processing`, `statusUrl`. Sửa biến `@submissionId` trong requests.http theo mã vừa nhận. Terminal worker chạy bằng:
 
 ```powershell
 $env:WORKER_NAME='W1'
 dotnet run --project AsyncQueueSubmissionSystem/src/Grading.Worker
 ```
 
-Worker giả lập chấm hai giây rồi ghi log và ACK. Điểm tính theo độ dài câu trả lời: từ 80 ký tự được 10, từ 40 được 8, từ 12 được 6, ngắn hơn được 3. Đây là chấm mô phỏng, chưa kiểm tra đúng sai nội dung bài.
+Mở [requests.http](AsyncQueueSubmissionSystem/requests.http) trong REST Client. Có **11 ca**: GET gốc 200, POST đúng 202, hỏi trạng thái 200, 404, thiếu answerText 400, JSON hỏng 400, priority 3 được 202, priority 9 được 400, studentId trắng 400, assignmentId=0 được 400, broker tắt được 503. Mỗi ca có dữ liệu vào và kết quả mong đợi; thay `@submissionId` bằng mã vừa nhận.
 
-BT1 thêm Priority ở cuối hai record, mặc định là 1. API nhận 1–3 và trả 400 nếu sai. Worker in priority trong log. Trường này chưa làm RabbitMQ xếp việc ưu tiên thực sự; muốn làm vậy cần cấu hình `x-max-priority` cho queue và đặt thuộc tính Priority khi publish.
+Ví dụ PowerShell tương đương:
 
-## Luồng xử lý và những điểm cần chú ý
+```powershell
+$body = @{ assignmentId=1; studentId='dtc245200682'; answerText='Hang doi tach roi producer va consumer ve thoi gian.'; priority=3 } | ConvertTo-Json
+$accepted = Invoke-RestMethod http://localhost:5000/api/submissions -Method Post -ContentType application/json -Body $body
+$accepted
+Invoke-RestMethod ('http://localhost:5000' + $accepted.statusUrl)
+```
+
+Worker chấm mô phỏng 2 giây; câu trả lời từ 80/40/12 ký tự lần lượt được 10/8/6 điểm, ngắn hơn được 3 điểm.
+
+## Ba câu giải thích
+
+**1. Vì sao 202, và bất đồng bộ ở đâu?** API chỉ xác nhận đã nhận trách nhiệm sau khi broker xác nhận publish, chưa có điểm, nên trả 202 Accepted cùng Location/statusUrl. Client–API vẫn dùng HTTP request/response; phần chấm chạy sau qua AMQP. Queue không làm một bài chấm 2 giây nhanh hơn, mà tách thời gian sống của producer và consumer, đệm tải và đưa việc dài ra khỏi request.
 
 ```mermaid
 sequenceDiagram
@@ -109,111 +77,90 @@ sequenceDiagram
     participant W as Grading.Worker
     C->>A: 1. POST bài nộp
     A->>A: 2. Kiểm tra dữ liệu, cấp mã bài
-    A->>Q: 3. Publish công việc JSON
-    Q-->>A: Xác nhận nhận thông điệp
+    A->>Q: 3. Publish JSON vào queue, chờ confirm
     A-->>C: 4. 202 + Location + statusUrl
-    Q->>W: 5. Giao việc cho worker chấm
-    W->>Q: ACK khi làm xong
+    Q->>W: 5. Giao việc, chấm rồi ACK
 ```
 
-Client gọi API bằng HTTP/JSON, API và worker nối RabbitMQ bằng AMQP. Producer dùng default exchange `""`, routing key là tên queue. Cả hai phía khai báo queue durable, message gửi với Persistent=true. API chờ broker xác nhận nhận việc nhưng không chờ worker chấm, vì vậy trả **202 Accepted**. 200 kèm điểm chỉ phù hợp khi đã chấm xong. Ready là số việc đang chờ giao; Unacked là số việc đã giao nhưng chưa được worker xác nhận.
+Default exchange có tên rỗng, routing key bằng tên queue. Hai bên khai báo queue durable và publish message Persistent=true. Broker vẫn phải chạy khi API nhận bài; broker không truy cập được thì API trả 503 trong thời hạn chờ.
 
-Bài này giữ luồng một chiều như yêu cầu thực hành: worker chấm xong chỉ ghi log, nên GET vẫn trả Processing. Chưa có vòng cập nhật điểm từ worker về API. Store API dùng bộ nhớ, khởi động lại thì mất trạng thái và mã bài bắt đầu lại; dữ liệu bền trong RabbitMQ không thay thế cho CSDL của API.
+**2. Ready/Unacked và ACK có nghĩa gì?** Ready là việc đang chờ giao, Unacked là việc đã giao nhưng worker chưa xác nhận. `autoAck:false`, xử lý xong mới ACK; prefetch=1 giới hạn mỗi consumer giữ một việc chưa xác nhận. Worker chết trước ACK thì việc về queue và được giao lại. Đây là at-least-once, không đảm bảo exactly-once: cần khóa idempotency/kết quả bền để chống xử lý trùng. Queue durable và message persistent giữ việc qua broker restart, không thay thế CSDL trạng thái bài nộp.
 
-ACK thủ công giúp broker giao lại việc nếu worker tắt trước khi làm xong. Tuy nhiên, nếu đã xử lý mà chưa kịp ACK thì việc có thể bị làm lại. Cơ chế này là at-least-once; muốn chống trùng phải lưu khóa công việc/kết quả ở ứng dụng. Với lỗi tạm kéo dài, cần thêm giới hạn retry và dead-letter queue để tránh lặp mãi. Khi broker timeout, có trường hợp chưa biết chắc thông điệp đã được nhận hay chưa; hệ thống thật cần idempotency và outbox/CSDL.
+**3. Nhiều consumer có cùng nhận một bài không?** Cùng queue thì chia việc, mỗi lần giao đến một consumer. BT2 cho ba Grading.Worker chia 10 bài; BT4 cho Notification nghe cùng queue khiến một phần bài chỉ được ghi nhật ký. Cách sửa: Grading xử lý queue công việc rồi phát SubmissionGraded vào fanout exchange; Notification/Audit có queue riêng để mỗi bên nhận một bản sao. Worker gọi API báo điểm dễ thêm nhưng phụ thuộc địa chỉ và thời gian sống API; sự kiện tách các bên tốt hơn.
 
-## Kết quả chạy thử
-
-Hai solution build được, đều 0 lỗi và 0 cảnh báo. Bộ `verify.py` đạt 19 kiểm tra; `verify-broker.py` đạt 4 kiểm tra. Có log riêng cho từng tiến trình và JSON kết quả trong `evidence/`.
-
-Khi tắt worker rồi nộp ba bài, API vẫn trả 202, queue giữ Ready=3. Bật worker thì ba bài được chấm tiếp. Lần POST đầu mất 2367,20 ms do khởi tạo/kết nối; hai lần sau là 22,23 và 22,89 ms. Đây là thời gian đo ở client trên máy thực hành, không phải thời gian chấm.
-
-Với lượt nộp bốn bài riêng, cả bốn lần trả 202 và Ready=4. Sau khi bật worker có đủ bốn dòng `Da cham`, Ready và Unacked đều về 0. [Ảnh kết quả](ANH-MINH-CHUNG.md).
-
-### BT2: Ba worker cùng chấm 10 bài
-
-| Worker | Mã bài đã chấm | Số bài |
+| Worker | Mã bài chấm trong lượt nộp lại | Số bài |
 |---|---|---:|
-| W1 | 1004, 1007, 1010, 1013 | 4 |
-| W2 | 1005, 1008, 1011 | 3 |
-| W3 | 1006, 1009, 1012 | 3 |
+| W1 | 1006, 1009, 1012 | 3 |
+| W2 | 1004, 1007, 1010, 1013 | 4 |
+| W3 | 1005, 1008, 1011 | 3 |
 
-Tổng 10 mã khác nhau, không bị chấm trùng trong lượt thử này. Ba worker cùng queue nên chia việc, không nhận cả ba bản sao. Prefetch=1 khiến worker nhận việc tiếp theo sau khi ACK. Lần chạy khác có thể chia khác 4/3/3. Dữ liệu tại [bt2.json](evidence/bt2.json).
-
-Để thử lại, mở ba terminal, đặt WORKER_NAME lần lượt W1/W2/W3 rồi chạy Grading.Worker và gửi 10 bài.
-
-### BT3: Tắt worker trước ACK
-
-Worker Victim nhận bài 1014. Lần thử này đặt `GRADING_DELAY_SECONDS=300` để đủ thời gian chụp ảnh rồi ngắt khi đang chấm. Trước ngắt Ready=0, Unacked=1; sau ngắt Ready=1, Unacked=0. Worker Replacement nhận lại bài 1014, log có `GIAO LAI`, sau đó chấm và ACK.
-
-Muốn chạy lại, đặt `$env:GRADING_DELAY_SECONDS='300'` trước khi chạy worker. Sau khi ngắt, xóa biến bằng `Remove-Item Env:GRADING_DELAY_SECONDS` rồi bật worker mới. [Ảnh trước ngắt](evidence/bt3-before-kill.png), [ảnh sau ngắt](evidence/bt3-after-kill.png), [log giao lại](evidence/grading-redelivery.log).
-
-### BT4: Notification nghe chung hàng đợi
-
-Chạy thêm `dotnet run --project AsyncQueueSubmissionSystem/src/Notification.Worker` rồi gửi bốn bài. Grading nhận 1015, 1017; Notification nhận 1016, 1018. Hai bên chia nhau nên hai bài do Notification lấy chỉ được ghi nhật ký, không được chấm.
-
-Cách sửa là để Grading chấm từ queue công việc, sau đó phát sự kiện SubmissionGraded vào fanout exchange. Notification và Audit có queue riêng cùng bind vào exchange đó; mỗi bên nhận một bản sự kiện. Không để hai loại nhiệm vụ khác nhau cạnh tranh cùng queue chấm bài. Notification.Worker trong bài chỉ bật lúc thử BT4.
-
-## Phá thử
-
-Dự đoán trước khi chạy được ghi trong [DU-DOAN.md](DU-DOAN.md).
-
-| Thao tác | Dự đoán | Kết quả thực tế | Giải thích |
-|---|---|---|---|
-| POST thiếu answerText | 400, không vào queue | 400, queue không tăng | Kiểm tra dữ liệu trước publish |
-| POST priority 9 | 400 | 400, báo chỉ nhận 1–3 | Priority không hợp lệ |
-| POST JSON `{ abc` | 400 | 400 | Không đọc được JSON đầu vào |
-| POST studentId trắng | 400 | 400 | Kiểm tra chuỗi rỗng/trắng |
-| POST assignmentId=0 | 400 | 400 | Mã bài tập không hợp lệ |
-| GET mã không tồn tại | 404 | 404 | Store không có mã này |
-| Gửi thông điệp `hong` | Bị loại khỏi queue | NACK requeue=false | Dữ liệu hỏng không thử lại |
-| Gửi việc `tam-thoi` | Được giao lại | NACK requeue=true, GIAO LAI rồi ACK | Mô phỏng lỗi chỉ ở lần đầu |
-| Ngắt worker trước ACK | Việc về Ready | Ready/Unacked từ 0/1 thành 1/0 | Broker giao lại việc chưa xác nhận |
-| Notification chung queue | Chia nhau | Hai bài chấm, hai bài chỉ ghi nhật ký | Một queue không broadcast |
-| Tắt broker rồi POST | 503 trong thời hạn chờ | 503 sau 4131,66 ms | Không xác nhận nhận bài khi chưa gửi được |
-| Bật lại broker có việc đang chờ | Việc persistent còn | Ready=1 sau restart, worker chấm tiếp | Queue durable và message persistent |
-
-## Trả lời câu hỏi
-
-- Hàng đợi khác RPC ở chỗ giữ thông điệp giữa hai bên. Producer và worker không cần cùng hoạt động; RPC thường yêu cầu bên được gọi đang chạy và bên gọi phải chờ.
-- Ba hạn chế của xử lý đồng bộ là phụ thuộc thời gian, khó chịu tải đột biến và tác vụ dài giữ request. Queue giữ việc khi worker tắt, đệm tải và đưa việc dài ra nền. Hàng đợi không làm một lần chấm hai giây tự nhanh hơn.
-- Nhiều consumer chung queue chia việc. `autoAck:false` để chỉ xóa việc sau khi xử lý xong. Nếu worker tắt trước ACK thì broker giao lại, nên không bảo đảm exactly-once.
-- HTTP POST/GET vẫn là đồng bộ giữa client và API. Phần chấm chạy sau qua queue là bất đồng bộ. API trả 202 vì mới nhận trách nhiệm, chưa có điểm.
-- Worker gọi API để báo điểm thì dễ bổ sung nhưng phải biết địa chỉ API và xử lý lúc API tắt. Phát sự kiện qua fanout tách các bên tốt hơn và thêm consumer mà không sửa worker.
-- Khi tồn hàng nghìn bài, cần theo dõi tuổi của việc trong queue, thêm worker theo tài nguyên, dùng backpressure khi quá tải. Không nên âm thầm bỏ bài đã được tiếp nhận; priority cần có quy định để tránh bài thường chờ quá lâu.
+Tổng đúng 10 mã khác nhau; phân phối có thể khác ở lần chạy khác. Xem ảnh PT2 và [bt2.json](evidence/bt2.json).
 
 | Tiêu chí | REST nội bộ | gRPC | Hàng đợi |
 |---|---|---|---|
-| Kiểu giao tiếp | Request–response | Request–response, streaming | Bất đồng bộ qua broker |
-| Bên gọi chờ | Có | Có | Chờ broker nhận, không chờ chấm |
-| Dịch vụ xử lý tắt | Lỗi | Unavailable | Việc chờ trong queue, broker vẫn phải chạy |
-| Mở rộng | Cân bằng tải | Cân bằng tải | Thêm competing consumers |
-| Hợp đồng/phụ thuộc | Endpoint, HTTP/JSON | Endpoint, proto | Tên queue và message |
-| Vận hành | Đơn giản hơn | HTTP/2, sinh mã | Broker, lưu bền, ACK, retry |
+| Giao tiếp | Request–response | Request–response/streaming | Qua broker |
+| Chờ xử lý | Có | Có | Chờ broker nhận, không chờ chấm |
+| Dịch vụ xử lý tắt | Lỗi | Unavailable | Việc chờ nếu broker chạy |
+| Mở rộng | Cân bằng tải | Cân bằng tải | Thêm consumer |
+| Phụ thuộc | Endpoint/HTTP JSON | Endpoint/proto | Queue/message contract |
+| Vận hành | HTTP | HTTP/2, sinh mã | Broker, ACK, retry, lưu bền |
 
-## Nhật ký thực hành
+Khi tồn hàng nghìn bài: theo dõi độ trễ và tài nguyên, thêm worker phù hợp, backpressure và chính sách ưu tiên tránh starvation; không bỏ âm thầm bài đã nhận. Retry lỗi tạm cần giới hạn và dead-letter queue trong hệ thống thật.
 
-Ban đầu Docker chưa chạy nên chưa kết nối được RabbitMQ. Sau khi bật Docker Desktop, em tạo container riêng, build hai solution rồi thử gửi/nhận. Một lượt thử bị broker dừng với SIGTERM; bật lại thì các bài còn được chấm tiếp, log phục hồi nằm ở `recovery-drain.log`.
+## Ảnh chạy đúng
 
-Lần đầu thử ngắt worker, thời gian chấm 30 giây không đủ để chụp ảnh trước khi hoàn thành. Em tăng lên 300 giây cho riêng thí nghiệm đó và chạy lại. Lượt đầy đủ sau cùng đã đạt 19 kiểm tra, rồi thử thêm tắt/bật broker và các mốc gửi năm việc, bốn bài 202, priority 3. Các số liệu trong báo cáo lấy từ những lượt chạy đã hoàn thành.
+Ảnh trong `anh/` là ảnh chụp toàn trang xem **log chạy thật**, kèm lệnh/thao tác, kết quả, đường dẫn có MSSV và kết quả `git rev-parse --short HEAD` là `6e21638` tại thời điểm chạy. HTML cùng tên và log gốc được giữ để kiểm tra. Mỗi PNG ≤ 1 MB, kiểm tra trong [manifest.json](anh/manifest.json). Commit sau ảnh ghi nhận tài liệu/ảnh, không thay đổi mã C# đã chạy.
 
-Để kiểm tra tự động, đóng API/worker đang mở, giữ broker chạy và để hai queue rỗng:
+| Mã | Minh chứng | Ảnh |
+|---|---|---|
+| CD1 | TaskQueueDemo build 0 lỗi, sender gửi, hai worker ACK/NACK | [![CD1](anh/CD1.png)](anh/CD1.png) |
+| CD2 | EduSubmit build 0 lỗi, POST 202, GET Processing, worker in Da cham | [![CD2](anh/CD2.png)](anh/CD2.png) |
+
+## Bảng phá thử có ảnh
+
+Dự đoán trước lượt chạy nằm trong [DU-DOAN.md](DU-DOAN.md). Kết quả dưới đây lấy từ lần chạy nộp lại; bấm ảnh để xem đầy đủ. PT1–PT4 đối chiếu BT1–BT4 cuối bài giảng, kèm các ca lỗi HTTP/broker.
+
+| Thao tác | Dự đoán trước | Kết quả thực tế và giải thích | Ảnh |
+|---|---|---|---|
+| PT1: POST thiếu answerText, priority 9 | 400, queue không tăng | 400; validation chặn trước publish. Priority 3 trả 202, worker in priority=3 | [![PT1](anh/PT1.png)](anh/PT1.png) |
+| JSON `{ abc`, studentId trắng, assignmentId=0, mã không tồn tại | 400/404 | Đúng 400/404; JSON lỗi trước handler, đầu vào sai không được publish | [![HTTP](anh/HTTP.png)](anh/HTTP.png) |
+| Tắt worker rồi POST ba bài | 202, Ready=3 | Cả ba được nhận, bật worker chấm tiếp; tách thời gian producer/consumer | [![CD2](anh/CD2.png)](anh/CD2.png) |
+| PT2: ba Grading.Worker cùng queue, gửi 10 bài | Chia việc | 10 mã khác nhau, ba worker đều có việc, không broadcast | [![PT2](anh/PT2.png)](anh/PT2.png) |
+| PT3a: worker giữ bài 300 giây, chưa ACK | Ready=0, Unacked=1 | Đúng 0/1, log worker có mã bài đang giữ | [![PT3a](anh/PT3a.png)](anh/PT3a.png) |
+| PT3b: kill worker rồi bật Replacement | Ready=1, Unacked=0 rồi giao lại | Đúng 1/0 sau kill, cùng mã bài có GIAO LAI và Da cham | [![PT3b](anh/PT3b.png)](anh/PT3b.png) |
+| PT4a: Grading + Notification cùng queue, POST 4 bài | Chia nhau | Grading chỉ chấm một phần, không nhận các mã Notification đã lấy | [![PT4a](anh/PT4a.png)](anh/PT4a.png) |
+| PT4b: đối chiếu log Notification | Ghi nhật ký phần còn lại | Hai tập mã không giao nhau; cần queue riêng qua fanout cho hai loại nhiệm vụ | [![PT4b](anh/PT4b.png)](anh/PT4b.png) |
+| Gửi việc tam-thoi và JSON hong | NACK rồi giao lại / loại thông điệp hỏng | Log có requeue=true, GIAO LAI, ACK và requeue=false | [![CD1](anh/CD1.png)](anh/CD1.png) |
+| Tắt riêng broker rồi POST | 503 trong thời hạn chờ | Đạt 503 dưới 8 giây; không báo nhận bài khi publish thất bại | [![HTTP](anh/HTTP.png)](anh/HTTP.png) |
+| Bật lại broker có một bài đang chờ | Persistent còn, chấm tiếp | Ready=1 sau restart, worker chấm bài tồn rồi queue rỗng | [![HTTP](anh/HTTP.png)](anh/HTTP.png) |
+
+## Kiểm chứng và nhật ký
+
+Lần nộp lại build cả hai solution: **0 lỗi, 0 cảnh báo**. `verify.py`: **19/19 kiểm tra đạt**; `verify-broker.py`: **4/4 đạt**. Xem [log kiểm thử chính](evidence/resubmit-integration.log), [log broker](evidence/resubmit-broker.log), [kết quả HTTP](evidence/http-results.json).
+
+Ngày 17/12: đọc đề và thông báo nộp lại; tạo nhánh riêng giữ mã nguồn cũ đã merge; khởi động Docker; build tại thư mục MSSV; chạy lại toàn bộ ca chính và broker; chụp bộ CD/PT mới; cập nhật báo cáo, kiểm tra ảnh/commit/phạm vi PR trước khi nộp.
+
+Để chạy lại, đóng API/worker trước, đảm bảo hai queue không có công việc và broker chạy:
 
 ```powershell
 python verify.py
 python verify-broker.py
+# Hoặc build + kiểm chứng + chụp ảnh một lượt:
+python resubmit-evidence.py
 ```
 
-Script từ chối chạy nếu có việc tồn và không tự purge. `verify-broker.py` chủ động dừng/bật riêng container `bai6-rabbitmq`. Python 3.13 dùng cho kiểm tra; muốn chụp lại ảnh cần `pip install playwright`, Microsoft Edge trên Windows và chạy `capture-evidence.py` theo hướng dẫn trong mục ảnh. Không chạy các script cùng lúc vì dùng chung queue/cổng API.
+Không chạy các script đồng thời; chúng dùng chung queue/cổng. Script từ chối nếu queue còn việc, không tự purge. Script broker chủ động dừng/bật riêng `bai6-rabbitmq` và cố gắng bật lại trong finally. Thử PT3 dùng GRADING_DELAY_SECONDS=300 rồi kill để mô phỏng worker chết trước ACK; giá trị mặc định vẫn 2 giây.
 
-## Nội dung đã hoàn thành
+Giới hạn đúng phạm vi Bài 6: worker chấm xong ghi log, chưa phát sự kiện cập nhật API, nên GET vẫn Processing. Store API trong bộ nhớ mất khi restart, chưa có CSDL, outbox hoặc chống trùng bền. Notification.Worker chỉ bật trong BT4.
 
-| Hạng mục | Kết quả kiểm tra |
-|---|---|
-| Chương trình (4 điểm) | Hai solution build 0 lỗi; TaskQueueDemo gửi/nhận; API 202; worker chấm; Priority hợp lệ và 400 khi sai |
-| requests.http (2 điểm) | 11 ca, gồm thành công, 400, 404 và hướng dẫn thử khi broker tắt |
-| Giải thích (2 điểm) | Luồng năm bước, 202, Ready/Unacked, bảng ba worker và BT4 |
-| Phá thử (1 điểm) | Bảng bốn cột có dự đoán và kết quả, gồm thiếu answerText |
-| Git/PR (1 điểm) | Có hơn tám commit theo các bước; tình trạng nộp ghi riêng trong GIT-STATUS.md |
+## Đối chiếu tiêu chí nộp lại
 
-Lịch sử commit dùng đúng tên/email sinh viên, bỏ qua bin/obj. Bài nộp đặt trong `Đàm Văn Việt - dtc245200682/Bai6/`, nhánh `bai6-dtc245200682`. Trạng thái push và PR xem [GIT-STATUS.md](GIT-STATUS.md).
+| Tiêu chí | Điểm | Minh chứng |
+|---|---:|---|
+| Chạy được | 4 | Bốn chương trình chính, build 0 lỗi, CD1/CD2, BT1 trong PT1 |
+| Phá thử có ảnh | 2 | Bảng trên nhúng CD/PT/HTTP, PT3a/b và PT4a/b riêng |
+| Giải thích | 2 | Ba câu, luồng 5 bước, Ready/Unacked, bảng ba worker, đề xuất fanout |
+| requests.http | 1 | 11 ca có đầu vào và kết quả mong đợi, log/ảnh HTTP thực tế |
+| Git và PR | 1 | Ít nhất 8 commit mới theo các bước nộp lại, đúng thư mục, .gitignore loại bin/obj; xem GIT-STATUS.md |
+
+Đây là đối chiếu bằng chứng đã kiểm tra, điểm do giảng viên chấm.

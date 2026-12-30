@@ -11,12 +11,16 @@ public sealed class QueueWorker(
     IConfiguration configuration,
     ILogger<QueueWorker> logger) : BackgroundService
 {
-    private int _completed;
-    private int _nacked;
+    private readonly string _name = configuration["Worker:Name"] ?? "W1";
+    private readonly int _delaySeconds = configuration.GetValue("Worker:DelaySeconds", 2);
+    private readonly ushort _prefetchCount = configuration.GetValue<ushort>("Worker:PrefetchCount", 1);
+    private int _done;
+    private int _nacks;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
+
         await channel.QueueDeclareAsync(
             queue: QueueNames.TaskQueue,
             durable: true,
@@ -25,72 +29,48 @@ public sealed class QueueWorker(
             arguments: null,
             cancellationToken: stoppingToken);
 
-        var prefetchCount = configuration.GetValue<ushort>("Worker:PrefetchCount", 1);
-        await channel.BasicQosAsync(
-            prefetchSize: 0,
-            prefetchCount: prefetchCount,
-            global: false,
-            cancellationToken: stoppingToken);
+        await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: _prefetchCount, global: false, cancellationToken: stoppingToken);
 
-        var workerName = configuration["Worker:Name"] ?? "W1";
-        var delaySeconds = configuration.GetValue("Worker:DelaySeconds", 2);
         var consumer = new AsyncEventingBasicConsumer(channel);
-        consumer.ReceivedAsync += async (_, delivery) =>
+        consumer.ReceivedAsync += async (_, ea) =>
         {
-            var json = Encoding.UTF8.GetString(delivery.Body.Span);
-            TaskMessage? task;
+            var json = Encoding.UTF8.GetString(ea.Body.Span);
+            TaskMessage? task = null;
             try
             {
                 task = JsonSerializer.Deserialize<TaskMessage>(json);
             }
             catch (JsonException)
             {
-                Interlocked.Increment(ref _nacked);
-                logger.LogWarning("[{Worker}] Thong diep hong, tu choi (nack, requeue=false): {Body}", workerName, json);
-                await channel.BasicNackAsync(delivery.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
+                // Handled below
+            }
+
+            if (task is null)
+            {
+                Interlocked.Increment(ref _nacks);
+                logger.LogWarning("[{W}] Thong diep hong, tu choi (nack, requeue=false): {Json}", _name, json);
+                await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
                 return;
             }
 
-            if (task is null || string.IsNullOrWhiteSpace(task.TaskId) || string.IsNullOrWhiteSpace(task.TaskName))
+            if (task.TaskName.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) && !ea.Redelivered)
             {
-                Interlocked.Increment(ref _nacked);
-                logger.LogWarning("[{Worker}] Thong diep thieu du lieu, tu choi (nack, requeue=false).", workerName);
-                await channel.BasicNackAsync(delivery.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
+                Interlocked.Increment(ref _nacks);
+                logger.LogWarning("[{W}] {Id} loi tam thoi -> nack, requeue=true (tra lai hang doi)", _name, task.TaskId);
+                await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
                 return;
             }
 
-            if (task.TaskName.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase)
-                && !delivery.Redelivered)
-            {
-                Interlocked.Increment(ref _nacked);
-                logger.LogWarning("[{Worker}] {TaskId} loi tam thoi -> nack, requeue=true", workerName, task.TaskId);
-                await channel.BasicNackAsync(delivery.DeliveryTag, multiple: false, requeue: true, cancellationToken: stoppingToken);
-                return;
-            }
+            var delay = task.Priority >= 3 ? 1 : _delaySeconds;
+            var redeliveredTag = ea.Redelivered ? " (GIAO LAI)" : string.Empty;
+            logger.LogInformation("[{W}] Nhan {Id}: {Name} (uu tien {P}){Redelivered} -> dang xu ly {Delay}s...",
+                _name, task.TaskId, task.TaskName, task.Priority, redeliveredTag, delay);
 
-            var delay = task.Priority >= 3 ? 1 : delaySeconds;
-            logger.LogInformation("[{Worker}] Nhan {TaskId} (priority={Priority}){Redelivered}, dang xu ly {Delay}s...",
-                workerName, task.TaskId, task.Priority, delivery.Redelivered ? " GIAO LAI" : string.Empty, delay);
+            await Task.Delay(TimeSpan.FromSeconds(delay));
 
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(delay), stoppingToken);
-                Interlocked.Increment(ref _completed);
-                logger.LogInformation("[{Worker}] Xong {TaskId} -> ack. Tong da xu ly: {Completed}",
-                    workerName, task.TaskId, Volatile.Read(ref _completed));
-                await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                // Channel/connection shutdown will return any unacked message to the queue.
-                throw;
-            }
-            catch (Exception ex)
-            {
-                Interlocked.Increment(ref _nacked);
-                logger.LogError(ex, "[{Worker}] Loi tam thoi khi xu ly {TaskId}; nack, requeue=true", workerName, task.TaskId);
-                await channel.BasicNackAsync(delivery.DeliveryTag, multiple: false, requeue: true, cancellationToken: stoppingToken);
-            }
+            var totalDone = Interlocked.Increment(ref _done);
+            logger.LogInformation("[{W}] Xong {Id} -> ack. Tong da xu ly: {Done}", _name, task.TaskId, totalDone);
+            await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
         };
 
         await channel.BasicConsumeAsync(
@@ -99,17 +79,17 @@ public sealed class QueueWorker(
             consumer: consumer,
             cancellationToken: stoppingToken);
 
-        logger.LogInformation("[{Worker}] Dang lang nghe hang doi {Queue}. Prefetch={Prefetch}",
-            workerName, QueueNames.TaskQueue, prefetchCount);
+        logger.LogInformation("[{W}] Dang lang nghe '{Queue}' (prefetch={Prefetch})...", _name, QueueNames.TaskQueue, _prefetchCount);
 
         try
         {
-            await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+            await Task.Delay(Timeout.Infinite, stoppingToken);
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
-            logger.LogInformation("[{Worker}] Dung worker: {Completed} viec xong, {Nacked} lan nack.",
-                workerName, Volatile.Read(ref _completed), Volatile.Read(ref _nacked));
+            // Expected on shutdown
         }
+
+        logger.LogInformation("[{W}] Dung worker: {Done} viec xong, {Nack} lan nack", _name, _done, _nacks);
     }
 }

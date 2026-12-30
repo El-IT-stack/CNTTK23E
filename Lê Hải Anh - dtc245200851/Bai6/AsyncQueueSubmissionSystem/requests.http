@@ -1,56 +1,74 @@
-# Cổng 5000 theo PDF. Đổi thành 5016 nếu ClinicQueue đang dùng 5000.
+# Chạy API trên cổng 5000 theo đề. Trên máy đang có ClinicQueue có thể đổi sang 5016.
 @host = http://localhost:5000
 
-### 1. Trang chu -> 200
+### GET trang chủ
+# Mong đợi: 200 OK, service Submission.Api.
 GET {{host}}/
 
-### 2. Nop bai -> 202, Location, Processing, priority mac dinh 1
+### Nộp hợp lệ
+# Mong đợi: 202 Accepted, Location, submissionId, status Processing và statusUrl.
 # @name submit
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"SV001","answerText":"RabbitMQ giu viec cho worker xu ly sau, API tra 202 ngay."}
+{"assignmentId":1,"studentId":"SV001","answerText":"RabbitMQ giu viec de worker cham bai sau."}
 
-### 3. Doc trang thai -> 200 Processing (luong mot chieu Bai 6)
+### Hỏi trạng thái theo URL trả về
+# Mong đợi: 200 OK, Processing theo luồng một chiều Bài 6.
 GET {{host}}{{submit.response.body.$.statusUrl}}
 
-### 4. Id khong ton tai -> 404
+### Id không tồn tại
+# Mong đợi: 404 Not Found.
 GET {{host}}/api/submissions/999999
 
-### 5. Thieu answerText -> 400, khong publish
+### PT1 thiếu answerText, bật Grading.Worker trước khi gửi
+# Mong đợi: API 202, worker NullReferenceException trước ACK, queue Unacked 1.
+# Sau khi chụp, dừng worker và loại riêng message hỏng của thí nghiệm trước ca khác.
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"SV001"}
+{"assignmentId":1,"studentId":"PT1"}
 
-### 6. JSON hong -> 400
+### JSON hỏng
+# Mong đợi: 400 Bad Request, không publish.
 POST {{host}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 7. BT1 priority 3 -> 202, worker in priority=3
+### Priority 3
+# Mong đợi: 202 Accepted; worker in priority=3.
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop khan can cham.","priority":3}
+{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop khan.","priority":3}
 
-### 8. BT1 priority 9 -> 400
+### Priority 9
+# Mong đợi: 400 Bad Request, priority chỉ nhận 1..3.
 POST {{host}}/api/submissions
 Content-Type: application/json
 
 {"assignmentId":1,"studentId":"SV001","answerText":"Bai nop.","priority":9}
 
-### 9. Priority 0 -> 400
-POST {{host}}/api/submissions
-Content-Type: application/json
-
-{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop.","priority":0}
-
-### 10. Dung rieng edusubmit-rabbitmq truoc khi gui -> 503
+### PT2 tắt riêng RabbitMQ rồi POST
+# Mong đợi: 500 Internal Server Error, BrokerUnreachableException ở API.
 # docker stop edusubmit-rabbitmq
-# Chay lai sau thi nghiem: docker start edusubmit-rabbitmq
+# Khởi động lại sau ca thử: docker start edusubmit-rabbitmq
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"SV001","answerText":"Thu broker tat."}
+{"assignmentId":1,"studentId":"PT2","answerText":"Thu broker tat."}
+
+### PT3 gửi cho worker đang chấm chậm, dừng trước ACK, bật worker khác
+# Mong đợi: 202, Unacked 1 -> Ready 1 -> worker mới in GIAO LAI rồi ACK.
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"PT3","answerText":"Thu giao lai truoc ACK."}
+
+### PT4 tắt mọi Grading.Worker, chạy request này 3 lần rồi bật worker
+# Mong đợi: 202 x3, Ready 3; bật worker chấm đủ 3 bài, Ready 0 và Unacked 0.
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"PT4","answerText":"Thu worker tat roi bat lai."}

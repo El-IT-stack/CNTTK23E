@@ -1,0 +1,6 @@
+$ python verify-broker.py
+PASS precondition queue empty
+PASS broker offline returns 503 within 8s
+PASS durable persistent job survives broker restart
+PASS persisted job graded after restart
+BROKER CHECKS PASSED

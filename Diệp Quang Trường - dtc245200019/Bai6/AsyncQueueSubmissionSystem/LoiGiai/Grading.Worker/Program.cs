@@ -9,6 +9,7 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var rabbitMqHostName = Environment.GetEnvironmentVariable("RabbitMq__HostName")
     ?? Environment.GetEnvironmentVariable("RabbitMQ__HostName")
+    ?? Environment.GetEnvironmentVariable("RabbitMQ:HostName")
     ?? "localhost";
 var workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
 var delaySeconds = int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var d) && d > 0 ? d : 2;

@@ -1,0 +1,5 @@
+﻿<Solution>
+  <Project Path="src/EventContracts/EventContracts.csproj" />
+  <Project Path="src/EventPublisher/EventPublisher.csproj" />
+  <Project Path="src/EventSubscriber/EventSubscriber.csproj" />
+</Solution>

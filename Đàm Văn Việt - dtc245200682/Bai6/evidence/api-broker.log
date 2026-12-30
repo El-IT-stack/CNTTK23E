@@ -1,3 +1,6 @@
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api
+command: dotnet Submission.Api.dll --urls http://localhost:5000
+environment: {}
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://localhost:5000
 info: Microsoft.Hosting.Lifetime[0]
@@ -5,7 +8,7 @@ info: Microsoft.Hosting.Lifetime[0]
 info: Microsoft.Hosting.Lifetime[0]
       Hosting environment: Production
 info: Microsoft.Hosting.Lifetime[0]
-      Content root path: D:\ptudpt\bai6\AsyncQueueSubmissionSystem\src\Submission.Api
+      Content root path: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 GET http://127.0.0.1:5000/ - - -
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -17,7 +20,7 @@ info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: GET /'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 GET http://127.0.0.1:5000/ - 200 - application/json;+charset=utf-8 116.1823ms
+      Request finished HTTP/1.1 GET http://127.0.0.1:5000/ - 200 - application/json;+charset=utf-8 119.9757ms
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 POST http://127.0.0.1:5000/api/submissions - application/json 138
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -29,7 +32,7 @@ info: Microsoft.AspNetCore.Http.Result.AcceptedResult[3]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /api/submissions'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://127.0.0.1:5000/api/submissions - 202 - application/json;+charset=utf-8 2277.4494ms
+      Request finished HTTP/1.1 POST http://127.0.0.1:5000/api/submissions - 202 - application/json;+charset=utf-8 2289.5330ms
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 POST http://127.0.0.1:5000/api/submissions - application/json 79
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -57,8 +60,8 @@ fail: Submission.Api[0]
          at RabbitMQ.Client.ConnectionFactory.CreateConnectionAsync(IEndpointResolver endpointResolver, String clientProvidedName, CancellationToken cancellationToken)
          --- End of inner exception stack trace ---
          at RabbitMQ.Client.ConnectionFactory.CreateConnectionAsync(IEndpointResolver endpointResolver, String clientProvidedName, CancellationToken cancellationToken)
-         at RabbitMqPublisher.PublishAsync(GradingJobMessage job, CancellationToken ct) in D:\ptudpt\bai6\AsyncQueueSubmissionSystem\src\Submission.Api\Program.cs:line 39
-         at Program.<>c__DisplayClass0_0.<<<Main>$>b__1>d.MoveNext() in D:\ptudpt\bai6\AsyncQueueSubmissionSystem\src\Submission.Api\Program.cs:line 15
+         at RabbitMqPublisher.PublishAsync(GradingJobMessage job, CancellationToken ct) in D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\Program.cs:line 39
+         at Program.<>c__DisplayClass0_0.<<<Main>$>b__1>d.MoveNext() in D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\Program.cs:line 15
 info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[1]
       Setting HTTP status code 503.
 info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[3]
@@ -66,4 +69,4 @@ info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[3]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /api/submissions'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://127.0.0.1:5000/api/submissions - 503 - application/problem+json 4129.5687ms
+      Request finished HTTP/1.1 POST http://127.0.0.1:5000/api/submissions - 503 - application/problem+json 4215.4032ms

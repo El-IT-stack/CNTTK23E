@@ -1,0 +1,116 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>CD1 - TaskQueueDemo: build, gui va xu ly cong viec</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:08</p></header><h2>Build 0 loi</h2><pre>$ dotnet build TaskQueueDemo/TaskQueueDemo.slnx --no-restore
+  Messaging.Contracts -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.dll
+  MessageSender -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\MessageSender\bin\Debug\net10.0\MessageSender.dll
+  TaskProcessor -&gt; D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\TaskProcessor\bin\Debug\net10.0\TaskProcessor.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.94
+</pre><h2>MessageSender</h2><pre>Da gui TASK-a3cb9723290b4986993258d38810b6ae-0003: Cham bai 3, priority=1, 139 byte
+Da gui TASK-8e0869fab64d48dead99fc4a663fe8bf-0004: Cham bai 4, priority=1, 140 byte
+Da gui TASK-cc2fed8dc0fd4164b97e8b3eba5c9b79-0005: Cham bai 5, priority=1, 140 byte
+Da dua 5 viec vao demo.task.queue; khong cho xu ly.
+Da gui TASK-31b2a3e890bd4193af0c6054c20a07b4-0001: tam-thoi 1, priority=1, 140 byte
+Da dua 1 viec vao demo.task.queue; khong cho xu ly.
+Da gui TASK-941de2e448ab427ba1fa5d1add25f908-0001: Cham bai 1, priority=1, 21 byte
+Da dua 1 viec vao demo.task.queue; khong cho xu ly.
+Da gui TASK-a2f623b6b5bf4ee2a632cf837e5729d9-0001: gap 1, priority=3, 135 byte
+Da gui TASK-8589cad018914ada803423122c515243-0002: gap 2, priority=3, 135 byte
+Da gui TASK-b16891f913954a74919d9cc14e2c541b-0003: gap 3, priority=3, 135 byte
+Da dua 3 viec vao demo.task.queue; khong cho xu ly.
+Da gui TASK-ae47d2d6b7fc490e957ab865fa61d327-0001: gap 1, priority=3, 135 byte
+Da gui TASK-8e2467192b274458b656b9d1edeee79c-0002: gap 2, priority=3, 135 byte
+Da gui TASK-db85aea03bf94e39843245b377a93ee3-0003: gap 3, priority=3, 135 byte
+Da dua 3 viec vao demo.task.queue; khong cho xu ly.
+Da gui TASK-b9e7af944da047619e5e4715be576c6f-0001: gap 1, priority=3, 135 byte
+Da gui TASK-daf80cc37314444f898fbdab62fdcb32-0002: gap 2, priority=3, 135 byte
+Da gui TASK-1b2c36d964304ec58dcd2fc353dc480d-0003: gap 3, priority=3, 135 byte
+Da dua 3 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll 5
+Da gui TASK-59db4453ee864467aa318498d77c6a53-0001: Cham bai 1, priority=1, 140 byte
+Da gui TASK-f208a56452f94853b517a80ce87c938d-0002: Cham bai 2, priority=1, 140 byte
+Da gui TASK-95c7e23b54cd4413b7131988ccb43d3d-0003: Cham bai 3, priority=1, 140 byte
+Da gui TASK-a9aee5ebf4014c07850e808a92cb2714-0004: Cham bai 4, priority=1, 140 byte
+Da gui TASK-c9d04a1858a94d138783dbf429a54f6b-0005: Cham bai 5, priority=1, 140 byte
+Da dua 5 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll 1 tam-thoi
+Da gui TASK-c094d902a28246408f7346c957e0f8c3-0001: tam-thoi 1, priority=1, 140 byte
+Da dua 1 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll hong
+Da gui TASK-64f732734def4c27b6fd1c6ed802d36b-0001: Cham bai 1, priority=1, 21 byte
+Da dua 1 viec vao demo.task.queue; khong cho xu ly.
+dotnet MessageSender.dll 3 gap 3
+Da gui TASK-12818c4034c04d00bd81844bc758642b-0001: gap 1, priority=3, 135 byte
+Da gui TASK-6b8b93397eb34fefa2dcea69ee065052-0002: gap 2, priority=3, 135 byte
+Da gui TASK-00c86b3413604c4e9c3bd3934cd0acf2-0003: gap 3, priority=3, 135 byte
+Da dua 3 viec vao demo.task.queue; khong cho xu ly.
+</pre><h2>TaskProcessor W1/W2</h2><pre>cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\TaskProcessor
+command: dotnet TaskProcessor.dll --Worker:Name=W1
+environment: {}
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\TaskProcessor
+info: QueueWorker[0]
+      [W1] Listening demo.task.queue
+info: QueueWorker[0]
+      [W1] Nhan TASK-59db4453ee864467aa318498d77c6a53-0001 (uu tien 1) 
+info: QueueWorker[0]
+      [W1] Xong TASK-59db4453ee864467aa318498d77c6a53-0001 -&gt; ack. Tong 1
+info: QueueWorker[0]
+      [W1] Nhan TASK-a9aee5ebf4014c07850e808a92cb2714-0004 (uu tien 1) 
+info: QueueWorker[0]
+      [W1] Xong TASK-a9aee5ebf4014c07850e808a92cb2714-0004 -&gt; ack. Tong 2
+info: QueueWorker[0]
+      [W1] Nhan TASK-c9d04a1858a94d138783dbf429a54f6b-0005 (uu tien 1) 
+info: QueueWorker[0]
+      [W1] Xong TASK-c9d04a1858a94d138783dbf429a54f6b-0005 -&gt; ack. Tong 3
+warn: QueueWorker[0]
+      [W1] TASK-c094d902a28246408f7346c957e0f8c3-0001 loi tam thoi -&gt; nack requeue=true
+warn: QueueWorker[0]
+      [W1] Thong diep hong -&gt; nack requeue=false
+info: QueueWorker[0]
+      [W1] Nhan TASK-6b8b93397eb34fefa2dcea69ee065052-0002 (uu tien 3) 
+info: QueueWorker[0]
+      [W1] Xong TASK-6b8b93397eb34fefa2dcea69ee065052-0002 -&gt; ack. Tong 4
+
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\TaskProcessor
+command: dotnet TaskProcessor.dll --Worker:Name=W2
+environment: {}
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\TaskQueueDemo\src\TaskProcessor
+info: QueueWorker[0]
+      [W2] Listening demo.task.queue
+info: QueueWorker[0]
+      [W2] Nhan TASK-f208a56452f94853b517a80ce87c938d-0002 (uu tien 1) 
+info: QueueWorker[0]
+      [W2] Xong TASK-f208a56452f94853b517a80ce87c938d-0002 -&gt; ack. Tong 1
+info: QueueWorker[0]
+      [W2] Nhan TASK-95c7e23b54cd4413b7131988ccb43d3d-0003 (uu tien 1) 
+info: QueueWorker[0]
+      [W2] Xong TASK-95c7e23b54cd4413b7131988ccb43d3d-0003 -&gt; ack. Tong 2
+info: QueueWorker[0]
+      [W2] Nhan TASK-c094d902a28246408f7346c957e0f8c3-0001 (uu tien 1) GIAO LAI
+info: QueueWorker[0]
+      [W2] Xong TASK-c094d902a28246408f7346c957e0f8c3-0001 -&gt; ack. Tong 3
+info: QueueWorker[0]
+      [W2] Nhan TASK-12818c4034c04d00bd81844bc758642b-0001 (uu tien 3) 
+info: QueueWorker[0]
+      [W2] Xong TASK-12818c4034c04d00bd81844bc758642b-0001 -&gt; ack. Tong 4
+info: QueueWorker[0]
+      [W2] Nhan TASK-00c86b3413604c4e9c3bd3934cd0acf2-0003 (uu tien 3) 
+info: QueueWorker[0]
+      [W2] Xong TASK-00c86b3413604c4e9c3bd3934cd0acf2-0003 -&gt; ack. Tong 5
+</pre>

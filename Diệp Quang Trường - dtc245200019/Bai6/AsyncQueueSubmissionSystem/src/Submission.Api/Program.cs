@@ -21,17 +21,20 @@ app.MapPost("/api/submissions", async (
     RabbitMqPublisher publisher,
     CancellationToken ct) =>
 {
-    // BT1 & Slide 59 fix: kiem tra dau vao tai API bien truoc khi day vao hang doi
-    if (string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
-    {
-        return Results.BadRequest(new { error = "studentId va answerText la bat buoc." });
-    }
-
+    // BT1 (Slide 60): kiem tra priority 1..3 ngay tai API bien
     if (request.Priority is < 1 or > 3)
     {
         return Results.BadRequest(new { error = "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)." });
     }
+
+    if (string.IsNullOrWhiteSpace(request.StudentId))
+    {
+        return Results.BadRequest(new { error = "studentId la bat buoc." });
+    }
+
+    // Luu y PT1 (Slide 59 / README Bai6): ban src/ chua chan thieu answerText de thu nghiem ca PT1
+    // (API van tra 202, Grading.Worker gap NullReferenceException truoc ack -> Unacked 1).
+    // Ban LoiGiai/Submission.Api da sua loi nay (tra 400 Bad Request theo Slide 61).
 
     var submissionId = store.CreateProcessingSubmission();
     var job = new GradingJobMessage(

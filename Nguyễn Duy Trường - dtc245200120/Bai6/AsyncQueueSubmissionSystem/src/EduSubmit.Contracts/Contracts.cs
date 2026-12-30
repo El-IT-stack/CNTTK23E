@@ -3,7 +3,7 @@ namespace EduSubmit.Contracts;
 public record SubmitAssignmentRequest(
     string AssignmentId,
     string StudentId,
-    string AnswerText,
+    string? AnswerText = null,
     int Priority = 1
 );
 
@@ -11,7 +11,7 @@ public record GradingJobMessage(
     int SubmissionId,
     string AssignmentId,
     string StudentId,
-    string AnswerText,
+    string? AnswerText,
     DateTimeOffset SubmittedAt,
     int Priority = 1
 );

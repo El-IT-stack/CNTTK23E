@@ -59,6 +59,12 @@ public sealed class GradingWorker : BackgroundService
                 job = JsonSerializer.Deserialize<SubmissionJob>(eventArgs.Body.Span)
                     ?? throw new JsonException("Bai nop rong.");
 
+                if (string.IsNullOrWhiteSpace(job.AnswerText))
+                {
+                    throw new InvalidOperationException(
+                        "Bai nop thieu answerText; can kiem tra thu cong truoc khi ACK.");
+                }
+
                 await PublishResultAsync(channel, new GradingResult(
                     job.SubmissionId,
                     job.StudentCode,
@@ -73,7 +79,11 @@ public sealed class GradingWorker : BackgroundService
                     job.SubmissionId,
                     job.StudentCode);
 
-                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                var delaySeconds = int.TryParse(
+                    Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var configuredDelay)
+                    ? Math.Clamp(configuredDelay, 1, 30)
+                    : 2;
+                await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
                 var (score, feedback) = Grade(job.AnswerText);
 
                 await PublishResultAsync(channel, new GradingResult(
@@ -98,8 +108,8 @@ public sealed class GradingWorker : BackgroundService
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "[Grading.Worker] cham bai that bai; NACK va requeue");
-                await channel.BasicNackAsync(eventArgs.DeliveryTag, false, true, CancellationToken.None);
+                logger.LogError(exception,
+                    "[Grading.Worker] xu ly loi; giu Unacked de quan sat, dung worker se requeue");
             }
         };
 

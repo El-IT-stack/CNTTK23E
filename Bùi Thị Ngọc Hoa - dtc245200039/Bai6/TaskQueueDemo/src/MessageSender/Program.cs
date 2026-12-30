@@ -42,7 +42,7 @@ if (args.Length > 0 && string.Equals(args[0], "hong", StringComparison.OrdinalIg
 var count = args.Length > 0 && int.TryParse(args[0], out var n) && n > 0 ? n : 5;
 var taskName = args.Length > 1 && !string.IsNullOrWhiteSpace(args[1])
     ? args[1]
-    : "Cham bai 1";
+    : "Cham bai";
 var priority = args.Length > 2 && int.TryParse(args[2], out var p) ? p : 1;
 
 for (var i = 1; i <= count; i++)
@@ -69,7 +69,7 @@ for (var i = 1; i <= count; i++)
         basicProperties: properties,
         body: body);
 
-    Console.WriteLine($"Da gui {message.TaskId}: {message.TaskName} (uu tien {message.Priority}, {body.Length} byte)");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] Da gui {message.TaskId}: {message.TaskName} (uu tien {message.Priority}, {body.Length} byte)");
 }
 
-Console.WriteLine($"Xong. Da dua {count} cong viec vao '{QueueNames.TaskQueue}' tai {hostName}.");
+Console.WriteLine($"Xong. Da dua {count} cong viec vao '{QueueNames.TaskQueue}' tai {hostName}. Khong cho ai xu ly!");

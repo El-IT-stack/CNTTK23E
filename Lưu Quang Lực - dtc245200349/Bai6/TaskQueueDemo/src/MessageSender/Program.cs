@@ -10,7 +10,7 @@ var factory = new ConnectionFactory {
 };
 await using var connection = await factory.CreateConnectionAsync();
 await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(true, true));
-await channel.QueueDeclareAsync(QueueNames.TaskQueue, true, false, false);
+await channel.QueueDeclareAsync(QueueNames.TaskQueue, durable: true, exclusive: false, autoDelete: false);
 for (int i = 1; i <= count; i++)
 {
     var task = new TaskMessage($"TASK-{i:0000}", $"{args.ElementAtOrDefault(1) ?? "Cham bai"} {i}", 1, DateTimeOffset.UtcNow);

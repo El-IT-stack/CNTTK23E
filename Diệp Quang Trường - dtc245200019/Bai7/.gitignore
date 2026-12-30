@@ -1,0 +1,10 @@
+# .NET build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.db-shm
+*.db-wal
+notifications.jsonl

@@ -8,6 +8,7 @@ Console.OutputEncoding = Encoding.UTF8;
 var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost";
 var factory = new ConnectionFactory { HostName = hostName };
 
+Console.WriteLine($"[MessageSender] Ket noi RabbitMQ tai '{hostName}' (queue: {QueueNames.TaskQueue})...");
 await using var connection = await factory.CreateConnectionAsync("MessageSender");
 await using var channel = await connection.CreateChannelAsync();
 

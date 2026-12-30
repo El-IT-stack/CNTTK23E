@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="src/BookGraphql.Api/BookGraphql.Api.csproj" />
-  <Project Path="src/BookGraphql.Client/BookGraphql.Client.csproj" />
-</Solution>

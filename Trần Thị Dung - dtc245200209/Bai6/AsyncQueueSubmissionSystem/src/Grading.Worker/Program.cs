@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -43,9 +43,9 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
-    if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
+    if (job is null)
     {
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep thieu du lieu -> nack (requeue=false)");
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep rong -> nack (requeue=false)");
         await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
         return;
     }
@@ -54,12 +54,21 @@ consumer.ReceivedAsync += async (_, ea) =>
     Console.WriteLine(
         $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}){redeliverNote}, cham {delaySeconds}s...");
 
-    var score = Grade(job.AnswerText);
-    await Task.Delay(TimeSpan.FromSeconds(delaySeconds)); // giả lập chấm
-    var total = Interlocked.Increment(ref gradedCount);
-    Console.WriteLine(
-        $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority} (tong {total})");
-    await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+    try
+    {
+        // PT1: Nếu answerText bị null (gửi thiếu answerText), Grade(...) sẽ ném NullReferenceException trước khi BasicAckAsync -> Unacked = 1
+        var score = Grade(job.AnswerText);
+        await Task.Delay(TimeSpan.FromSeconds(delaySeconds)); // giả lập chấm
+        var total = Interlocked.Increment(ref gradedCount);
+        Console.WriteLine(
+            $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority} (tong {total})");
+        await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(
+            $"[{DateTime.Now:HH:mm:ss}] [{workerName}] LOI xu ly #{job.SubmissionId}: {ex.GetType().Name}: {ex.Message} -> chua ACK (Unacked = 1)");
+    }
 };
 
 await channel.BasicConsumeAsync(

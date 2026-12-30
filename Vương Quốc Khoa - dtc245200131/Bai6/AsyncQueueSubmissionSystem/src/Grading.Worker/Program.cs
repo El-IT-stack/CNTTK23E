@@ -58,9 +58,9 @@ consumer.ReceivedAsync += async (_, ea) =>
         job = null;
     }
 
-    if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
+    if (job is null)
     {
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep hong hoac thieu answerText -> nack(requeue=false): {json}");
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep JSON hong -> nack(requeue=false): {json}");
         await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
         return;
     }
@@ -70,6 +70,7 @@ consumer.ReceivedAsync += async (_, ea) =>
 
     try
     {
+        // PT1 (Slide 59): Nếu answerText null -> ném NullReferenceException trước lúc ACK -> Unacked = 1
         var score = Grade(job.AnswerText);
         await Task.Delay(TimeSpan.FromSeconds(delaySeconds), cts.Token);
 
@@ -82,6 +83,10 @@ consumer.ReceivedAsync += async (_, ea) =>
     catch (OperationCanceledException)
     {
         // Worker tắt giữa chừng trước khi ACK -> broker tự trả về Ready để giao lại
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] LOI cham submission {job.SubmissionId}: {ex.GetType().Name}: {ex.Message} (chua ACK -> RabbitMQ giu Unacked=1)");
     }
 };
 

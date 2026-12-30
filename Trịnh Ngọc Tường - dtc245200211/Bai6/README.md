@@ -1,224 +1,183 @@
 # Bài 6 – RabbitMQ và Worker Service
 
-Báo cáo thực hành đối chiếu trang 65 của [PDF Bài 6](../Bai6_Hang-doi-RabbitMQ-Worker_Bai-giang.pdf).
+**Trịnh Ngọc Tường – dtc245200211 – CNTTK23E**
 
-## Phần 2 – TaskQueueDemo
+## 1. Mã nguồn và cấu trúc thư mục
 
-Từ thư mục Bai6/TaskQueueDemo, build và chạy bên gửi.
+| Thành phần | Vai trò |
+|---|---|
+| `TaskQueueDemo/src/Messaging.Contracts` | Hợp đồng `QueueNames` và `TaskMessage` |
+| `TaskQueueDemo/src/MessageSender` | Project gửi công việc mẫu vào `demo.task.queue` |
+| `TaskQueueDemo/src/TaskProcessor` | Worker Service (`BackgroundService`) nhận việc và `ACK`/`NACK` |
+| `AsyncQueueSubmissionSystem/src/EduSubmit.Contracts` | Hợp đồng `MessagingNames` và 4 record (có `Priority = 1`) |
+| `AsyncQueueSubmissionSystem/src/Submission.Api` | Web API tiếp nhận bài, kiểm tra đầu vào, publish RabbitMQ, trả `202` |
+| `AsyncQueueSubmissionSystem/src/Grading.Worker` | Worker chấm bài nền, `prefetch = 1`, `autoAck = false`, `ACK` sau khi chấm |
+| `AsyncQueueSubmissionSystem/src/Notification.Worker` | Worker minh họa bài tập BT4 nghe chung queue |
+| `AsyncQueueSubmissionSystem/requests.http` | 9 ca kiểm thử HTTP, mỗi ca có `# Mong đợi: ...` |
+| `anh/` | Ảnh chụp trực tiếp Windows Terminal + RabbitMQ Management cho `TaskQueueDemo`, `CD1`–`CD2`, `PT1`–`PT4`, `BT1`–`BT4` |
+| `evidence/` | Log gốc từng phiên chạy của API, Worker và kết quả kiểm thử |
+
+Yêu cầu môi trường: `.NET SDK 10`, Docker Desktop và ảnh `rabbitmq:3-management`. Tệp `.gitignore` loại trừ `bin/`, `obj/`, `.vs/`, `TestResults/`, `*.user`, `*.suo`.
+
+## 2. Hướng dẫn chạy bài
+
+Trên máy thực hành có broker hệ thống khác chạy ở cổng `5672`/`15672`, nên lần kiểm chứng dùng container RabbitMQ riêng ánh xạ sang cổng `5679`/`15679` (mặc định trong mã nguồn vẫn là `5672` khi chạy độc lập):
+
+```powershell
+docker run -d --name bai6-resubmit-rabbitmq -p 127.0.0.1:5679:5672 -p 127.0.0.1:15679:15672 rabbitmq:3-management
+```
+
+Trang quản trị RabbitMQ Management: `http://localhost:15679/#/queues` (tài khoản `guest`/`guest`).
+
+### TaskQueueDemo (`MessageSender` + `TaskProcessor`)
+
+Từ thư mục `Bai6/TaskQueueDemo`, build và chạy hai cửa sổ PowerShell riêng:
 
 ```powershell
 dotnet build TaskQueueDemo.slnx
-dotnet run --project src/MessageSender -- 5
+$env:RabbitMQ__Port="5679"
+dotnet run --project src/MessageSender -- 5 "Cham bai" 3
 ```
 
-Mở Terminal khác trong cùng thư mục, chạy bên nhận.
-
 ```powershell
+$env:RabbitMQ__Port="5679"
 dotnet run --project src/TaskProcessor
 ```
 
-MessageSender gửi công việc vào demo.task.queue. TaskProcessor xử lý xong mới ACK.
-Khi chưa có consumer, công việc nằm chờ trong Ready.
+![TaskQueueDemo – MessageSender gửi 5 việc và TaskProcessor xử lý ACK](anh/TaskQueueDemo.png)
 
-![Gửi và nhận đủ 5 công việc](images/01-taskqueue-gui-nhan.png)
+### AsyncQueueSubmissionSystem (`Submission.Api` + `Grading.Worker`)
 
-Ảnh cho thấy TASK-0001 đến TASK-0005 được gửi và xử lý thành công.
-Luyện tập ưu tiên bằng dotnet run --project src/MessageSender -- 3 gap 3.
-
-## Phần 3 – EduSubmit và BT1
-
-API nhận bài, đưa vào edusubmit.grading.jobs rồi trả 202. Grading.Worker chấm trong 2 giây.
-
-![Nộp bài trả HTTP 202 cùng statusUrl](images/03-api-202.png)
-
-![Hàng đợi có 4 bài chờ, Unacked bằng 0](images/02-rabbitmq-ready-4.png)
-
-Ảnh Ready bằng 4 được chụp trước khi bật Worker, thể hiện API vẫn tiếp nhận khi dịch vụ chấm chưa chạy.
-
-![Worker đã chấm bài và hàng đợi về 0](images/04-worker-cham-xong.png)
-
-BT1 thêm Priority ở cuối SubmitAssignmentRequest và GradingJobMessage, mặc định bằng 1.
-API chỉ nhận mức 1–3, Worker in Priority trong log.
-Priority của BT1 dùng để truyền dữ liệu và hiển thị, chưa cấu hình thứ tự ưu tiên của RabbitMQ.
-
-![Priority 3 được chấp nhận bằng HTTP 202](images/05-priority-3-202.png)
-
-![Priority 9 bị từ chối bằng HTTP 400](images/06-priority-9-400.png)
-
-## Kiểm thử HTTP theo yêu cầu
-
-Mở [requests.http](AsyncQueueSubmissionSystem/requests.http) bằng REST Client, chọn Send Request.
-Lấy submissionId từ POST để thay vào GET trạng thái vì mã thay đổi theo các lần nộp và khởi động API.
-
-| Ca | Kết quả mong đợi | Minh chứng hiện có |
-|---|---|---|
-| GET / | 200 | evidence/validation.json |
-| POST hợp lệ | 202 và statusUrl | images/03-api-202.png |
-| GET trạng thái bài vừa nộp | 200, Processing | Ca số 3, thay mã trước khi gửi |
-| GET mã không tồn tại | 404 | evidence/validation.json |
-| Thiếu answerText | 400 | evidence/validation.json |
-| JSON hỏng | 400 | Ca số 6, chưa có log riêng |
-| Priority 3 | 202 | images/05-priority-3-202.png |
-| Priority 9 | 400 | images/06-priority-9-400.png |
-| Tắt RabbitMQ rồi POST | Dự kiến 500 ở bản hiện tại | Ca số 9, chưa chạy trên broker dùng chung |
-
-Ca tắt RabbitMQ có ghi chú trong requests.http. Chưa chạy vì broker đang phục vụ ứng dụng khác.
-API chưa chuyển lỗi kết nối thành 503 nên publish thất bại dự kiến trả 500.
-
-## Sơ đồ luồng 5 bước
-
-```mermaid
-flowchart LR
-    A["1. Sinh viên POST bài"] --> B["2. API kiểm tra và lưu Processing"]
-    B --> C["3. Gửi vào RabbitMQ"]
-    C --> D["4. API trả 202 và statusUrl"]
-    C --> E["5. Worker chấm và ACK"]
-```
-
-Sau khi publish, phản hồi HTTP và Worker xử lý độc lập. Worker có thể bắt đầu chấm trước khi client nhận phản hồi.
-
-## Đối chiếu 5 tiêu chí chấm điểm
-
-| Tiêu chí | Điểm | Nội dung đối chiếu |
-|---|---|---|
-| Chạy được | 4 | Build 0 lỗi, TaskQueueDemo gửi/nhận, API 202, Worker chấm, BT1 Priority và 400 |
-| requests.http | 2 | 9 ca, có các ca bắt buộc và ghi chú broker tắt |
-| Giải thích | 2 | HTTP 202, sơ đồ 5 bước, Ready/Unacked, bảng BT2 và trả lời BT4 |
-| Phá thử | 1 | Bảng 4 cột, 4 tình huống, có thiếu answerText |
-| Git và PR | 1 | Hơn 8 commit theo bước, bin/obj được ignore, cần PR đúng tên |
-
-PDF dùng cổng 5000. Máy thực hành dùng 5001 vì 5000 đã được ứng dụng khác sử dụng.
-Build dùng đầu ra bin/Practice để tránh DLL bị khóa bởi API đang chạy.
-Ảnh 01–06 trong images là bản sao nguyên vẹn từ ảnh chụp giao diện trong anh.
-Ảnh bt2.png, bt3.png và bt4.png được kết xuất từ log và JSON thực nghiệm trong evidence.
-Hạn nộp theo thông báo của lớp. Phần dưới trình bày cách chạy, giải thích và kết quả BT2–BT4.
-
-Trịnh Ngọc Tường – DTC245200211 – CNTTK23E
-
-## Chạy ứng dụng
-
-Cần .NET 10 và RabbitMQ localhost, AMQP 5672, trang quản trị 15672.
-Từ AsyncQueueSubmissionSystem, mở Terminal riêng cho API và từng Worker.
+Từ thư mục `Bai6/AsyncQueueSubmissionSystem`, build và chạy API cùng Worker ở hai cửa sổ riêng:
 
 ```powershell
+dotnet build AsyncQueueSubmissionSystem.slnx
+$env:RabbitMq__Port="5679"
 dotnet run --project src/Submission.Api --no-launch-profile -- --urls http://localhost:5001
 ```
 
 ```powershell
+$env:RabbitMq__Port="5679"
 $env:WORKER_NAME="W1"
 dotnet run --project src/Grading.Worker
 ```
 
-requests.http dùng cổng 5001 vì 5000 đã được ứng dụng khác sử dụng.
-Chỉ chạy một API trên mỗi cổng. Đổi WORKER_NAME thành W2, W3 trong các cửa sổ khác cho BT2.
+Mở [requests.http](AsyncQueueSubmissionSystem/requests.http) (9 ca, đều có dòng `# Mong đợi: ...`): `GET /`, `POST` hợp lệ (`202`), `GET` trạng thái (`200`), mã bài không tồn tại (`404`), thiếu `answerText` (`400`), JSON hỏng (`400`), `priority = 3` (`202`), `priority = 9` (`400`), và tắt broker (`500`).
 
-## Luồng xử lý
+## 3. Ba câu giải thích
 
-1. Sinh viên POST bài nộp.
-2. API kiểm tra dữ liệu, cấp mã và lưu Processing.
-3. API gửi GradingJobMessage vào RabbitMQ.
-4. API trả 202 và statusUrl sau khi gửi thành công.
-5. Worker nhận bài, chấm rồi ACK.
+### 1) Vì sao API trả `202 Accepted` thay vì `200 OK` kèm điểm?
 
-HTTP 202 thể hiện đã tiếp nhận, việc chấm tiếp tục ở nền.
-Ready là số thông điệp chờ giao. Unacked là số đã giao nhưng chưa xác nhận.
-GET vẫn trả Processing sau khi chấm vì bản cơ bản chưa có vòng phản hồi từ Worker.
-SubmissionStore nằm trong bộ nhớ, mất khi khởi động lại API.
-
-## Tạo lại thí nghiệm
-
-Thí nghiệm dùng queue riêng edusubmit.bai6.evidence và API cổng 5016 để không lẫn với các consumer đang chạy.
-Đã thêm biến RabbitMq__QueueName cho API và Worker, mặc định vẫn là edusubmit.grading.jobs.
-Các script cần RabbitMQ guest/guest để đọc Management API. Chạy từ thư mục cá nhân, khi cổng 5016 trống và queue thử nghiệm rỗng.
-
-```powershell
-dotnet build Bai6/AsyncQueueSubmissionSystem -p:BaseOutputPath=bin/Practice/
-python Bai6/scripts/run-practice.py
-```
-
-Script tạo các tiến trình thử và dừng chúng khi kết thúc. Không dừng API/Worker người dùng đang chạy.
-scripts/recheck-bt3.py chạy lại riêng BT3, chờ số liệu quản trị cập nhật. Không chạy hai script đồng thời.
-Log và JSON nằm trong evidence. Queue durable còn sau khi thử, các thông điệp thử đã được xử lý.
-
-## 6. BT2 – Ba Worker, mười bài
-
-Ba Worker có prefetch 1, thời gian chấm 2 giây. Mười POST trả 202.
-
-| Worker | SubmissionId đã chấm | Tổng |
-|---|---|---|
-| W1 | 1001, 1004, 1007, 1010 | 4 |
-| W2 | 1002, 1005, 1008 | 3 |
-| W3 | 1003, 1006, 1009 | 3 |
-
-Tổng 10 bài, không mã trùng trong log hoàn tất. Các consumer cạnh tranh cùng queue.
-Worker sẵn sàng nhận việc tiếp theo. Tỷ lệ phân chia có thể thay đổi theo thời điểm ACK.
-Ba worker chấm đồng thời, thời gian lý thuyết khoảng 8 giây so với 20 giây cho một worker, chưa tính HTTP và khởi động.
-
-![BT2 – log thực tế](images/bt2.png)
-
-Log gốc BT2-W1.log, BT2-W2.log, BT2-W3.log và số liệu BT2-finished.json nằm trong evidence.
-
-## 7. BT3 – Tắt Worker trước ACK
-
-W1 chấm trong 30 giây. Khi nhận bài, Ready 0 và Unacked 1.
-Script chấm dứt tiến trình W1 trước ACK, đợi broker cập nhật rồi bật W2.
-W2 nhận lại bài với cờ GIAO LAI và chấm thành công.
-Xem BT3-before.json, BT3-after.json, BT3-W1.log và BT3-W2.log.
-
-![BT3 – giao lại](images/bt3.png)
-
-autoAck false giữ thông điệp đến khi có ACK. Khi kết nối đóng, broker có thể giao lại.
-Nếu xử lý đã xong nhưng ACK chưa đến broker, có thể xử lý trùng. Hệ thống thật cần chống trùng bằng SubmissionId.
-
-## 8. BT4 – Notification nghe chung queue
-
-Đã thêm Notification.Worker vào solution. Chạy cùng một Grading.Worker, gửi 8 bài thử.
-
-| Consumer | SubmissionId đã nhận | Tổng |
-|---|---|---|
-| Grading | 1012, 1014, 1016, 1018 | 4 |
-| Notification | 1013, 1015, 1017, 1019 | 4 |
-
-Hai consumer chia nhau thông điệp. Những bài Notification ACK không được Grading chấm.
-Chỉ dùng bài thử cho ca này. Chạy Notification bằng dotnet run --project src/Notification.Worker.
-
-![BT4 – chia việc](images/bt4.png)
-
-Đề xuất fanout exchange và hai queue riêng để cả hai dịch vụ nhận bản sao.
+`Submission.Api` chỉ tiếp nhận bài nộp, cấp `submissionId` ở trạng thái `"Processing"`, đẩy `GradingJobMessage` vào hàng đợi `edusubmit.grading.jobs` và trả `202 Accepted` kèm `statusUrl` sau vài mili giây. Việc chấm bài (tốn thời gian, ở đây giả lập 2 giây) được tách sang `Grading.Worker` xử lý bất đồng bộ ở nền, nên tại thời điểm nhận bài chưa có điểm để trả về. Phiên bản một chiều của Bài 6 chưa có cơ chế worker cập nhật lại `SubmissionStore`, nên `GET /api/submissions/{id}` vẫn trả `"Processing"` và dữ liệu trong bộ nhớ sẽ mất khi API khởi động lại.
 
 ```mermaid
 flowchart LR
- API[Submission.Api] --> EX[Fanout Exchange]
- EX --> GQ[grading.queue]
- EX --> NQ[notification.queue]
- GQ --> GW[Grading.Worker]
- NQ --> NW[Notification.Worker]
+    A["1. Client POST /api/submissions (đồng bộ)"] --> B["2. API kiểm tra đầu vào, cấp mã Processing"]
+    B --> C["3. Publish GradingJobMessage vào RabbitMQ"]
+    C --> D["4. API trả 202 Accepted + statusUrl"]
+    C -.-> E["5. Grading.Worker nhận, chấm rồi BasicAck (bất đồng bộ)"]
 ```
 
-Nếu cần thông báo điểm, Grading phát SubmissionGraded sau khi chấm và Notification nghe queue sự kiện đó.
-Fanout ở trên minh họa cùng nhận sự kiện nộp bài. Bài này mới đề xuất kiến trúc theo BT4, chưa triển khai fanout.
+### 2) `Ready` và `Unacked` khác nhau thế nào?
 
-## Minh chứng
+- **`Ready`**: Số thông điệp đang nằm trong hàng đợi chờ một consumer rảnh tới nhận.
+- **`Unacked`**: Số thông điệp broker đã giao cho một consumer xử lý nhưng chưa nhận được xác nhận (`BasicAckAsync`).
 
-## Phá thử
+`Grading.Worker` bật `autoAck: false`, `prefetchCount: 1` và chỉ gọi `BasicAckAsync` sau khi chấm xong. Nếu worker tắt giữa chừng trước khi `ACK`, kết nối đóng lại và broker tự đưa thông điệp từ `Unacked` quay về `Ready` để giao cho worker khác với cờ `Redelivered = true` (`GIAO LAI`). Vì cơ chế này đảm bảo *at-least-once* (không mất việc nhưng có thể giao trùng nếu worker sập ngay sau khi chấm nhưng trước khi gói `ACK` tới broker), hệ thống thực tế cần xử lý chống trùng theo `SubmissionId`.
 
-| Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Giải thích |
-|---|---|---|---|
-| POST thiếu answerText | 400 | 400, validation.json | Kiểm tra đầu vào tại API |
-| POST priority 9 | 400 | 400, validation.json | Chỉ nhận priority 1–3 |
-| Tắt Worker trước ACK | Trả thông điệp về Ready | Ready 1, Unacked 0, W2 nhận GIAO LAI | Kết nối đóng khi chưa ACK |
-| Notification nghe chung queue | Chia bài giữa hai consumer | Mỗi consumer nhận 4 trong 8 bài | Competing consumers |
+### 3) Vì sao `Notification.Worker` nghe chung queue không nhận tất cả bài?
 
-GET / trả 200 và mã bài không tồn tại trả 404 đã được kiểm tra trong evidence/validation.json.
-Build bốn project thành công, 0 lỗi, còn cảnh báo NU1900 do không truy cập được dữ liệu kiểm tra lỗ hổng NuGet.
+Trong RabbitMQ, nhiều consumer cùng lắng nghe một queue (`edusubmit.grading.jobs`) tạo thành mô hình *competing consumers*: mỗi thông điệp chỉ được giao cho **một** consumer đang sẵn sàng để chia tải. Khi `Notification.Worker` nhận và `ACK` một bài, thông điệp đó bị xóa khỏi queue nên `Grading.Worker` không nhận được bài đó để chấm.
 
-## Đối chiếu trước khi nộp
+Muốn cả dịch vụ chấm bài và dịch vụ thông báo cùng nhận đủ thông điệp, cần dùng **fanout exchange** nối tới hai queue riêng (`grading.queue` và `notification.queue`), hoặc sau khi chấm xong `Grading.Worker` phát sự kiện `SubmissionGraded` lên fanout exchange để các dịch vụ quan tâm tự nhận bản sao trên queue riêng của mình:
 
-Đã có BT2–BT4, ảnh, log, bảng phá thử và requests.http có hơn 6 ca.
-bin/ và obj/ đã được bỏ theo dõi trong Git, vẫn giữ trên máy và được .gitignore loại trừ.
-Các commit mới nối tiếp lịch sử commit theo bước đã có, không tạo lại lịch sử giả.
-PR theo đề có tên Bai6 - DTC245200211 - Trịnh Ngọc Tường. Chưa tạo hoặc đẩy PR trong công việc này.
+```mermaid
+flowchart LR
+    API["Submission.Api"] --> EX["Fanout exchange"]
+    EX --> GQ["grading.queue"]
+    EX --> NQ["notification.queue"]
+    GQ --> G["Grading.Worker"]
+    NQ --> N["Notification.Worker"]
+```
 
-PNG được kết xuất từ log thực tế và JSON broker, không phải ảnh chụp giao diện.
-Các tệp gốc được giữ kèm để đối chiếu. Management API cập nhật có độ trễ.
-Không dùng số liệu ví dụ trong PDF làm kết quả thực nghiệm.
+## 4. Chạy đúng – `CD1` và `CD2`
+
+Các ảnh trong `anh/` được chụp trực tiếp trên màn hình Windows gồm cửa sổ PowerShell (hiển thị đường dẫn thư mục chứa MSSV `dtc245200211`, mã commit `git rev-parse --short HEAD` là `d3a72f46`, thao tác và kết quả thực tế) ghép cạnh Microsoft Edge mở trang `http://localhost:15679/#/queues`.
+
+- **`CD1`**: API và `CD-W1` chạy cùng lúc; `POST` hợp lệ trả `202` (`submissionId: 1001`), `GET /api/submissions/1001` trả `200 Processing`, `CD-W1` chấm xong (`score=6, priority=3`) rồi `ACK`, tab Queues về `Ready = 0, Unacked = 0`.
+- **`CD2`**: Tắt worker (`consumers = 0`), gửi `POST` mới (`submissionId: 1002`), API vẫn trả `202 Accepted` và tab Queues giữ `Ready = 1, Unacked = 0`.
+
+![CD1 – API trả 202, Worker chấm rồi ACK, queue về 0](anh/CD1.png)
+
+![CD2 – Worker tắt, API vẫn nhận 202 và Ready = 1](anh/CD2.png)
+
+## 5. Bảng phá thử có ảnh (`PT1`–`PT4`)
+
+Mặc định `Submission.Api` đã bật kiểm tra đầu vào (`StudentId`/`AnswerText` rỗng trả `400`). Để tái hiện đúng lỗi `PT1` của bản giáo trình gốc, bật biến môi trường `$env:Lab__LegacyMissingAnswer="true"` ở cả API và Worker, chạy xong xóa biến và purge queue thử nghiệm để trở về chế độ an toàn.
+
+```powershell
+# Bật chế độ tái hiện PT1
+$env:Lab__LegacyMissingAnswer="true"
+# Tắt chế độ Lab sau khi chụp ảnh
+Remove-Item Env:Lab__LegacyMissingAnswer -ErrorAction SilentlyContinue
+```
+
+| Ca và thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Giải thích | Ảnh |
+|---|---|---|---|---|
+| **PT1** – Bật `Lab__LegacyMissingAnswer=true` ở API và Worker, `POST` thiếu `answerText` | API trả `202`, Worker gặp `NullReferenceException`, không `ACK`, `Unacked = 1` | API trả `202` (`#1001`), Worker in `[LAB PT1] NullReferenceException: AnswerText null; chua ACK`, tab Queues `Ready = 0, Unacked = 1` (tắt Lab mặc định API trả `400`) | Khi bỏ kiểm tra đầu vào, thông điệp thiếu `answerText` lọt vào queue và làm Worker lỗi trước bước `ACK` nên bị kẹt ở `Unacked = 1` | ![PT1](anh/PT1.png) |
+| **PT2** – Dừng broker (`docker stop bai6-resubmit-rabbitmq`) rồi `POST` | API lỗi `500 BrokerUnreachableException` | API trả `HTTP 500`, log có `RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable`, giao diện Management báo mất kết nối | API phụ thuộc trực tiếp vào RabbitMQ ở bước publish nên không thể nhận bài khi broker tắt | ![PT2](anh/PT2.png) |
+| **PT3** – `PT3-W1` đang chấm (`60s`, chưa `ACK`), dừng `PT3-W1` rồi bật `PT3-W2` | Lúc đang chấm: `Unacked = 1`; dừng `W1`: trả về `Ready = 1`; bật `W2`: nhận `GIAO LAI` và chấm xong về `0` | `PT3-W1` giữ `#1002` với `Unacked = 1`; dừng `PT3-W1` queue về `Ready = 1, Consumers = 0`; bật `PT3-W2` nhận `#1002 ... GIAO LAI`, chấm `score=6` và `ACK` về `0` | Do dùng `autoAck: false`, khi kết nối của `W1` đóng trước lúc `ACK`, RabbitMQ trả thông điệp về `Ready` và giao lại cho `W2` | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
+| **PT4** – Tắt Worker, gửi 3 bài liên tiếp, sau đó bật lại Worker | 3 lần `POST` đều trả `202`, `Ready = 3`; bật Worker chấm hết 3 bài về `Ready = 0` | 3 `POST` trả `202` (`#1003`, `#1004`, `#1005`), tab Queues `Ready = 3, Unacked = 0`; bật `PT4-W1` chấm đủ 3 bài (`score=6`), queue về `Ready = 0, Unacked = 0` | Hàng đợi bền giữ các bài nộp khi Worker tạm ngưng (tách rời thời gian), không mất bài nào | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+
+## 6. Bài tập cuối chương (`BT1`–`BT4`) – chạy thực nghiệm và ảnh minh chứng
+
+### BT1 (bắt buộc) – Trường `Priority` và kiểm tra đầu vào mặc định
+
+- Thêm `int Priority = 1` ở cuối `SubmitAssignmentRequest` và `GradingJobMessage`.
+- Chế độ mặc định kiểm tra `GET /` (`200`), `GET /api/submissions/999999` (`404`), thiếu `answerText` (`400`), JSON hỏng `{ abc` (`400`), `priority = 9` (`400`), và `priority = 3` (`202`, Worker `BT1-W1` in `[BT1-W1] Da cham submission 1006: score=8, student=dtc245200211, priority=3`).
+
+![BT1 – Kiểm tra Priority 1–3, validate đầu vào mặc định và log Worker](anh/BT1.png)
+
+### BT2 – Chạy 3 `Grading.Worker` cùng lúc với 10 bài nộp
+
+Khởi chạy đồng thời `BT2-W1`, `BT2-W2`, `BT2-W3` (mỗi worker `prefetchCount = 1`, thời gian chấm `3s`) và gửi 10 bài (`#1007`–`#1016`):
+
+| Worker | Mã bài đã chấm | Số bài |
+|---|---|---|
+| `BT2-W1` | `1007, 1010, 1013, 1016` | 4 |
+| `BT2-W2` | `1008, 1011, 1014` | 3 |
+| `BT2-W3` | `1009, 1012, 1015` | 3 |
+| **Tổng** | **Không bài nào trùng** | **10** |
+
+Giải thích: Ba worker lắng nghe cùng `edusubmit.grading.jobs` và đặt `prefetchCount = 1`, nên RabbitMQ chia đều từng việc cho worker đang rảnh (competing consumers), mỗi bài chỉ được chấm đúng một lần.
+
+![BT2 – 3 Grading.Worker chia đều 10 bài, không trùng](anh/BT2.png)
+
+### BT3 – Tắt Worker trước khi `ACK`, bật lại quan sát giao lại
+
+Kết quả thực nghiệm trùng khớp với ca `PT3a`/`PT3b`: `PT3-W1` nhận `#1002` nhưng chưa `ACK` (`Ready = 0, Unacked = 1`); khi dừng `PT3-W1`, broker đưa `#1002` về `Ready = 1`; khi bật `PT3-W2`, worker nhận `[PT3-W2] Nhan #1002 (priority=1) GIAO LAI`, chấm xong và `ACK` đưa hàng đợi về `0`.
+
+![BT3a – Trước khi tắt W1: Unacked = 1](anh/PT3a.png)
+
+![BT3b – Sau khi tắt W1 và bật W2: giao lại và ACK về 0](anh/PT3b.png)
+
+### BT4 – `Notification.Worker` nghe chung hàng đợi với `Grading.Worker`
+
+Chạy đồng thời `BT4-Grading` và `Notification.Worker` trên cùng queue `edusubmit.grading.jobs` rồi gửi 8 bài (`#1017`–`#1024`):
+
+- `BT4-Grading` chỉ nhận và chấm 4 bài: `1017, 1019, 1021, 1023`.
+- `Notification.Worker` lấy mất 4 bài còn lại: `1018, 1020, 1022, 1024` (chỉ ghi nhật ký thông báo rồi `ACK`, nên 4 bài này không được chấm).
+- **Đề xuất sửa**: Tách queue riêng qua **fanout exchange** (hoặc để `Grading.Worker` chấm xong mới phát sự kiện `SubmissionGraded` lên fanout exchange tới queue riêng của `Notification.Worker`), không để hai dịch vụ khác chức năng cạnh tranh cùng một queue.
+
+![BT4 – Grading.Worker và Notification.Worker chia nhau cùng queue](anh/BT4.png)
+
+## 7. Đối chiếu quy định nộp bài
+
+| Tiêu chí | Điểm tối đa | Minh chứng trong bài |
+|---|---|---|
+| Chạy được | 4 | Đủ 4 project bắt buộc (`MessageSender`, `TaskProcessor`, `Submission.Api`, `Grading.Worker`) build 0 lỗi; ảnh `TaskQueueDemo.png`, `CD1.png`, `CD2.png` |
+| Phá thử có ảnh | 2 | Đủ 4 ca `PT1`–`PT4` (`PT3a/PT3b`, `PT4a/PT4b`) nhúng trong bảng mục 5, mỗi ảnh có đường dẫn MSSV, commit `d3a72f46`, ảnh <= 1 MB |
+| Giải thích | 2 | Trả lời đủ 3 câu ở mục 3 kèm 2 sơ đồ luồng Mermaid |
+| `requests.http` | 1 | 9 ca kiểm thử (vượt mức tối thiểu 6 ca), mỗi ca có dòng `# Mong đợi: ...` |
+| Git & PR | 1 | 10 commit sạch từ `upstream/main`, không có `bin/`/`obj/`/`.vs/`, chỉ sửa `Trịnh Ngọc Tường - dtc245200211/Bai6/` |
+| Bài tập nâng cao | +0,5 | Đủ `BT1`–`BT4` đều có chạy thực nghiệm và ảnh minh chứng trong mục 6 |

@@ -1,0 +1,5 @@
+{
+  "node": "rabbit@rmq-dtc245200711",
+  "rabbitmq_version": "3.13.7",
+  "cluster_name": "rabbit@rmq-dtc245200711"
+}

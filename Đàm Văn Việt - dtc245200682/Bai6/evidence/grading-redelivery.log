@@ -1,3 +1,6 @@
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {"WORKER_NAME": "Replacement"}
 [Replacement] Listening edusubmit.grading.jobs
-[09:14:21.302] [Replacement] Nhan #1014 (priority=1) GIAO LAI
+[17:11:55.384] [Replacement] Nhan #1014 (priority=1) GIAO LAI
 [Replacement] Da cham submission 1014: score=8, student=dtc245200682, priority=1

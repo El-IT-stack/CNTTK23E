@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><style>
+        body {margin:24px;color:#172033;background:#fff;font:17px Arial}
+        h1 {font-size:25px} h2 {font-size:19px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace;padding:12px;background:#f1f5f9}
+        header {border-bottom:3px solid #216e39;padding-bottom:12px} p {margin:7px 0}
+        </style><header><h1>PT4b - BT4: Notification lay viec, khong broadcast</h1><p>Đàm Văn Việt — dtc245200682</p><p>D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6</p><p>$ git rev-parse --short HEAD → 6e21638</p><p>Trang xem log chạy thật, không phải ảnh terminal. Chụp: 2026-12-17T17:13:10</p></header><h2>Notification nghe edusubmit.grading.jobs, chi ghi nhat ky</h2><pre>cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Notification.Worker
+command: dotnet Notification.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;Notification&quot;}
+[Notification] Listening edusubmit.grading.jobs
+[17:12:24.886] [Notification] Nhan #1016 (priority=1) 
+[Notification] Ghi nhat ky submission 1016, student=dtc245200682
+[17:12:26.912] [Notification] Nhan #1018 (priority=1) 
+[Notification] Ghi nhat ky submission 1018, student=dtc245200682
+</pre><h2>Grading chi cham phan viec con lai</h2><pre>cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {&quot;WORKER_NAME&quot;: &quot;Grading&quot;}
+[Grading] Listening edusubmit.grading.jobs
+[17:12:24.809] [Grading] Nhan #1015 (priority=1) 
+[Grading] Da cham submission 1015: score=8, student=dtc245200682, priority=1
+[17:12:26.841] [Grading] Nhan #1017 (priority=1) 
+[Grading] Da cham submission 1017: score=8, student=dtc245200682, priority=1
+</pre>

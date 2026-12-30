@@ -1,0 +1,3 @@
+[DTC245200711] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
+[DTC245200711] Queue: demo.subscriber.order.star
+[DTC245200711] Buoc 5: chua nhan tin. Nhan Enter de thoat...

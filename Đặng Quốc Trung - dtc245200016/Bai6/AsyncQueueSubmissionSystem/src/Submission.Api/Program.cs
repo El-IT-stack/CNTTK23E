@@ -24,12 +24,11 @@ app.MapPost(
         ILogger<Program> logger,
         CancellationToken cancellationToken) =>
     {
-        if (string.IsNullOrWhiteSpace(request.StudentId) ||
-            string.IsNullOrWhiteSpace(request.AnswerText))
+        if (string.IsNullOrWhiteSpace(request.StudentId))
         {
             return Results.BadRequest(new
             {
-                error = "studentId va answerText la bat buoc."
+                error = "studentId la bat buoc."
             });
         }
 
@@ -58,11 +57,11 @@ app.MapPost(
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             store.MarkFailed(submissionId);
-            logger.LogError(exception, "Khong publish duoc submission {SubmissionId}", submissionId);
-            return Results.Problem(
-                title: "Khong the gui bai vao RabbitMQ.",
-                detail: "Bai nop chua duoc tiep nhan. Hay khoi dong broker va thu lai.",
-                statusCode: StatusCodes.Status503ServiceUnavailable);
+            logger.LogError(
+                exception,
+                "BrokerUnreachableException khi publish submission {SubmissionId}",
+                submissionId);
+            throw;
         }
 
         return Results.Accepted(

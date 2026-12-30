@@ -1,2 +1,5 @@
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {"WORKER_NAME": "Victim", "GRADING_DELAY_SECONDS": "300"}
 [Victim] Listening edusubmit.grading.jobs
-[09:13:47.796] [Victim] Nhan #1014 (priority=1) 
+[17:11:32.134] [Victim] Nhan #1014 (priority=1) 

@@ -5,13 +5,14 @@ using RabbitMQ.Client.Exceptions;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<RabbitMqPublisher>();
 var app = builder.Build();
+bool lab = app.Configuration["BAI6_LAB"] == "1";
 var statuses = new ConcurrentDictionary<int, string>();
 int sequence = 1000;
 app.MapGet("/", () => Results.Ok(new { service = "EduSubmit", queue = MessagingNames.GradingQueue }));
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, RabbitMqPublisher publisher, CancellationToken ct) =>
 {
     if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+        (!lab && string.IsNullOrWhiteSpace(request.AnswerText)))
         return Results.BadRequest(new { error = "Can assignmentId > 0, studentId va answerText." });
     if (request.Priority is < 1 or > 3)
         return Results.BadRequest(new { error = "Priority chi nhan 1..3" });
@@ -26,6 +27,11 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, RabbitMq
     catch (Exception ex) when (ex is BrokerUnreachableException or OperationCanceledException
         or IOException or TimeoutException or OperationInterruptedException or PublishException)
     {
+        if (lab && ex is BrokerUnreachableException)
+        {
+            app.Logger.LogError(ex, "BrokerUnreachableException");
+            return Results.Problem("BrokerUnreachableException", statusCode: 500);
+        }
         return Results.Problem("Chua xac nhan duoc viec gui den RabbitMQ.", statusCode: 503);
     }
     statuses[id] = "Processing";

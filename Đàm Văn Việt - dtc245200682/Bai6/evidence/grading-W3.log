@@ -1,7 +1,10 @@
+cwd: D:\ptudpt\bai6-resubmit\Đàm Văn Việt - dtc245200682\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker
+command: dotnet Grading.Worker.dll 
+environment: {"WORKER_NAME": "W3"}
 [W3] Listening edusubmit.grading.jobs
-[09:13:21.812] [W3] Nhan #1006 (priority=1) 
-[W3] Da cham submission 1006: score=8, student=dtc245200682, priority=1
-[09:13:23.857] [W3] Nhan #1009 (priority=1) 
-[W3] Da cham submission 1009: score=8, student=dtc245200682, priority=1
-[09:13:25.873] [W3] Nhan #1012 (priority=1) 
-[W3] Da cham submission 1012: score=8, student=dtc245200682, priority=1
+[17:11:14.733] [W3] Nhan #1005 (priority=1) 
+[W3] Da cham submission 1005: score=8, student=dtc245200682, priority=1
+[17:11:16.781] [W3] Nhan #1008 (priority=1) 
+[W3] Da cham submission 1008: score=8, student=dtc245200682, priority=1
+[17:11:18.789] [W3] Nhan #1011 (priority=1) 
+[W3] Da cham submission 1011: score=8, student=dtc245200682, priority=1

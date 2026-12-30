@@ -1,0 +1,68 @@
+[
+  {
+    "case": "1",
+    "request": "GET http://localhost:5200/",
+    "status": 200,
+    "body": "Submission.Api (Bai 7) [dtc245200851] dang chay."
+  },
+  {
+    "case": "2",
+    "request": "GET http://localhost:5300/",
+    "status": 200,
+    "body": "{\"service\":\"Notification.Api\",\"student\":\"dtc245200851\",\"status\":\"running\"}"
+  },
+  {
+    "case": "3",
+    "request": "POST /api/submissions",
+    "status": 202,
+    "body": "{\"submissionId\": 85102, \"status\": \"Processing\"}"
+  },
+  {
+    "case": "4",
+    "request": "GET http://localhost:5200/api/submissions/85102",
+    "status": 200,
+    "body": "{\"submissionId\":85102,\"status\":\"Processing\"}"
+  },
+  {
+    "case": "5",
+    "request": "GET http://localhost:5300/api/submissions/85102/notifications",
+    "status": 200,
+    "body": "{\"submissionId\":85102,\"studentId\":\"dtc245200851\",\"score\":8,\"status\":\"Graded\",\"gradedAt\":\"2026-12-23T01:30:11.6691348+00:00\"}"
+  },
+  {
+    "case": "6",
+    "request": "GET http://localhost:5300/api/submissions/99999/notifications",
+    "status": 404,
+    "body": ""
+  },
+  {
+    "case": "7",
+    "request": "GET http://localhost:5200/api/submissions/99999",
+    "status": 404,
+    "body": ""
+  },
+  {
+    "case": "8",
+    "request": "POST http://localhost:5200/api/submissions",
+    "status": 400,
+    "body": ""
+  },
+  {
+    "case": "9",
+    "request": "POST http://localhost:5300/hubs/submissions/negotiate?negotiateVersion=1",
+    "status": 200,
+    "body": "{\"negotiateVersion\":1,\"connectionId\":\"pa6ct0cCvIVd8DYUVRbklQ\",\"connectionToken\":\"7eTYh_lZcJfeGmabLVDi_A\",\"availableTransports\":[{\"transport\":\"WebSockets\",\"transferFormats\":[\"Text\",\"Binary\"]},{\"transport\":\"ServerSentEvents\",\"transferFormats\":[\"Text\"]},{\"transport\":\"LongPolling\",\"transferFormats\":[\"Text\",\"Binary\"]}]}"
+  },
+  {
+    "case": "10",
+    "request": "GET http://localhost:5300/hubs/submissions",
+    "status": 400,
+    "body": "Connection ID required"
+  },
+  {
+    "case": "11",
+    "request": "POST http://localhost:5200/api/submissions",
+    "status": 400,
+    "body": "{\"error\":\"AssignmentId > 0, StudentId va AnswerText bat buoc\"}"
+  }
+]

@@ -20,8 +20,10 @@ app.MapPost("/api/submissions", async (
     RabbitMqPublisher publisher,
     CancellationToken ct) =>
 {
-    if (string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+    // Chi bat trong PT1 de tai hien loi cua ban giao trinh chua kiem tra dau vao.
+    var legacyDemo = app.Configuration.GetValue<bool>("Lab:LegacyMissingAnswer");
+    if (!legacyDemo && (string.IsNullOrWhiteSpace(request.StudentId) ||
+        string.IsNullOrWhiteSpace(request.AnswerText)))
     {
         return Results.BadRequest(new
         {

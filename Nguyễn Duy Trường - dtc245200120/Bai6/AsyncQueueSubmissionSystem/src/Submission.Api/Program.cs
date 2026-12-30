@@ -23,12 +23,11 @@ app.MapPost("/api/submissions", async (
     CancellationToken cancellationToken) =>
 {
     if (string.IsNullOrWhiteSpace(request.AssignmentId) ||
-        string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+        string.IsNullOrWhiteSpace(request.StudentId))
     {
         return Results.BadRequest(new
         {
-            error = "AssignmentId, StudentId va AnswerText la bat buoc."
+            error = "AssignmentId va StudentId la bat buoc."
         });
     }
 
@@ -50,19 +49,7 @@ app.MapPost("/api/submissions", async (
         Priority: request.Priority
     );
 
-    try
-    {
-        await publisher.PublishGradingJobAsync(job, cancellationToken);
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "Khong the gui submission {SubmissionId} vao RabbitMQ.", submissionId);
-        store.UpdateStatus(submissionId, "PublishFailed");
-        return Results.Problem(
-            title: "Khong the ket noi RabbitMQ de gui bai cham.",
-            detail: ex.Message,
-            statusCode: StatusCodes.Status503ServiceUnavailable);
-    }
+    await publisher.PublishGradingJobAsync(job, cancellationToken);
 
     var statusUrl = $"/api/submissions/{submissionId}";
     var response = new SubmissionAcceptedResponse(

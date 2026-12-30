@@ -1,0 +1,39 @@
+# Bài 7 – PI 7.3. Chạy Submission.Api (5200), Notification.Api (5300), Grading.Worker trước.
+# Đổi 45701 thành mã bài nộp của em (4 số cuối MSSV x 100 + 1).
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 1401
+
+### 1. Mong đợi: 200 – Submission.Api chạy
+GET {{api}}/
+
+### 2. Mong đợi: 200 – Notification.Api chạy, có MSSV
+GET {{noti}}/
+
+### 3. Mong đợi: 202 Processing – nộp bài
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200014", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Mong đợi: 200 Processing – API không nhận lại kết quả (kết quả đi theo sự kiện)
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Mong đợi: 200 Graded + score – sau khoảng 2 giây, Notification.Api đã nhận sự kiện
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 404 – chưa có sự kiện cho bài này
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mong đợi: 404 – bài nộp không tồn tại ở API
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400 – JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": 
+# Ca tắt Notification.Api: gửi request 3 hai lần -> xem tab Queues: Ready 2 ở hàng đợi notifications
+
+### 9. Mong đợi: 200 – hub SignalR sẵn sàng (có connectionId)
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

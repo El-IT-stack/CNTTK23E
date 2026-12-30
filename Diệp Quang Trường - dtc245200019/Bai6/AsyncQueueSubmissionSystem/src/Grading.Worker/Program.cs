@@ -31,37 +31,36 @@ await channel.QueueDeclareAsync(
     autoDelete: false,
     arguments: null);
 
-Console.WriteLine($"Grading.Worker [{workerName}] dang lang nghe hang doi {MessagingNames.GradingQueue} tai {rabbitMqHostName}.");
+Console.WriteLine($"Grading.Worker [{workerName}] dang lang nghe hang doi {MessagingNames.GradingQueue} tai {rabbitMqHostName} (delay={delaySeconds}s).");
 Console.WriteLine("Nhan Ctrl+C de dung worker.");
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, ea) =>
 {
     var json = Encoding.UTF8.GetString(ea.Body.Span);
-    GradingJobMessage? job = null;
     try
     {
-        job = JsonSerializer.Deserialize<GradingJobMessage>(json);
+        var job = JsonSerializer.Deserialize<GradingJobMessage>(json);
+        if (job is null)
+        {
+            Console.WriteLine($"[{workerName}] Khong doc duoc thong diep -> chua ack (Unacked 1): {json}");
+            return;
+        }
+
+        // PT1 (Slide 59 / README): neu answerText thieu (null), ham Grade nem NullReferenceException truoc khi BasicAck -> Unacked 1
+        var score = Grade(job.AnswerText);
+        var redeliverTag = ea.Redelivered ? " GIAO LAI," : string.Empty;
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}),{redeliverTag} cham {delaySeconds}s...");
+
+        await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
+        await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
     }
-    catch (JsonException)
+    catch (Exception ex)
     {
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [LOI {workerName}] {ex.GetType().Name}: {ex.Message} -> chua gui BasicAck (thong diep o lai Unacked = 1)");
     }
-
-    if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
-    {
-        Console.WriteLine($"[{workerName}] Thong diep khong hop le -> nack requeue=false: {json}");
-        await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
-        return;
-    }
-
-    var score = Grade(job.AnswerText);
-    var redeliverTag = ea.Redelivered ? " GIAO LAI," : string.Empty;
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}),{redeliverTag} cham {delaySeconds}s...");
-
-    await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
-
-    Console.WriteLine($"Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
-    await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 };
 
 await channel.BasicConsumeAsync(
